@@ -515,3 +515,32 @@ fn a_doubtful_guess_asks_to_confirm_and_runs_on_yes() {
     assert!(declined.intent.is_none());
     assert!(e2.user_data().corrections.is_empty());
 }
+
+#[test]
+fn miss_log_records_unhandled_and_doubtful_turns_only() {
+    let path = std::env::temp_dir().join(format!(
+        "talos-miss-log-{}.jsonl",
+        std::process::id()
+    ));
+    let _ = std::fs::remove_file(&path);
+    let mut e = engine();
+    e.use_miss_log(&path);
+
+    // Handled turn: not logged.
+    let _ = e.respond(turn("hola"));
+    // Doubtful turn: logged with reason confirm-guess.
+    e.end(&ConvId::new("test"));
+    let _ = e.respond(turn("that's all for today, farewell"));
+    // Unhandled turn: logged with status unhandled.
+    e.end(&ConvId::new("test"));
+    let _ = e.respond(turn("asdf qwerty zxcv"));
+
+    let contents = std::fs::read_to_string(&path).expect("miss log written");
+    let _ = std::fs::remove_file(&path);
+    let lines: Vec<&str> = contents.lines().collect();
+    assert_eq!(lines.len(), 2, "{contents}");
+    assert!(lines[0].contains("\"reason\":\"confirm-guess\""), "{}", lines[0]);
+    assert!(lines[0].contains("smalltalk.bye"), "{}", lines[0]);
+    assert!(lines[1].contains("\"status\":\"unhandled\""), "{}", lines[1]);
+    assert!(lines[1].contains("asdf qwerty zxcv"), "{}", lines[1]);
+}

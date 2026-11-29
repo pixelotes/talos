@@ -33,6 +33,8 @@ options: --lang es|en   the caller's language hint
                         TALOS_CONTACT (an address or a page) to name yourself to
                         the sites asked, as Wikipedia's policy requests
          --seed N       the random source's seed (default 0)
+         --miss-log P   append unhandled/doubtful turns to a local JSONL file P
+                        (or TALOS_MISS_LOG; off by default)
          --json         print the full outcome object (ask, explain) or the report (eval)
          --dir PATH     the batteries' directory (eval; default `evals`)
          --bind ADDR    the address to listen on (serve; default 127.0.0.1)
@@ -52,13 +54,15 @@ const EXIT_SOFTWARE: u8 = 70;
 const EXIT_IO: u8 = 74;
 
 /// Flags shared by the turn commands.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 struct Options {
     lang: Option<Lang>,
     seed: u64,
     json: bool,
     /// Whether the skills may use the network (`--net`).
     net: bool,
+    /// Optional local JSONL file for unhandled and doubtful turns (`--miss-log`).
+    miss_log: Option<PathBuf>,
 }
 
 /// What the command line asked for.
@@ -158,6 +162,9 @@ fn parse_args(args: &[String]) -> Result<Command, String> {
                 options.seed = seed
                     .parse()
                     .map_err(|_| format!("`--seed {seed}`: expected an unsigned integer"))?;
+            }
+            "--miss-log" => {
+                options.miss_log = Some(PathBuf::from(value("a file path")?));
             }
             _ => return Err(format!("unknown option `{arg}`")),
         }
@@ -488,7 +495,7 @@ fn main() -> ExitCode {
         | Command::Explain(options, _)
         | Command::Chat(options)
         | Command::Eval(options, _)
-        | Command::Serve(options, _) => *options,
+        | Command::Serve(options, _) => options.clone(),
         Command::SkillsList => Options::default(),
     };
     let config = Config {
@@ -523,6 +530,21 @@ fn main() -> ExitCode {
             )));
             #[cfg(not(feature = "net"))]
             eprintln!("talos: this build has no network client; rebuild with `--features net`");
+        }
+        let miss_log = options.miss_log.clone().or_else(|| {
+            std::env::var("TALOS_MISS_LOG")
+                .ok()
+                .filter(|v| !v.is_empty())
+                .map(PathBuf::from)
+        });
+        if let Some(path) = miss_log {
+            if matches!(command, Command::Chat(_) | Command::Serve(..)) {
+                eprintln!(
+                    "talos: logging unhandled and doubtful turns to {}",
+                    path.display()
+                );
+            }
+            engine.use_miss_log(path);
         }
     }
     match command {
@@ -603,7 +625,8 @@ mod tests {
                     lang: None,
                     seed: 7,
                     json: true,
-                    net: false
+                    net: false,
+                    miss_log: None,
                 },
                 "hola".to_owned()
             ))

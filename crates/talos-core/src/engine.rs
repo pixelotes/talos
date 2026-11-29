@@ -3,6 +3,8 @@
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
+use std::io::Write as _;
+use std::path::PathBuf;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use crate::classifier::{Classifiers, ModelFiles};
@@ -93,6 +95,8 @@ pub struct Engine {
     knowledge: Option<crate::knowledge::Knowledge>,
     /// How handlers read a page; none until [`Engine::use_network`].
     network: Option<Box<dyn crate::net::Fetch>>,
+    /// Optional local JSONL log of unhandled and doubtful turns, off by default.
+    miss_log: Option<Mutex<PathBuf>>,
 }
 
 /// How many turns after the one that asked an open question stays open,
@@ -239,6 +243,27 @@ impl Handled {
     }
 }
 
+/// Minimal JSON string escaping for the local miss log (no extra dependency).
+fn json_escape(s: &str) -> String {
+    let mut out = String::with_capacity(s.len() + 2);
+    out.push('"');
+    for c in s.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if (c as u32) < 0x20 => {
+                let _ = write!(out, "\\u{:04x}", c as u32);
+            }
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
 /// The trace's account of the language decision.
 fn describe_language(lang: Lang, decided: Decided) -> String {
     let counts = |e: Evidence| format!("marker words es={} en={}", e.es, e.en);
@@ -336,7 +361,14 @@ impl Engine {
             #[cfg(feature = "knowledge")]
             knowledge: None,
             network: None,
+            miss_log: None,
         })
+    }
+
+    /// Enables local JSONL logging of unhandled and doubtful turns to `path`
+    /// (off by default; never leaves the machine).
+    pub fn use_miss_log(&mut self, path: impl Into<PathBuf>) {
+        self.miss_log = Some(Mutex::new(path.into()));
     }
 
     /// Lets handlers read pages through `fetch` ([`Context::network`]).
@@ -682,7 +714,51 @@ impl Engine {
             fallback: handled.fallback,
             trace: trace.finish(handled.internal),
         };
+        if self.miss_log.is_some()
+            && !message.is_empty()
+            && (outcome.status == Status::Unhandled
+                || outcome.reason == Some(Reason::CONFIRM_GUESS))
+        {
+            self.log_miss(&turn, lang, &message, &outcome);
+        }
         (outcome, random.into_report())
+    }
+
+    /// Appends one JSONL record for an unhandled or doubtful turn to the local
+    /// miss log, when enabled. Best-effort: never panics or alters the outcome.
+    fn log_miss(&self, turn: &Turn, lang: Lang, message: &Normalised, outcome: &Outcome) {
+        let Some(lock) = &self.miss_log else {
+            return;
+        };
+        let path = lock.lock().unwrap_or_else(PoisonError::into_inner);
+        let verdict = self.classifiers.recognise(lang, &message.folded);
+        let top: Vec<String> = verdict
+            .ranked()
+            .iter()
+            .take(2)
+            .map(|(cls, p)| format!("[{},{p:.4}]", json_escape(cls)))
+            .collect();
+        let reason = outcome.reason.as_ref().map_or("", Reason::as_str);
+        let line = format!(
+            "{{\"ts\":{},\"lang\":\"{lang}\",\"status\":\"{}\",\"reason\":{},\"text\":{},\"top\":[{}]}}\n",
+            turn.now.unix_seconds,
+            outcome.status.as_str(),
+            json_escape(reason),
+            json_escape(&message.original),
+            top.join(","),
+        );
+        if let Some(parent) = path.parent()
+            && !parent.as_os_str().is_empty()
+        {
+            let _ = std::fs::create_dir_all(parent);
+        }
+        if let Ok(mut file) = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(&*path)
+        {
+            let _ = file.write_all(line.as_bytes());
+        }
     }
 
     /// Applies the changes to the user's data a turn asked for (preferences,
