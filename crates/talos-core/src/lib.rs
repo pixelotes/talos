@@ -16,6 +16,7 @@ pub mod classifier;
 mod dialog;
 mod engine;
 mod error;
+pub mod external;
 pub mod extract;
 pub mod fallback;
 pub mod golden;

@@ -35,6 +35,9 @@ options: --lang es|en   the caller's language hint
          --seed N       the random source's seed (default 0)
          --miss-log P   append unhandled/doubtful turns to a local JSONL file P
                         (or TALOS_MISS_LOG; off by default)
+         --mcp URL      connect to a stateless MCP HTTP server (e.g. Dédalo `/mcp`,
+                        or TALOS_MCP_URL) and match its tools by TF-IDF prototypes
+         --mcp-token T  bearer token for `--mcp` (or TALOS_MCP_TOKEN)
          --json         print the full outcome object (ask, explain) or the report (eval)
          --dir PATH     the batteries' directory (eval; default `evals`)
          --bind ADDR    the address to listen on (serve; default 127.0.0.1)
@@ -63,6 +66,10 @@ struct Options {
     net: bool,
     /// Optional local JSONL file for unhandled and doubtful turns (`--miss-log`).
     miss_log: Option<PathBuf>,
+    /// Optional MCP HTTP endpoint (`--mcp`).
+    mcp_url: Option<String>,
+    /// Optional bearer token for `--mcp` (`--mcp-token`).
+    mcp_token: Option<String>,
 }
 
 /// What the command line asked for.
@@ -165,6 +172,12 @@ fn parse_args(args: &[String]) -> Result<Command, String> {
             }
             "--miss-log" => {
                 options.miss_log = Some(PathBuf::from(value("a file path")?));
+            }
+            "--mcp" => {
+                options.mcp_url = Some(value("an MCP endpoint URL")?.to_owned());
+            }
+            "--mcp-token" => {
+                options.mcp_token = Some(value("an MCP bearer token")?.to_owned());
             }
             _ => return Err(format!("unknown option `{arg}`")),
         }
@@ -546,6 +559,33 @@ fn main() -> ExitCode {
             }
             engine.use_miss_log(path);
         }
+        let mcp_url = options.mcp_url.clone().or_else(|| {
+            std::env::var("TALOS_MCP_URL")
+                .ok()
+                .filter(|v| !v.is_empty())
+        });
+        if let Some(url) = mcp_url {
+            let mcp_token = options.mcp_token.clone().or_else(|| {
+                std::env::var("TALOS_MCP_TOKEN")
+                    .ok()
+                    .filter(|v| !v.is_empty())
+            });
+            #[cfg(feature = "net")]
+            match talos::mcp::McpClient::connect(url, mcp_token) {
+                Ok((specs, client)) => {
+                    if matches!(command, Command::Chat(_) | Command::Serve(..)) {
+                        eprintln!("talos: attached {} external MCP tool(s)", specs.len());
+                    }
+                    engine.use_external_tools(specs, Box::new(client));
+                }
+                Err(err) => eprintln!("talos: MCP disabled: {err}"),
+            }
+            #[cfg(not(feature = "net"))]
+            {
+                let _ = mcp_token;
+                eprintln!("talos: this build has no network client; rebuild with `--features net`");
+            }
+        }
     }
     match command {
         Command::Ask(options, text) => one_shot(&engine, options, text, false),
@@ -627,6 +667,8 @@ mod tests {
                     json: true,
                     net: false,
                     miss_log: None,
+                    mcp_url: None,
+                    mcp_token: None,
                 },
                 "hola".to_owned()
             ))

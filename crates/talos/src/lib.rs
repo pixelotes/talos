@@ -7,6 +7,8 @@
 pub mod clock;
 pub mod data;
 #[cfg(feature = "net")]
+pub mod mcp;
+#[cfg(feature = "net")]
 pub mod net;
 #[cfg(feature = "knowledge")]
 pub mod packs;

@@ -537,6 +537,13 @@ impl Model {
         Some((from.min(to), to))
     }
 
+    /// The IDF weight of a feature in this model, if known.
+    #[must_use]
+    pub fn idf_of(&self, feature: &[u8]) -> Option<f64> {
+        let i = self.lookup(feature)?;
+        Some(f64::from(f32_at(&self.bytes, self.idf + 4 * i)?))
+    }
+
     /// The vocabulary index of a feature.
     fn lookup(&self, feature: &[u8]) -> Option<usize> {
         let (mut low, mut high) = (0, self.count);

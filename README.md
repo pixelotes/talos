@@ -162,6 +162,7 @@ Next: the other tools that need the network (weather, news, search). The plan is
 | [docs/DESIGN.md](docs/DESIGN.md) | Architecture: the turn pipeline, components, budgets |
 | [docs/SKILLS.md](docs/SKILLS.md) | Skills, manifests, slots, the reflector |
 | [docs/SKILL_AUTHORING.md](docs/SKILL_AUTHORING.md) | Writing a skill, step by step |
+| [docs/EXTERNAL_SKILLS.md](docs/EXTERNAL_SKILLS.md) | Connecting external MCP skills (e.g. Dédalo) at run time |
 | [docs/KNOWLEDGE.md](docs/KNOWLEDGE.md) | The knowledge store: schema, packs |
 | [docs/MODEL.md](docs/MODEL.md) | The intent classifier and its file format |
 | [docs/API.md](docs/API.md) | Command line and HTTP interfaces |

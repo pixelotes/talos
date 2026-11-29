@@ -9,6 +9,7 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use crate::classifier::{Classifiers, ModelFiles};
 use crate::dialog::{self, CommandLine};
+use crate::external::{self, ExternalCaller, ExternalRegistry, ExternalToolSpec};
 use crate::extract;
 use crate::fallback::Move;
 use crate::language::{self, Decided, Evidence};
@@ -97,6 +98,8 @@ pub struct Engine {
     network: Option<Box<dyn crate::net::Fetch>>,
     /// Optional local JSONL log of unhandled and doubtful turns, off by default.
     miss_log: Option<Mutex<PathBuf>>,
+    /// Dynamic external tools (e.g. Dédalo MCP tools), off by default.
+    external: Option<ExternalRegistry>,
 }
 
 /// How many turns after the one that asked an open question stays open,
@@ -362,7 +365,23 @@ impl Engine {
             knowledge: None,
             network: None,
             miss_log: None,
+            external: None,
         })
+    }
+
+    /// Attaches dynamic external tools (e.g. Dédalo MCP tools) matched by
+    /// TF-IDF cosine prototypes when no built-in rule or intent matches.
+    pub fn use_external_tools(
+        &mut self,
+        specs: Vec<ExternalToolSpec>,
+        caller: Box<dyn ExternalCaller>,
+    ) {
+        if specs.is_empty() {
+            self.external = None;
+            return;
+        }
+        let model = self.classifiers.intent_model().ok();
+        self.external = Some(ExternalRegistry::new(specs, model, caller));
     }
 
     /// Enables local JSONL logging of unhandled and doubtful turns to `path`
@@ -888,8 +907,18 @@ impl Engine {
                 let guessed = candidates.is_empty();
                 let candidates = if guessed {
                     match self.classify(at.lang, at.message, confidence, trace) {
-                        Classified::Candidates(c) => c,
+                        Classified::Candidates(c) => {
+                            if c.is_empty()
+                                && let Some(ext) = self.try_external(at, confidence, trace)
+                            {
+                                return Some(ext);
+                            }
+                            c
+                        }
                         Classified::Doubtful(candidate) => {
+                            if let Some(ext) = self.try_external(at, confidence, trace) {
+                                return Some(ext);
+                            }
                             *doubtful_offer = Some(candidate);
                             return None;
                         }
@@ -911,6 +940,60 @@ impl Engine {
                     handled = Self::unless_failed(handled, trace);
                 }
                 handled
+            }
+        }
+    }
+
+    /// Tries dynamic external tools (Option 1: TF-IDF cosine prototypes) when
+    /// no built-in rule or high-confidence built-in intent matched.
+    fn try_external(
+        &self,
+        at: At<'_>,
+        confidence: &mut f32,
+        trace: &mut Tracer,
+    ) -> Option<Handled> {
+        let registry = self.external.as_ref()?;
+        let model = self.classifiers.intent_model().ok();
+        let hit = registry.match_text(&at.message.folded, model)?;
+        let cat = hit.spec.category.as_deref().unwrap_or("-");
+        trace.note("external", || {
+            format!(
+                "matched mcp.{} (category={cat}, sim={:.3})",
+                hit.spec.name, hit.similarity
+            )
+        });
+        let query = if hit.spec.has_query {
+            Some(external::extract_query(
+                &at.message.original,
+                &at.message.folded,
+                at.lang,
+            ))
+        } else {
+            None
+        };
+        #[allow(clippy::cast_possible_truncation, reason = "a similarity score")]
+        {
+            *confidence = hit.similarity as f32;
+        }
+        let intent = IntentId(format!("mcp.{}", hit.spec.name));
+        match registry.call(&hit.spec.name, query.as_deref(), at.lang) {
+            Ok(reply) => Some(Handled {
+                reply,
+                status: Status::Answered,
+                reason: None,
+                intent: Some(intent),
+                slots: Slots::new(),
+                internal: Slots::new(),
+                open: None,
+                doubtful: None,
+                asks: None,
+                changes: Vec::new(),
+                memos: Vec::new(),
+                fallback: None,
+            }),
+            Err(err) => {
+                trace.note("external", || format!("call failed: {err}"));
+                Some(Handled::fallback(at.lang, Reason::FAILED, Some(intent)))
             }
         }
     }
