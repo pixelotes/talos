@@ -131,8 +131,8 @@ in [evals/BASELINE.md](evals/BASELINE.md) and
 
 | | Now | Target |
 |---|---|---|
-| Intents recognised, on the evaluation batteries | 82 % (es), 82 % (en) | 92 %, 95 % |
-| Wrongly accepted, of 99 messages that should not be | 4 (es), 1 (en) | at most 3 |
+| Intents recognised, on the evaluation batteries | 89 % (es), 88 % (en) | 92 %, 95 % |
+| Wrongly accepted, of 99 messages that should not be | 2 (es), 2 (en) | at most 3 |
 | Binary, stripped | 4.5 MB (3.7 MB without the network client) | 6 MB |
 | Memory, a conversation with the dictionary attached | about 9 to 10 MB | 20 MB |
 | A dictionary lookup, p99 | 1.3 ms | 10 ms |

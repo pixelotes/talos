@@ -42,12 +42,14 @@ Help lines (`help.es`, `help.en`) are never training data.
 the **match form** of a message (lower case, accents folded; DESIGN.md §4,
 stage 0), so a missing accent changes nothing:
 
-1. The text is reduced to words: letters are kept, and a run of three or more
-   of one letter becomes one ("holaaa"); every run of digits becomes a single
-   `0` ("2d6" and "3d8" are both `0d0`; numbers never become vocabulary);
-   sentence punctuation (`¿?¡!.,;:`, quotes) separates words and is dropped;
-   any other symbol (`+ * / ^ % = $ €`, an emoji) is a word of its own. At
-   most the first 400 characters are read.
+1. The text is reduced to words: quoted spans (`"..."` and bounded `'...'`)
+   are collapsed to a single `"` token so mentioned phrases or rare quoted
+   words neither leak into other skills nor trigger `UNKNOWN_WORD`; letters
+   are kept, and a run of three or more of one letter becomes one ("holaaa");
+   every run of digits becomes a single `0` ("2d6" and "3d8" are both `0d0`;
+   numbers never become vocabulary); sentence punctuation (`¿?¡!.,;:`, quotes)
+   separates words and is dropped; any other symbol (`+ * / ^ % = $ €`, an
+   emoji) is a word of its own. At most the first 400 characters are read.
 2. Features: the character n-grams of each word padded with a space at each
    end (`" hora "` gives `" h"`, `"ho"`, … ; n from `min_n` to `max_n`), never
    across words; each whole word; each pair of adjacent words.
@@ -72,11 +74,12 @@ the `talos` binary; it shares the feature code and the file writer with the
 engine) trains both models and writes them to `models/`. A few seconds.
 
 - **Model**: multinomial logistic regression (softmax) over the features,
-  fitted by stochastic gradient descent with L2 regularisation (3e-6), 40
-  passes, learning rate 0.5 decaying as `1 / (1 + rate · l2 · step)`. Each
-  class's examples weigh `(mean class size / class size)^0.5`, because
-  out-of-scope is far larger than any intent. The language model has no
-  biases, so a message with nothing it knows is a tie, never a decision.
+  fitted by stochastic gradient descent with L2 regularisation (`1e-6` for the
+  intent model, `3e-6` for the language model), 40 passes, learning rate 0.5
+  decaying as `1 / (1 + rate · l2 · step)`. Each class's examples weigh
+  `(mean class size / class size)^0.5`, because out-of-scope is far larger
+  than any intent. The language model has no biases, so a message with nothing
+  it knows is a tie, never a decision.
 - **Two fits**: the first chooses the features that keep a weight after
   pruning; the second fits on those alone, so the normalisation the engine
   computes (over known features only) is the one training used.
@@ -103,11 +106,11 @@ The engine runs the intent model only when no rule matched (stage 4). It
 ranks every class by probability and accepts the first only if:
 
 1. it is an intent, not `out-of-scope`;
-2. its probability is at least the **threshold** (0.6), or the
+2. its probability is at least the **threshold** (0.55), or the
    **short-message threshold** (0.85) when the message has fewer than
    **short words** (2) words: one word carries little evidence, and the common
    single words are matched by rules anyway;
-3. it leads the runner-up by at least the **margin** (0.3);
+3. it leads the runner-up by at least the **margin** (0.25);
 4. it is not an intent with side effects (`classifier::SIDE_EFFECTS`:
    `teach.assert`, `teach.forget`, `teach.phrase`, `preferences.set`,
    `preferences.forget`). Those need a rule match or a confirmation
@@ -115,6 +118,14 @@ ranks every class by probability and accepts the first only if:
    with `Context::guessed` set, only to ask a yes/no that restates the
    change, and the engine applies no change made on a guess without that
    yes. When manifests can declare effects, the list moves there.
+
+When the top class is an intent that falls short of direct acceptance (2–3)
+but reaches the gray-zone confirmation band (`>= 0.45`, lead `>= 0.20`, and at
+least `short_words` words), and the reflector would otherwise fall back to
+`catch-all` or `unknown-fact`, the engine asks the user to confirm
+("¿Te refieres a …?" / "Do you mean …?"). On a yes, it dispatches the saved
+candidate on the original message and—for teachable intents without required
+slots—records the phrase in the user's correction table.
 
 An accepted intent is dispatched like a rule's, with no captures. It carries
 the slots its rules fix most often on its own examples, which the trainer
