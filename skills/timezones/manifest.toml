@@ -328,7 +328,9 @@ courtesy = false
     "cuántas horas le saca Tokio a Madrid", "Nueva York cuántas horas va por detrás",
     "cuánto desfase hay con Sídney", "qué diferencia de horario hay entre Roma y Atenas",
     "hay diferencia horaria entre Portugal y España?", "y con Pekín cuántas horas son?",
-    "la diferencia de hora con Buenos Aires", "llevan la misma hora Berlín y París?"]
+    "la diferencia de hora con Buenos Aires", "llevan la misma hora Berlín y París?",
+    "cuánta diferencia hay entre Madrid y Lima", "están en el mismo huso horario Lisboa y Londres?",
+    "cuántas horas de ventaja lleva Tokio sobre Madrid", "en Nueva York es más tarde o más temprano que en Madrid?"]
   en = ["what's the time difference between Madrid and Tokyo", "how many hours ahead is Tokyo of London",
     "how far behind is Los Angeles from Madrid", "time difference between London and Delhi", "is Delhi ahead of Dubai",
     "are Lima and Bogota on the same time", "Mexico City vs Chicago, what's the difference",

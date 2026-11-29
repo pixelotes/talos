@@ -235,7 +235,9 @@ courtesy = false
     "listado de mis frases", "qué frases personalizadas tienes", "a ver qué me has aprendido", "qué recuerdas de lo que te expliqué",
     "qué cosas sabes porque te las enseñé yo", "repíteme lo que te enseñé", "qué te enseñé hoy", "me dices qué frases te he dado",
     "qué expresiones mías conoces", "tienes apuntada alguna frase mía", "cuántos atajos te he enseñado", "qué te he enseñado hasta ahora",
-    "ver mis frases", "qué hay en mi lista de frases", "qué datos te he enseñado yo"]
+    "ver mis frases", "qué hay en mi lista de frases", "qué datos te he enseñado yo",
+    "muéstrame todo lo que te he enseñado", "enséñame todo lo que has aprendido de mí",
+    "qué cosas recuerdas que te enseñé", "qué es todo lo que te he enseñado"]
   en = ["what have I taught you", "what have you learned from me", "list what I've taught you", "what phrases have I taught you",
     "what did I teach you", "show me the phrases I taught you", "what are my phrases", "list my phrases",
     "tell me what I've taught you", "what have you learnt from me", "which phrases do you know from me",
@@ -249,7 +251,9 @@ courtesy = false
     "list everything I taught you", "show my phrases", "my taught phrases", "phrases I taught you",
     "what have I taught you so far", "what did I teach you this week", "what have you learned so far from me",
     "what do my phrases mean", "list your learned phrases", "what have I shown you", "what's in my phrase list",
-    "what phrases have you learned", "remind me of my phrases", "what did i teach u"]
+    "what phrases have you learned", "remind me of my phrases", "what did i teach u",
+    "show me everything you learned from me", "what do you remember that I taught you",
+    "what things do you remember from me", "list all the things I taught you"]
 
   [[intent.slot]]
   name = "kind"
@@ -376,7 +380,10 @@ courtesy = false
     "eso no es verdad, olvídalo", "olvida que la zanfona es un instrumento de cuerda", "olvida que la ballena es un mamífero",
     "esto es mentira, bórralo", "olvida que el calor provoca sequía", "olvídate de que la flauta es de cuerda",
     "retira lo que te dije de que el cielo es verde", "ya no es verdad lo que te enseñé sobre mi perro, quítalo",
-    "olvida lo que te conté de que Madrid está en la costa", "borra el dato que te dije antes"]
+    "olvida lo que te conté de que Madrid está en la costa", "borra el dato que te dije antes",
+    "ya no es cierto que el cielo sea rojo, bórralo", "anula el atajo «hora»",
+    "descarta la frase «dado»", "quita lo que te enseñé de «tira»",
+    "deja de recordar la frase «suerte»", "borra esa expresión que te di"]
   en = ["forget \"flip it\"", "forget the phrase \"tira\"", "delete the phrase \"tokyo?\"", "forget everything I taught you",
     "forget all my phrases", "delete all the phrases I taught you", "remove the phrase \"hit me\"", "forget about \"wisdom\"",
     "drop \"six-string\"", "I don't want the phrase \"flip it\" any more", "forget my phrase \"today?\"",
@@ -393,7 +400,10 @@ courtesy = false
     "forget that a theremin is an electronic instrument", "forget that a guitar is a string instrument",
     "that's not true, forget that", "forget the last thing I taught you", "forget what i told you about the cat",
     "take back what I told you about birds", "forget that whales are fish",
-    "remove what I taught you about my car", "that is no longer true, delete it"]
+    "remove what I taught you about my car", "that is no longer true, delete it",
+    "stop remembering the phrase \"dice\"", "scratch the shortcut \"time\"",
+    "forget what I told you about guitars", "drop what I taught you about \"coin\"",
+    "I want you to unlearn \"hit me\"", "remove that phrase I taught you"]
 
   [[intent.slot]]
   name = "target"
@@ -456,6 +466,24 @@ courtesy = false
   lang = "es"
   regex = '^[¿¡\s]*(?:por\s+favor,?\s+)?(?:retira|quita|borra|olvida)\s+lo\s+que\s+te\s+(?:dije|ensene|conte)\s+de\s+que\s+(?<target>.+?)[\s.!]*$'
   slots = { shape = "fact" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '^[¿¡\s]*ya\s+no\s+es\s+(?:verdad|cierto)\s+que\s+(?<target>.+?)(?:\s*,\s*(?:quitalo|borralo|olvidalo))?[\s.!]*$'
+  slots = { shape = "fact" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '^[¿¡\s]*(?:por\s+favor,?\s+)?(?:anula|descarta)\s+(?:la\s+frase|la\s+expresion|el\s+atajo|mi\s+frase)\s+(?<target>.+?)(?:,?\s+(?:porfa|por\s+favor))?[\s.!]*$'
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '^\s*(?:please\s+)?(?:take\s+back|forget|remove|delete|drop|scratch)\s+what\s+i\s+(?:told|taught)\s+you\s+about\s+(?<target>.+?)[\s.!]*$'
+  slots = { shape = "fact" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '^\s*(?:please\s+)?(?:stop\s+remembering|scratch)\s+(?:the\s+phrase\s+|my\s+phrase\s+|the\s+shortcut\s+|my\s+shortcut\s+)?(?<target>"[^"]+")(?:\s+please)?[\s.!?]*$'
 
   [[intent.pattern]]
   lang = "en"

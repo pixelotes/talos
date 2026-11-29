@@ -69,7 +69,9 @@ courtesy = false
     "pon el sistema métrico", "recuerda que me llamo Inés", "acuérdate de que me llamo Óscar",
     "acuérdate de que vivo en Huelva", "no te olvides de que vivo en Lugo", "que conste que me llamo Berta",
     "mi nombre es Jorge, apúntalo", "guárdate que vivo en Cáceres", "me llamo Íñigo, por cierto",
-    "por cierto, vivo en Bilbao", "llámame jefa", "vivo en Valencia", "estoy en Londres ahora"]
+    "por cierto, vivo en Bilbao", "llámame jefa", "vivo en Valencia", "estoy en Londres ahora",
+    "para que lo sepas, vivo en Alicante", "cámbiame a grados celsius", "por cierto, me llamo Diego",
+    "quiero que uses kilómetros conmigo"]
   en = ["my name is Sam", "call me Sammy", "I'm Alex", "you can call me Jo", "my name's Chris",
     "I live in Bristol", "I'm in New York", "my city is Leeds", "remember that I live in Leeds",
     "I moved to Edinburgh", "set my location to Bristol", "I prefer metric", "use imperial units please",
@@ -92,7 +94,9 @@ courtesy = false
     "make it metric", "switch me to imperial", "remember i'm called Sue", "don't forget my name is Pete",
     "just so you know, i live in Cardiff", "for the record, my name is Anna", "by the way, i live in Oslo",
     "note that i live in Belfast", "save my location as Rome", "set my home to London",
-    "i live in London now", "call me Mr Smith", "i go by Jim", "it's Sarah, by the way"]
+    "i live in London now", "call me Mr Smith", "i go by Jim", "it's Sarah, by the way",
+    "put me down as living in Bristol", "switch my units to metric", "just call me Alex from now on",
+    "i live over in Dublin now"]
 
   [[intent.slot]]
   name = "key"

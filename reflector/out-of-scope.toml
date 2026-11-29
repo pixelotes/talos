@@ -262,6 +262,10 @@ es = [
     "según el informe publicado esta mañana, las ventas de la región subieron ligeramente en el último trimestre mientras los costes se mantenían, algo que la empresa atribuye a un invierno suave y a la bajada de la luz",
     "tradúceme este texto entero al inglés", "traduce este documento completo del francés al español",
     "tradúceme este correo electrónico entero por favor", "traduce todo este artículo al alemán",
+    "los dados están echados", "echar los dados al aire", "ya están echados los dados",
+    "las fracciones me dan dolor de cabeza", "los porcentajes son un rollo", "no aguanto los porcentajes",
+    "las cuentas me dan jaqueca", "no me importa quién eres", "me da igual quién seas",
+    "ni sé quién eres ni quiero saberlo", "quién te crees que eres",
 ]
 
 en = [
@@ -492,4 +496,6 @@ en = [
     "according to the report published this morning, sales in the region rose slightly over the last quarter while costs stayed flat, which the company puts down to a mild winter and lower energy prices",
     "translate this whole article from French into English", "translate this entire email for me please",
     "translate this full paragraph into Spanish", "translate this whole document to German",
+    "the difference between us is discipline", "the difference between me and my brother is height",
+    "the difference between night and day", "the difference between work and play",
 ]
