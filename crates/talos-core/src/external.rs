@@ -18,6 +18,10 @@ const UNSEEN_IDF: f64 = 5.0;
 
 /// Metadata for one external tool discovered at run time.
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[allow(
+    clippy::struct_excessive_bools,
+    reason = "one flag per optional argument a tool may declare"
+)]
 pub struct ExternalToolSpec {
     /// Tool name (e.g. `"google_news"`).
     pub name: String,
@@ -31,18 +35,38 @@ pub struct ExternalToolSpec {
     pub has_query: bool,
     /// Whether the tool's JSON Schema declares a `lang` argument.
     pub has_lang: bool,
+    /// Whether the tool's JSON Schema declares a `text` argument: the user's
+    /// message as written, for tools that read more than a topic from it.
+    pub has_text: bool,
+    /// Whether the tool's JSON Schema declares a `place` argument: the place
+    /// the user told Talos about ("vivo en Valencia"), when there is one.
+    pub has_place: bool,
+}
+
+/// The arguments of one external tool call. Each is sent only when the
+/// tool declares it (`lang` always is).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct CallArgs<'a> {
+    /// The topic extracted from the message (`query`).
+    pub query: Option<&'a str>,
+    /// The turn's language (`lang`).
+    pub lang: Lang,
+    /// The user's message as written (`text`).
+    pub text: Option<&'a str>,
+    /// The user's place from their preferences (`place`).
+    pub place: Option<&'a str>,
 }
 
 /// Transport-agnostic caller for external tools (implemented by the CLI/server
 /// MCP client; `talos-core` stays free of HTTP dependencies).
 pub trait ExternalCaller: Send + Sync {
-    /// Calls `tool` with an optional `query` and the turn's `lang`, returning
-    /// the rendered text answer or an error message.
+    /// Calls `tool` with `args`, returning the rendered text answer or an
+    /// error message.
     ///
     /// # Errors
     ///
     /// Transport failure, timeout, or tool error (`isError: true`).
-    fn call(&self, tool: &str, query: Option<&str>, lang: Lang) -> Result<String, String>;
+    fn call(&self, tool: &str, args: CallArgs<'_>) -> Result<String, String>;
 }
 
 /// Parses an optional `[talos]` metadata block embedded in an MCP tool's
@@ -215,8 +239,8 @@ impl ExternalRegistry {
     /// # Errors
     ///
     /// Propagates the caller's error.
-    pub fn call(&self, tool: &str, query: Option<&str>, lang: Lang) -> Result<String, String> {
-        self.caller.call(tool, query, lang)
+    pub fn call(&self, tool: &str, args: CallArgs<'_>) -> Result<String, String> {
+        self.caller.call(tool, args)
     }
 
     /// Registered tool specs (for diagnostics / `skills list`).
@@ -290,8 +314,8 @@ mod tests {
 
     struct DummyCaller;
     impl ExternalCaller for DummyCaller {
-        fn call(&self, tool: &str, query: Option<&str>, lang: Lang) -> Result<String, String> {
-            Ok(format!("{tool}:{lang}:{}", query.unwrap_or("")))
+        fn call(&self, tool: &str, args: CallArgs<'_>) -> Result<String, String> {
+            Ok(format!("{tool}:{}:{}", args.lang, args.query.unwrap_or("")))
         }
     }
 
@@ -318,6 +342,8 @@ mod tests {
             ],
             has_query: true,
             has_lang: true,
+            has_text: false,
+            has_place: false,
         };
         let reg = ExternalRegistry::new(vec![spec], None, Box::new(DummyCaller));
         let hit = reg.match_text(&normalise("dime noticias sobre ciencia").folded, None);

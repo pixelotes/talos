@@ -972,7 +972,18 @@ impl Engine {
             *confidence = hit.similarity as f32;
         }
         let intent = IntentId(format!("mcp.{}", hit.spec.name));
-        match registry.call(&hit.spec.name, query.as_deref(), at.lang) {
+        let place = if hit.spec.has_place {
+            self.user().preferences.place().map(str::to_owned)
+        } else {
+            None
+        };
+        let args = external::CallArgs {
+            query: query.as_deref(),
+            lang: at.lang,
+            text: hit.spec.has_text.then_some(at.message.original.as_str()),
+            place: place.as_deref(),
+        };
+        match registry.call(&hit.spec.name, args) {
             Ok(reply) => Some(Handled {
                 reply,
                 status: Status::Answered,

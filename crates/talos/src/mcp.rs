@@ -6,8 +6,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
 use serde_json::{Value as Json, json};
-use talos_core::Lang;
-use talos_core::external::{ExternalCaller, ExternalToolSpec, parse_talos_description};
+use talos_core::external::{CallArgs, ExternalCaller, ExternalToolSpec, parse_talos_description};
 
 /// Total timeout for an MCP call.
 const TIMEOUT: Duration = Duration::from_secs(15);
@@ -62,6 +61,8 @@ impl McpClient {
                 .and_then(Json::as_object);
             let has_query = props.is_some_and(|p| p.contains_key("query"));
             let has_lang = props.is_some_and(|p| p.contains_key("lang"));
+            let has_text = props.is_some_and(|p| p.contains_key("text"));
+            let has_place = props.is_some_and(|p| p.contains_key("place"));
             specs.push(ExternalToolSpec {
                 name: name.to_owned(),
                 description,
@@ -69,6 +70,8 @@ impl McpClient {
                 examples,
                 has_query,
                 has_lang,
+                has_text,
+                has_place,
             });
         }
         Ok((specs, client))
@@ -110,12 +113,18 @@ impl McpClient {
 }
 
 impl ExternalCaller for McpClient {
-    fn call(&self, tool: &str, query: Option<&str>, lang: Lang) -> Result<String, String> {
+    fn call(&self, tool: &str, call: CallArgs<'_>) -> Result<String, String> {
         let mut args = serde_json::Map::new();
-        if let Some(q) = query {
-            args.insert("query".to_owned(), Json::String(q.to_owned()));
+        for (key, value) in [
+            ("query", call.query),
+            ("text", call.text),
+            ("place", call.place),
+        ] {
+            if let Some(v) = value {
+                args.insert(key.to_owned(), Json::String(v.to_owned()));
+            }
         }
-        args.insert("lang".to_owned(), Json::String(lang.to_string()));
+        args.insert("lang".to_owned(), Json::String(call.lang.to_string()));
         let result = self.rpc(
             "tools/call",
             &json!({

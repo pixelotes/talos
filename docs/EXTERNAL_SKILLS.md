@@ -7,7 +7,7 @@ Talos can attach external skills at run time from any stateless HTTP **Model Con
 1. **Discovery on start-up**: when `--mcp <URL>` (or `TALOS_MCP_URL`) is set, Talos calls `tools/list` over HTTP POST (JSON-RPC 2.0, with `Authorization: Bearer <token>` if `--mcp-token` / `TALOS_MCP_TOKEN` is set).
 2. **TF-IDF prototype matching**: for each tool, Talos parses its example phrases and builds L2-normalised TF-IDF vectors using the exact same feature extractor (`classifier::features::extract`) and IDF table as `models/intent.model` (unseen domain words get a high default IDF).
 3. **Fallback routing**: built-in rules and confident built-in intents always run first. When no built-in rule or intent matches cleanly, Talos compares the message against every external tool's prototypes by cosine similarity (`>= 0.34`, lead `>= 0.08`).
-4. **Execution**: on a match (`mcp.<tool_name>`), Talos extracts an optional `query` (e.g. text after *"sobre"*, *"de"*, *"about"*, *"on"*) and passes `lang` (`es`/`en`) to `tools/call`, returning the tool's text response directly.
+4. **Execution**: on a match (`mcp.<tool_name>`), Talos extracts an optional `query` (e.g. text after *"sobre"*, *"de"*, *"about"*, *"on"*) and passes `lang` (`es`/`en`) to `tools/call` — plus the message as written (`text`) and the user's place (`place`) to tools that declare them — returning the tool's text response directly.
 
 ## Declaring a tool for Talos (e.g. in Dédalo)
 
@@ -27,6 +27,8 @@ examples.en = what is in the news today | latest news | news about artificial in
 |---|---|---|
 | `query` | `string` (optional) | Extracted automatically from the user message after topic markers (`sobre`, `de`, `about`, `on`, …); empty string for general requests (*"qué noticias hay hoy"*). |
 | `lang` | `string` (`es` \| `en`, optional) | Set to the conversation's detected language (`es` or `en`). |
+| `text` | `string` (optional) | The user's message as written, for tools that read more than a topic from it (a day, a city after *"en"*). |
+| `place` | `string` (optional) | The place the user told Talos about (*"vivo en Valencia"*), from their preferences; left out when there is none. |
 
 Tools without a `[talos]` block still work (Talos falls back to the plain `description` as a single prototype), but providing 8–15 varied example phrases per language gives much better recall.
 
