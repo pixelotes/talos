@@ -658,7 +658,9 @@ impl Engine {
                     number,
                     &mut probe,
                 );
-                if probe_reply.reason == Reason::CATCH_ALL {
+                if probe_reply.reason == Reason::CATCH_ALL
+                    || probe_reply.reason.as_str() == "unknown-fact"
+                {
                     offered = self.offer_doubtful(at, candidate, &mut trace);
                 } else {
                     trace.note("dialog", || {
