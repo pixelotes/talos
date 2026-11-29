@@ -119,7 +119,7 @@ impl Params {
         Self {
             features: FeatureConfig::default(),
             epochs: 40,
-            l2: 3e-6,
+            l2: 1e-6,
             rate: 0.5,
             prune: 0.02,
             threshold: 0.55,
@@ -145,6 +145,7 @@ impl Params {
             },
             threshold: 0.95,
             margin: 0.0,
+            l2: 3e-6,
             short_words: 0,
             short_threshold: 0.0,
             rare: 0,
