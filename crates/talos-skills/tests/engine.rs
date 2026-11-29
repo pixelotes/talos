@@ -107,8 +107,8 @@ fn the_classifier_answers_what_no_rule_matches_and_says_why() {
         step.map_or_else(String::new, |s| s.note.clone())
     };
     for (text, intent) in [
-        ("me gustaría saber qué hora es", "clock.now"),
-        ("i'd like to know what time it is", "clock.now"),
+        ("qué hora tenemos ahora mismo", "clock.now"),
+        ("got the time on you", "clock.now"),
         ("tengo curiosidad por saber tu nombre", "identity.who"),
     ] {
         e.end(&ConvId::new("test"));

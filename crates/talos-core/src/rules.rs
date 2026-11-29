@@ -88,6 +88,100 @@ pub struct Courtesy {
 /// Characters that separate a courtesy from the request it opens or closes.
 const COURTESY_SEPARATORS: &[char] = &[' ', ',', ';', '.', '!'];
 
+/// Separators around conversational wrappers.
+const WRAPPER_SEPARATORS: &[char] = &[' ', ',', ';', '.', '!', '¡', '?', '¿', ':'];
+
+/// Conversational fillers that may open a request in either language.
+const WRAPPER_FILLERS: &[&str] = &[
+    // Spanish
+    "oye",
+    "oiga",
+    "perdona",
+    "perdon",
+    "disculpa",
+    "por favor",
+    "porfa",
+    "a ver",
+    "una pregunta",
+    "una cosita",
+    "mira",
+    "talos",
+    // English
+    "hey",
+    "excuse me",
+    "please",
+    "quick question",
+    "listen",
+    "talos",
+];
+
+/// Polite request lead-ins that wrap an underlying question or command.
+const WRAPPER_LEADINS: &[&str] = &[
+    // Spanish
+    "me puedes decir",
+    "me podrias decir",
+    "puedes decirme",
+    "podrias decirme",
+    "sabrias decirme",
+    "quiero saber",
+    "necesito saber",
+    "me gustaria saber",
+    "tengo curiosidad por saber",
+    // English
+    "can you tell me",
+    "could you tell me",
+    "would you tell me",
+    "do you know",
+    "i want to know",
+    "i need to know",
+    "i'd like to know",
+    "i would like to know",
+    "any idea",
+];
+
+/// Polite tails that may close a request.
+const WRAPPER_TAILS: &[&str] = &[
+    // Spanish
+    "por favor",
+    "porfa",
+    "anda",
+    "talos",
+    // English
+    "please",
+    "for me",
+    "talos",
+];
+
+fn strip_prefix_phrase<'a>(text: &'a str, phrases: &[&str]) -> Option<&'a str> {
+    let trimmed = text.trim_start_matches(WRAPPER_SEPARATORS);
+    for &p in phrases {
+        if let Some(rest) = trimmed.strip_prefix(p)
+            && (rest.is_empty() || rest.starts_with(WRAPPER_SEPARATORS))
+        {
+            let rest = rest.trim_start_matches(WRAPPER_SEPARATORS);
+            if !rest.is_empty() {
+                return Some(rest);
+            }
+        }
+    }
+    None
+}
+
+fn strip_suffix_phrase<'a>(text: &'a str, phrases: &[&str]) -> Option<&'a str> {
+    let trimmed = text.trim_end_matches(WRAPPER_SEPARATORS);
+    for &p in phrases {
+        if let Some(rest) = trimmed.strip_suffix(p)
+            && (rest.is_empty() || rest.ends_with(WRAPPER_SEPARATORS))
+        {
+            let rest = rest.trim_end_matches(WRAPPER_SEPARATORS);
+            if !rest.is_empty() {
+                return Some(rest);
+            }
+        }
+    }
+    None
+}
+
 /// How many words a courtesy may have.
 const COURTESY_WORDS: usize = 4;
 
@@ -264,6 +358,54 @@ impl Rules {
             }
         }
         None
+    }
+
+    /// When neither the whole message nor `without_courtesy` matched: strip
+    /// conversational fillers, polite lead-ins ("me podrías decir…", "could
+    /// you tell me…") and trailing politeness ("por favor", "please") and try
+    /// the rules on the inner span, keeping exact byte offsets for captures.
+    #[must_use]
+    pub fn without_wrapper(&self, lang: Lang, text: &str) -> Option<(String, Vec<Candidate>)> {
+        let mut inner = text;
+        let mut changed = false;
+        // Strip up to two leading fillers ("oye perdona, …").
+        for _ in 0..2 {
+            if let Some(rest) = strip_prefix_phrase(inner, WRAPPER_FILLERS) {
+                inner = rest;
+                changed = true;
+            } else {
+                break;
+            }
+        }
+        // Strip one request lead-in ("me podrías decir …").
+        if let Some(rest) = strip_prefix_phrase(inner, WRAPPER_LEADINS) {
+            inner = rest;
+            changed = true;
+        }
+        // Strip up to two trailing politeness phrases ("… por favor, talos").
+        for _ in 0..2 {
+            if let Some(rest) = strip_suffix_phrase(inner, WRAPPER_TAILS) {
+                inner = rest;
+                changed = true;
+            } else {
+                break;
+            }
+        }
+        if !changed || inner.is_empty() {
+            return None;
+        }
+        // Compute exact byte offset of `inner` within `text`.
+        let base = inner.as_ptr() as usize - text.as_ptr() as usize;
+        let found: Vec<Candidate> = self
+            .candidates_any(lang, inner, base)
+            .into_iter()
+            .filter(|c| !c.intent.as_str().starts_with("smalltalk."))
+            .collect();
+        if found.is_empty() {
+            None
+        } else {
+            Some((inner.to_owned(), found))
+        }
     }
 
     /// Every rule in `lang` that matches `text` as (intent, priority,

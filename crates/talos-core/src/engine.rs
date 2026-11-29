@@ -764,6 +764,16 @@ impl Engine {
             });
             return candidates;
         }
+        if let Some((inner, candidates)) = self.rules.without_wrapper(lang, text) {
+            trace.note("rules", || {
+                format!(
+                    "no rule matched the whole message; stripped wrapper to {:?}; {}",
+                    inner,
+                    describe_candidates(lang, &candidates)
+                )
+            });
+            return candidates;
+        }
         trace.note("rules", || {
             format!(
                 "no rule matched ({} {lang} and {} {} patterns tried)",
