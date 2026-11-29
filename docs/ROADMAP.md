@@ -211,6 +211,33 @@ Talos stands on its own ([ADR 0013](adr/0013-external-skills.md), amended).
   decided by comparing them on Spanish and English articles.
 - `games`: chess with conversation-scoped state; hangman or guess-the-number.
 - Reflector coverage pass, driven by the stand-alone battery.
+- **"Did you mean…?" for a doubtful guess** (noted 2026-11-26, to be
+  designed). Today a classifier guess under the threshold, or with too thin
+  a margin, goes to the reflector; only the intents that change something
+  are offered for confirmation. Instead: when the best candidate is near
+  the threshold or the margin is narrow, offer it ("¿quieres que…?"), and
+  on a yes answer the turn and add the phrase to the user's correction
+  table ([ADR 0008](adr/0008-intent-classification.md)). The user's Talos
+  adapts to the user; the model does not change, and no user phrase ever
+  reaches the training corpus. The band is set by measuring on the
+  batteries, with a limit on how often Talos may ask: a question on every
+  other turn is worse than an honest "I don't know". The reject battery
+  must not start being offered either.
+- **A local log of misses, for the author** (noted 2026-11-26, to be
+  designed). Off unless the owner turns it on; never leaves the machine.
+  One line per turn that was unhandled or discarded by a narrow margin:
+  the text, the two best candidates and their scores. It is read to find
+  what is missing (a shape of sentence, a capability), not as training
+  data: new examples are written from the specification, never copied
+  from the log, by the same independence rule that keeps the batteries
+  out of the manifests (evals/README.md). To settle with it: where it is
+  kept, how long, and how it is said to the user that it is on.
+
+  Both come from comparing notes with how the earlier project handles
+  uncertain intents. They are behaviours, described here in this
+  project's terms and to be built from this description; no code, file
+  format, name or threshold is taken from it
+  ([ADR 0002](adr/0002-clean-room-rewrite.md)).
 - Parity checklist against the old Talos's user-visible capabilities, each
   item marked done, dropped on purpose, or deferred.
 
