@@ -14,6 +14,7 @@ use std::collections::{BTreeMap, HashMap};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use crate::language::Hold;
+use crate::rules::Candidate;
 use crate::skill::{Expectation, Message};
 use crate::value::Slots;
 use crate::{ConvId, IntentId, Lang, Status, Timestamp};
@@ -28,6 +29,8 @@ pub struct ConversationState {
     /// (docs/spec/conversation.md section 3). At most one: asking again
     /// replaces it.
     open: Option<Open>,
+    /// A doubtful classifier guess waiting for yes/no confirmation, if any.
+    doubtful: Option<Doubtful>,
     /// What was said lately, for the reflector's variants.
     recent: Recent,
     /// What the dictionary skills remember (docs/spec/knowledge.md 2.2 and
@@ -88,6 +91,19 @@ pub(crate) struct Open {
     pub(crate) guessed: bool,
 }
 
+/// A doubtful classifier guess offered to the user for yes/no confirmation.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct Doubtful {
+    /// The candidate to dispatch if the user confirms.
+    pub(crate) candidate: Candidate,
+    /// The original message that triggered the guess.
+    pub(crate) original: String,
+    /// The turn that asked.
+    pub(crate) turn: u32,
+    /// When it was asked, in Unix seconds of the turn's `now`.
+    pub(crate) at: i64,
+}
+
 /// What Talos said lately in a conversation: enough for the reflector to
 /// avoid repeating itself (docs/spec/reflector.md 6).
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -126,6 +142,7 @@ impl ConversationState {
         lang: None,
         last_intent: None,
         open: None,
+        doubtful: None,
         recent: Recent::NEW,
         memory: Memory::NEW,
     };
@@ -220,6 +237,16 @@ impl ConversationState {
     /// Leaves a question open for the next turn (or none).
     pub(crate) fn set_open(&mut self, open: Option<Open>) {
         self.open = open;
+    }
+
+    /// Takes the pending doubtful guess out, for the turn to confirm or drop.
+    pub(crate) fn take_doubtful(&mut self) -> Option<Doubtful> {
+        self.doubtful.take()
+    }
+
+    /// Stores a doubtful guess awaiting yes/no confirmation (or none).
+    pub(crate) fn set_doubtful(&mut self, doubtful: Option<Doubtful>) {
+        self.doubtful = doubtful;
     }
 
     /// Starts the next turn and returns its number.

@@ -92,6 +92,16 @@ pub fn command_argument(lang: Lang, name: &str) -> String {
     }
 }
 
+/// The confirmation question for a doubtful classifier guess, naming the
+/// candidate skill's summary.
+#[must_use]
+pub fn confirm_guess(lang: Lang, summary: &str) -> String {
+    match lang {
+        Lang::Es => format!("¿Te refieres a {summary}?"),
+        Lang::En => format!("Do you mean {summary}?"),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

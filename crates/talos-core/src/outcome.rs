@@ -71,6 +71,8 @@ impl Reason {
     pub const UNKNOWN_COMMAND: Reason = Reason(Cow::Borrowed("unknown-command"));
     /// A command that takes no argument was given one.
     pub const COMMAND_ARGUMENT: Reason = Reason(Cow::Borrowed("command-argument"));
+    /// A doubtful classifier guess offered for yes/no confirmation.
+    pub const CONFIRM_GUESS: Reason = Reason(Cow::Borrowed("confirm-guess"));
 
     /// A reason by name, e.g. a reflector shape.
     #[must_use]

@@ -43,6 +43,14 @@ pub use model::{Entry, Kind, Model, ModelData, ModelError, Scored};
 /// have a dot.
 pub const OUT_OF_SCOPE: &str = "out-of-scope";
 
+/// Gray-zone confirmation band: when the top class is an intent that falls
+/// short of direct acceptance, offer it for yes/no confirmation if it meets
+/// this probability and lead over the runner-up (and the message is not
+/// shorter than the model's `short_words`).
+pub const CONFIRM_THRESHOLD: f64 = 0.45;
+/// Minimum lead over the runner-up for gray-zone confirmation.
+pub const CONFIRM_MARGIN: f64 = 0.20;
+
 /// Intents whose handlers change something (DESIGN.md section 11). The
 /// classifier never accepts them: they need a rule match or a confirmation.
 /// A guess of one that passes the threshold and the margin is offered to
@@ -311,9 +319,11 @@ impl Classifiers {
             .into_iter()
             .filter_map(|s| Some((model.classes().get(s.class)?.clone(), s.probability)))
             .collect();
-        let threshold = f64::from(model.threshold_for(features::word_count(folded)));
+        let words = features::word_count(folded);
+        let threshold = f64::from(model.threshold_for(words));
         let margin = f64::from(model.margin());
-        let decision = decide(&ranked, threshold, margin);
+        let allow_doubtful = words >= usize::from(model.short_words());
+        let decision = decide(&ranked, threshold, margin, allow_doubtful);
         Verdict {
             lang,
             fixed,
@@ -325,21 +335,26 @@ impl Classifiers {
     }
 }
 
-fn decide(ranked: &[(String, f64)], threshold: f64, margin: f64) -> Decision {
+fn decide(ranked: &[(String, f64)], threshold: f64, margin: f64, allow_doubtful: bool) -> Decision {
     let Some((top, p)) = ranked.first() else {
         return Decision::Off("the model has no classes".to_owned());
     };
     let runner_up = ranked.get(1).map_or(0.0, |(_, p)| *p);
+    let lead = p - runner_up;
     if top == OUT_OF_SCOPE {
         Decision::OutOfScope
+    } else if *p >= threshold && lead >= margin {
+        if SIDE_EFFECTS.contains(&top.as_str()) {
+            Decision::SideEffects
+        } else {
+            Decision::Accepted
+        }
+    } else if allow_doubtful && *p >= CONFIRM_THRESHOLD && lead >= CONFIRM_MARGIN {
+        Decision::Doubtful
     } else if *p < threshold {
         Decision::BelowThreshold
-    } else if p - runner_up < margin {
-        Decision::NarrowMargin
-    } else if SIDE_EFFECTS.contains(&top.as_str()) {
-        Decision::SideEffects
     } else {
-        Decision::Accepted
+        Decision::NarrowMargin
     }
 }
 
@@ -367,6 +382,8 @@ pub enum Decision {
     NarrowMargin,
     /// The top class is an intent with side effects.
     SideEffects,
+    /// The top class is an intent in the gray zone: ask the user to confirm.
+    Doubtful,
 }
 
 /// The classifier's ranking of one message and its decision.
@@ -431,6 +448,18 @@ impl Verdict {
             .map(|(top, _)| self.candidate(IntentId(top.clone())))
             .into_iter()
             .collect()
+    }
+
+    /// The top intent when it fell in the gray zone ([`Decision::Doubtful`]):
+    /// the engine asks the user to confirm before dispatching it.
+    #[must_use]
+    pub fn doubtful(&self) -> Option<Candidate> {
+        if self.decision != Decision::Doubtful {
+            return None;
+        }
+        self.ranked
+            .first()
+            .map(|(top, _)| self.candidate(IntentId(top.clone())))
     }
 
     /// The probability of the top class, accepted or not.
@@ -501,6 +530,10 @@ impl Verdict {
             Decision::SideEffects => {
                 format!("not accepted: {first} has side effects and needs a rule or a confirmation")
             }
+            Decision::Doubtful => format!(
+                "doubtful: {first} {p:.3} (lead {:.3}); asking user to confirm",
+                p - q
+            ),
         };
         format!("{top_line}; {why}")
     }
@@ -516,7 +549,7 @@ mod tests {
 
     #[test]
     fn acceptance_needs_an_intent_the_threshold_and_the_margin() {
-        let d = |list: &[(&str, f64)]| decide(&ranked(list), 0.5, 0.2);
+        let d = |list: &[(&str, f64)]| decide(&ranked(list), 0.5, 0.2, false);
         assert_eq!(
             d(&[("clock.now", 0.8), ("clock.date", 0.1)]),
             Decision::Accepted
@@ -536,6 +569,14 @@ mod tests {
         assert_eq!(
             d(&[("teach.assert", 0.95), ("clock.date", 0.01)]),
             Decision::SideEffects
+        );
+        assert_eq!(
+            decide(&ranked(&[("clock.now", 0.48), ("out-of-scope", 0.20)]), 0.6, 0.3, true),
+            Decision::Doubtful
+        );
+        assert_eq!(
+            decide(&ranked(&[("clock.now", 0.48), ("out-of-scope", 0.40)]), 0.6, 0.3, true),
+            Decision::BelowThreshold
         );
     }
 

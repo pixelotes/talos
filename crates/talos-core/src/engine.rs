@@ -21,7 +21,7 @@ use crate::skill::{
     Call, Change, Context, Expects, Memo, Message, Recognition, Registration, Skill, SkillResult,
     Understood,
 };
-use crate::state::{ConversationState, Conversations, Open, lock_state};
+use crate::state::{ConversationState, Conversations, Doubtful, Open, lock_state};
 use crate::user::{MemoryStore, NOT_TEACHABLE, UserData, UserStore};
 use crate::value::{SlotType, Slots, Value};
 use crate::{
@@ -123,6 +123,14 @@ enum Pending {
     },
 }
 
+/// What stage 4 (the classifier) produced.
+enum Classified {
+    /// Zero or one candidate ready to dispatch (or side-effect confirmation).
+    Candidates(Vec<Candidate>),
+    /// A doubtful guess in the gray zone, to confirm with the user first.
+    Doubtful(Candidate),
+}
+
 impl std::fmt::Debug for Engine {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("Engine")
@@ -166,6 +174,8 @@ struct Handled {
     internal: Slots,
     /// The question left open for the next turn, if any.
     open: Option<Open>,
+    /// A doubtful classifier guess left waiting for yes/no confirmation, if any.
+    doubtful: Option<Doubtful>,
     /// The slot asked for, when the turn asked back.
     asks: Option<String>,
     /// Changes to the user's data the handler asked for, applied after the
@@ -220,6 +230,7 @@ impl Handled {
             slots: Slots::new(),
             internal: Slots::new(),
             open: None,
+            doubtful: None,
             asks: None,
             changes: Vec::new(),
             memos: Vec::new(),
@@ -487,8 +498,9 @@ impl Engine {
         state.set_lang(lang, decided.hold());
         trace.note("language", || describe_language(lang, decided));
 
-        // The open question, if one is open and has not expired.
+        // The open question and any pending doubtful guess, if not expired.
         let mut open = Self::open_question(&mut state, number, turn.now, &mut trace);
+        let mut doubtful = Self::pending_doubtful(&mut state, number, turn.now, &mut trace);
 
         let random = match script {
             Some(draws) => Random::scripted(draws),
@@ -549,6 +561,7 @@ impl Engine {
             turn: &turn,
         };
         let mut confidence = 1.0;
+        let mut doubtful_offer: Option<Candidate> = None;
         let answered = if message.is_empty() || alarm.is_some() {
             None
         } else if let Some(line) = &command {
@@ -560,42 +573,27 @@ impl Engine {
                 });
             }
             Some(self.command(&mut cx, at, line, &mut trace))
-        } else {
-            // 2. Pending dialog.
-            match self.pending(&mut cx, at, open.take(), &mut trace) {
-                Pending::Done(handled) => Some(handled),
-                Pending::Route {
-                    candidates: found,
-                    previous,
-                } => {
-                    // 3. Rules.
-                    let candidates =
-                        found.unwrap_or_else(|| self.recognise(lang, &message, &mut trace));
-
-                    // 4. Classifier, only when no rule matched (ADR 0008).
-                    let guessed = candidates.is_empty();
-                    let candidates = if guessed {
-                        self.classify(lang, &message, &mut confidence, &mut trace)
-                    } else {
-                        candidates
-                    };
-
-                    // 5. Dispatch and 6. render, candidate by candidate until
-                    // one does not decline.
-                    let mut handled = None;
-                    for candidate in &candidates {
-                        handled =
-                            self.dispatch(&mut cx, at, candidate, &mut trace, previous.as_ref());
-                        if handled.is_some() {
-                            break;
-                        }
-                    }
-                    if guessed {
-                        handled = Self::unless_failed(handled, &mut trace);
-                    }
-                    handled
-                }
+        } else if let Some(d) = doubtful.take() {
+            match self.answer_doubtful(&mut cx, at, d, &mut trace) {
+                Some(handled) => Some(handled),
+                None => self.route_turn(
+                    &mut cx,
+                    at,
+                    open.take(),
+                    &mut confidence,
+                    &mut doubtful_offer,
+                    &mut trace,
+                ),
             }
+        } else {
+            self.route_turn(
+                &mut cx,
+                at,
+                open.take(),
+                &mut confidence,
+                &mut doubtful_offer,
+                &mut trace,
+            )
         };
         let (_, random) = cx.finish();
 
@@ -614,12 +612,40 @@ impl Engine {
             }
             Handled::reflected(alarm.reply, alarm.status, alarm.reason)
         } else {
-            // 7. The reflector.
-            let reply =
-                self.reflector
-                    .respond(lang, &message, &turn.conversation, number, &mut state);
-            trace.note("reflector", || reply.note.clone());
-            Handled::reflected(reply.text, reply.status, reply.reason)
+            // 7. The reflector. If a doubtful classifier guess is waiting,
+            // only offer it when the reflector would otherwise fall into the
+            // bare catch-all (known shapes like `opinion`, `long-text` or
+            // `presence` take precedence over a doubtful guess).
+            let mut offered = None;
+            if let Some(candidate) = doubtful_offer {
+                let mut probe = state.clone();
+                let probe_reply = self.reflector.respond(
+                    lang,
+                    &message,
+                    &turn.conversation,
+                    number,
+                    &mut probe,
+                );
+                if probe_reply.reason == Reason::CATCH_ALL {
+                    offered = self.offer_doubtful(at, candidate, &mut trace);
+                } else {
+                    trace.note("dialog", || {
+                        format!(
+                            "reflector shape `{}` takes precedence over doubtful guess `{}`",
+                            probe_reply.reason, candidate.intent
+                        )
+                    });
+                }
+            }
+            if let Some(handled) = offered {
+                handled
+            } else {
+                let reply =
+                    self.reflector
+                        .respond(lang, &message, &turn.conversation, number, &mut state);
+                trace.note("reflector", || reply.note.clone());
+                Handled::reflected(reply.text, reply.status, reply.reason)
+            }
         };
         trace.note("random", || format!("{} draws", random.draws()));
         let mut handled = handled;
@@ -634,8 +660,9 @@ impl Engine {
 
         state.set_last_intent(handled.intent.clone());
         state.remember_reply(&handled.reply, handled.status);
-        let pending = handled.open.is_some();
+        let pending = handled.open.is_some() || handled.doubtful.is_some();
         state.set_open(handled.open);
+        state.set_doubtful(handled.doubtful);
         trace.note("state", || describe_state(&turn.conversation, &state));
         let outcome = Outcome {
             reply: handled.reply,
@@ -748,6 +775,152 @@ impl Engine {
         Vec::new()
     }
 
+    /// Stages 2–6: pending dialog, rules, classifier, dispatch and render.
+    fn route_turn(
+        &self,
+        cx: &mut Context<'_>,
+        at: At<'_>,
+        open: Option<Open>,
+        confidence: &mut f32,
+        doubtful_offer: &mut Option<Candidate>,
+        trace: &mut Tracer,
+    ) -> Option<Handled> {
+        // 2. Pending dialog.
+        match self.pending(cx, at, open, trace) {
+            Pending::Done(handled) => Some(handled),
+            Pending::Route {
+                candidates: found,
+                previous,
+            } => {
+                // 3. Rules.
+                let candidates =
+                    found.unwrap_or_else(|| self.recognise(at.lang, at.message, trace));
+
+                // 4. Classifier, only when no rule matched (ADR 0008).
+                let guessed = candidates.is_empty();
+                let candidates = if guessed {
+                    match self.classify(at.lang, at.message, confidence, trace) {
+                        Classified::Candidates(c) => c,
+                        Classified::Doubtful(candidate) => {
+                            *doubtful_offer = Some(candidate);
+                            return None;
+                        }
+                    }
+                } else {
+                    candidates
+                };
+
+                // 5. Dispatch and 6. render, candidate by candidate until
+                // one does not decline.
+                let mut handled = None;
+                for candidate in &candidates {
+                    handled = self.dispatch(cx, at, candidate, trace, previous.as_ref());
+                    if handled.is_some() {
+                        break;
+                    }
+                }
+                if guessed {
+                    handled = Self::unless_failed(handled, trace);
+                }
+                handled
+            }
+        }
+    }
+
+    /// Offers a doubtful classifier guess for yes/no confirmation.
+    fn offer_doubtful(
+        &self,
+        at: At<'_>,
+        candidate: Candidate,
+        trace: &mut Tracer,
+    ) -> Option<Handled> {
+        let (skill_index, _) = self.intent(&candidate.intent)?;
+        let summary = self.manifests[skill_index].summary.get(at.lang);
+        let reply = fallback::confirm_guess(at.lang, summary);
+        trace.note("dialog", || {
+            format!("asking confirmation for doubtful guess `{}`", candidate.intent)
+        });
+        let intent = candidate.intent.clone();
+        Some(Handled {
+            asks: Some("confirm".to_owned()),
+            doubtful: Some(Doubtful {
+                candidate,
+                original: at.message.original.clone(),
+                turn: at.number,
+                at: at.turn.now.unix_seconds,
+            }),
+            ..Handled::fixed(
+                reply,
+                Status::Answered,
+                Reason::CONFIRM_GUESS,
+                Some(intent),
+            )
+        })
+    }
+
+    /// Handles a reply to a pending doubtful guess: yes dispatches the saved
+    /// candidate on its original message; no/cancel drops it; anything else
+    /// falls through to route the new message normally.
+    fn answer_doubtful(
+        &self,
+        cx: &mut Context<'_>,
+        at: At<'_>,
+        doubtful: Doubtful,
+        trace: &mut Tracer,
+    ) -> Option<Handled> {
+        let folded = at.message.folded.as_str();
+        if let Ok(yes) = extract::confirm(folded) {
+            if yes {
+                trace.note("dialog", || {
+                    format!("user confirmed doubtful guess `{}`", doubtful.candidate.intent)
+                });
+                let orig = normalise(&doubtful.original);
+                let orig_at = At {
+                    message: &orig,
+                    ..at
+                };
+                let handled = self.dispatch(cx, orig_at, &doubtful.candidate, trace, None);
+                return Self::unless_failed(handled, trace);
+            }
+            trace.note("dialog", || {
+                format!("user declined doubtful guess `{}`", doubtful.candidate.intent)
+            });
+            return Some(Handled::dialog(
+                at.lang,
+                Move::Cancelled,
+                Status::Answered,
+                Reason::CANCELLED,
+            ));
+        }
+        if dialog::is_cancel(folded) {
+            trace.note("dialog", || {
+                format!("doubtful guess `{}` cancelled", doubtful.candidate.intent)
+            });
+            return Some(Handled::dialog(
+                at.lang,
+                Move::Cancelled,
+                Status::Answered,
+                Reason::CANCELLED,
+            ));
+        }
+        if dialog::is_hedge(folded) {
+            let nth = at.number.saturating_sub(doubtful.turn).saturating_sub(1);
+            return Some(Handled {
+                doubtful: Some(doubtful),
+                ..Handled::fixed(
+                    fallback::hedge(at.lang, nth).to_owned(),
+                    Status::Answered,
+                    Reason::HEDGE,
+                    None,
+                )
+            });
+        }
+        trace.note("dialog", || {
+            format!("new message drops doubtful guess `{}`", doubtful.candidate.intent)
+        });
+        None
+    }
+
     /// Stage 4: the classifier's candidate, if it accepts one, with its
     /// confidence (ADR 0008).
     fn classify(
@@ -756,7 +929,7 @@ impl Engine {
         message: &Normalised,
         confidence: &mut f32,
         trace: &mut Tracer,
-    ) -> Vec<Candidate> {
+    ) -> Classified {
         let verdict = self.classifiers.recognise(lang, &message.folded);
         trace.note("classifier", || verdict.describe());
         *confidence = verdict.confidence();
@@ -766,9 +939,13 @@ impl Engine {
                 "offered to its skill only to ask for a confirmation".to_owned()
             });
             *confidence = verdict.top_probability();
-            return confirm;
+            return Classified::Candidates(confirm);
         }
-        verdict.candidates()
+        if let Some(doubtful) = verdict.doubtful() {
+            *confidence = verdict.top_probability();
+            return Classified::Doubtful(doubtful);
+        }
+        Classified::Candidates(verdict.candidates())
     }
 
     /// A skill that fails on a classifier's guess needed what only a rule
@@ -879,6 +1056,27 @@ impl Engine {
             return None;
         }
         Some(open)
+    }
+
+    fn pending_doubtful(
+        state: &mut ConversationState,
+        number: u32,
+        now: crate::Timestamp,
+        trace: &mut Tracer,
+    ) -> Option<Doubtful> {
+        let doubtful = state.take_doubtful()?;
+        let turns = number.saturating_sub(doubtful.turn);
+        let seconds = now.unix_seconds.saturating_sub(doubtful.at);
+        if turns > OPEN_TURNS || seconds > OPEN_SECONDS {
+            trace.note("dialog", || {
+                format!(
+                    "the doubtful guess `{}` expired after {turns} turns and {seconds} s",
+                    doubtful.candidate.intent
+                )
+            });
+            return None;
+        }
+        Some(doubtful)
     }
 
     /// Stage 2: the pending dialog (docs/spec/conversation.md section 3).
@@ -1118,6 +1316,7 @@ impl Engine {
             internal,
             asks: Some(open.expectation.slot.clone()),
             open: Some(Open { asked: 2, ..open }),
+            doubtful: None,
             changes: Vec::new(),
             memos: Vec::new(),
             fallback: None,
@@ -1422,6 +1621,7 @@ impl Engine {
             slots: public,
             internal,
             open,
+            doubtful: None,
             asks,
             changes,
             memos,

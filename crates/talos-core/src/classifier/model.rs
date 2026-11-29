@@ -494,6 +494,12 @@ impl Model {
         self.margin
     }
 
+    /// Messages with fewer words than this use the short-message threshold.
+    #[must_use]
+    pub fn short_words(&self) -> u8 {
+        self.short_words
+    }
+
     /// The threshold for a message of `words` words: the short-message
     /// one when it has fewer than the model's `short_words`.
     #[must_use]

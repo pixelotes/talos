@@ -471,3 +471,34 @@ fn define_falls_back_to_wikipedia_for_a_word_no_dictionary_has() {
         "No conozco la palabra «brutalismo»."
     );
 }
+
+#[test]
+fn a_doubtful_guess_asks_to_confirm_and_runs_on_yes() {
+    use talos_core::{Reason, Status};
+
+    let e = engine();
+    let first = e.respond(turn("that's all for today, farewell"));
+    assert_eq!(first.status, Status::Answered);
+    assert_eq!(first.reason, Some(Reason::CONFIRM_GUESS));
+    assert_eq!(
+        first.intent.as_ref().map(|i| i.as_str()),
+        Some("smalltalk.bye")
+    );
+    assert_eq!(first.asks.as_deref(), Some("confirm"));
+
+    let confirmed = e.respond(turn("yes"));
+    assert_eq!(confirmed.status, Status::Answered);
+    assert_eq!(
+        confirmed.intent.as_ref().map(|i| i.as_str()),
+        Some("smalltalk.bye")
+    );
+
+    // Declining drops the doubtful guess cleanly.
+    e.end(&ConvId::new("test"));
+    let second = e.respond(turn("that's all for today, farewell"));
+    assert_eq!(second.reason, Some(Reason::CONFIRM_GUESS));
+    let declined = e.respond(turn("no"));
+    assert_eq!(declined.status, Status::Answered);
+    assert_eq!(declined.reason, Some(Reason::CANCELLED));
+    assert!(declined.intent.is_none());
+}
