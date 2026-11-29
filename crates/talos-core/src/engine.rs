@@ -22,7 +22,7 @@ use crate::skill::{
     Understood,
 };
 use crate::state::{ConversationState, Conversations, Doubtful, Open, lock_state};
-use crate::user::{MemoryStore, NOT_TEACHABLE, UserData, UserStore};
+use crate::user::{Correction, MemoryStore, NOT_TEACHABLE, UserData, UserStore};
 use crate::value::{SlotType, Slots, Value};
 use crate::{
     ConvId, Error, Fallback, IntentId, Lang, Outcome, Reason, Status, Timestamp, Trace, TraceStep,
@@ -880,7 +880,33 @@ impl Engine {
                     ..at
                 };
                 let handled = self.dispatch(cx, orig_at, &doubtful.candidate, trace, None);
-                return Self::unless_failed(handled, trace);
+                let mut handled = Self::unless_failed(handled, trace)?;
+                // Remember the confirmed phrase in the user's correction table
+                // when the intent is teachable and needs no further slots
+                // (ADR 0008, ROADMAP "Did you mean…?").
+                if handled.status == Status::Answered
+                    && handled.open.is_none()
+                    && !NOT_TEACHABLE.contains(&doubtful.candidate.intent.as_str())
+                    && self
+                        .intent(&doubtful.candidate.intent)
+                        .is_some_and(|(_, intent)| !intent.slots.iter().any(|s| s.required))
+                {
+                    let correction = Correction::new(
+                        &doubtful.original,
+                        doubtful.candidate.intent.as_str(),
+                        doubtful.candidate.fixed.clone(),
+                    );
+                    if !correction.phrase.is_empty() {
+                        trace.note("dialog", || {
+                            format!(
+                                "remembering confirmed phrase {:?} -> {}",
+                                correction.phrase, correction.intent
+                            )
+                        });
+                        handled.changes.push(Change::Teach(correction));
+                    }
+                }
+                return Some(handled);
             }
             trace.note("dialog", || {
                 format!("user declined doubtful guess `{}`", doubtful.candidate.intent)

@@ -493,12 +493,25 @@ fn a_doubtful_guess_asks_to_confirm_and_runs_on_yes() {
         Some("smalltalk.bye")
     );
 
-    // Declining drops the doubtful guess cleanly.
+    // Next time, the confirmed phrase is remembered in the user's correction
+    // table and answered directly without asking again.
     e.end(&ConvId::new("test"));
-    let second = e.respond(turn("that's all for today, farewell"));
+    let remembered = e.respond(turn("that's all for today, farewell"));
+    assert_eq!(remembered.status, Status::Answered);
+    assert_eq!(remembered.reason, None);
+    assert_eq!(
+        remembered.intent.as_ref().map(|i| i.as_str()),
+        Some("smalltalk.bye")
+    );
+    assert!((remembered.confidence - 1.0).abs() < 1e-6);
+
+    // Declining on a fresh engine drops the doubtful guess cleanly and stores nothing.
+    let e2 = engine();
+    let second = e2.respond(turn("that's all for today, farewell"));
     assert_eq!(second.reason, Some(Reason::CONFIRM_GUESS));
-    let declined = e.respond(turn("no"));
+    let declined = e2.respond(turn("no"));
     assert_eq!(declined.status, Status::Answered);
     assert_eq!(declined.reason, Some(Reason::CANCELLED));
     assert!(declined.intent.is_none());
+    assert!(e2.user_data().corrections.is_empty());
 }
