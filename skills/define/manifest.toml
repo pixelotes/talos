@@ -60,7 +60,9 @@ command = { es = "/definir", en = "/define", slot = "word" }
     "qué es fiddle", "qué significa string", "qué significa en realidad la palabra bandurria",
     "quiero saber qué es un sintetizador", "no sé qué es una cejilla", "ni idea de qué es un traste",
     "tú sabes lo que es una bandurria", "me explicas qué significa capo", "dame la definición de guitarra",
-    "y el banco que da préstamos, qué es", "dame la definición en inglés", "la definición en español, porfa"]
+    "y el banco que da préstamos, qué es", "dame la definición en inglés", "la definición en español, porfa",
+    "no entiendo la palabra «efímero», ¿me la explicas?", "no sé qué quiere decir la palabra «ubicuo»",
+    "desconozco el término «inmarcesible», ¿qué significa?", "significado de «baladí»"]
   en = ["what's a guitar", "what is a violin", "what are synthesizers", "what does fret mean",
     "what does capo mean", "define sound box", "define synthesiser", "meaning of neck",
     "what's a flute", "what is a drum", "what's a pickup", "what is a bank",
@@ -82,7 +84,9 @@ command = { es = "/definir", en = "/define", slot = "word" }
     "i want to know what a synthesizer is", "no idea what a capo is", "can you tell me what a fret is",
     "could you define bandurria", "give me the definition of guitar", "what is a guitar exactly",
     "give me the Spanish one then", "the English definition, please", "what's a neck",
-    "what is the meaning of tablet", "what do you call a shoal", "explain the word stringed instrument"]
+    "what is the meaning of tablet", "what do you call a shoal", "explain the word stringed instrument",
+    "I don't know the word \"ephemeral\", could you explain it?", "I don't understand the word \"ubiquitous\"",
+    "meaning of \"serendipity\"", "what is \"melancholy\""]
 
   [[intent.slot]]
   name = "word"
@@ -155,6 +159,10 @@ command = { es = "/definir", en = "/define", slot = "word" }
   lang = "es"
   regex = '^[¿¡\s]*(?:y\s+)?(?<word>[^,:?¿!]+?)\s*[,:]\s*[¿\s]*(?:y\s+)?(?:que|q)\s+(?:es|son|significa|quiere\s+decir)[\s?.!]*$'
 
+  [[intent.pattern]]
+  lang = "es"
+  regex = '^[¿¡\s]*(?:no\s+entiendo|no\s+conozco|desconozco)\s+(?:la\s+palabra\s+|el\s+termino\s+)?(?<word>"[^"]+"|[^\s?¿!,]+)(?:\s*,\s*[¿\s]*(?:me\s+(?:la|lo)\s+explicas|que\s+(?:significa|es)))?[\s?.!]*$'
+
   # English.
   [[intent.pattern]]
   lang = "en"
@@ -190,6 +198,10 @@ command = { es = "/definir", en = "/define", slot = "word" }
   [[intent.pattern]]
   lang = "en"
   regex = '^\s*(?<word>[^,?!-]+?)\s*[,-]\s*what(?:\x27s|s|\s+is)\s+(?:that|it)[\s?.!]*$'
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '^\s*i\s+don\x27t\s+(?:know|understand)\s+the\s+word\s+(?<word>"[^"]+"|[^\s?!,]+)(?:\s*,\s*(?:could\s+you\s+explain\s+it|what\s+does\s+it\s+mean))?[\s?.!]*$'
 
 [reply.defined]
 es = ["{text}"]

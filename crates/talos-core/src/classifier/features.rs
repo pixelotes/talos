@@ -89,15 +89,53 @@ fn is_separator(c: char) -> bool {
 
 /// The words of a match-form text, joined by single spaces with a space at
 /// each end: `" que hora es "`.
+///
+/// Quoted spans (`"..."` and bounded `'...'`) are collapsed to a single `"`
+/// token so that mentioned phrases or rare quoted words neither leak into
+/// other skills nor trigger `UNKNOWN_WORD`.
 #[must_use]
 pub fn prepare(folded: &str) -> String {
-    let mut out = String::with_capacity(folded.len().min(MAX_CHARS) + 2);
+    let chars: Vec<char> = folded.chars().take(MAX_CHARS).collect();
+    let mut out = String::with_capacity(chars.len() + 2);
     out.push(' ');
     // The last character pushed, and how many times in a row.
     let mut last = ' ';
     let mut run = 0usize;
-    for c in folded.chars().take(MAX_CHARS) {
-        let c = if c.is_numeric() { '0' } else { c };
+    let mut i = 0usize;
+    while i < chars.len() {
+        let raw = chars[i];
+        if raw == '"'
+            && let Some(rel) = chars[i + 1..].iter().position(|&ch| ch == '"')
+            && rel > 0
+        {
+            if last != ' ' {
+                out.push(' ');
+            }
+            out.push('"');
+            out.push(' ');
+            last = ' ';
+            run = 0;
+            i += rel + 2;
+            continue;
+        }
+        if raw == '\''
+            && (i == 0 || is_separator(chars[i - 1]))
+            && let Some(rel) = chars[i + 1..].iter().position(|&ch| ch == '\'')
+            && rel > 0
+            && (i + rel + 2 == chars.len() || is_separator(chars[i + rel + 2]))
+        {
+            if last != ' ' {
+                out.push(' ');
+            }
+            out.push('"');
+            out.push(' ');
+            last = ' ';
+            run = 0;
+            i += rel + 2;
+            continue;
+        }
+        i += 1;
+        let c = if raw.is_numeric() { '0' } else { raw };
         if is_separator(c) {
             if last != ' ' {
                 out.push(' ');
@@ -219,6 +257,14 @@ mod tests {
         assert_eq!(prepare("100 km/h"), " 0 km / h ");
         assert_eq!(prepare("15%"), " 0 % ");
         assert_eq!(prepare("what's up"), " what s up ");
+        assert_eq!(
+            prepare("cuando diga \"tira\", quiero decir \"tira un dado\""),
+            " cuando diga \" quiero decir \" "
+        );
+        assert_eq!(
+            prepare("when i say 'flip it' i mean 'toss a coin'"),
+            " when i say \" i mean \" "
+        );
         assert_eq!(prepare(""), " ");
         assert_eq!(prepare("   "), " ");
         assert_eq!(prepare("a\u{1}b"), " a b ");

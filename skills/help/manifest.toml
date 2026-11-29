@@ -131,7 +131,8 @@ courtesy = false
     "cómo te pido que lances una moneda", "qué tengo que decir para que elijas por mí",
     "como funciona lo d los dados", "q puedo preguntarte de la calculadora", "explicame q hace el reloj",
     "ayudame con la calculadora", "no me aclaro con la calculadora", "no sé usar lo de las conversiones",
-    "la calculadora para qué vale"]
+    "la calculadora para qué vale", "¿cómo te pregunto por una definición?", "¿cómo le pido a Talos una traducción?",
+    "¿cómo puedo enseñarte frases nuevas?", "¿cómo funciona el diccionario aquí?"]
   en = ["how do I use the calculator", "what can I ask about dates", "do you do percentages", "how does the dice thing work", "how do I use this",
     "how does the calculator work", "how do i use the dice", "what can i ask about the time",
     "can you convert units", "do you do unit conversions", "how do conversions work",
@@ -178,7 +179,9 @@ courtesy = false
     "how do i get you to flip a coin", "what do i say to make you choose for me",
     "how dose the dice thing work", "wat can i ask the calculator", "explain wat the clock does",
     "help me with the calculator", "i can't figure out the calculator", "i don't know how to use conversions",
-    "what's the point of the dice", "walk me through the calculator", "how do you do percentages"]
+    "what's the point of the dice", "walk me through the calculator", "how do you do percentages",
+    "what do I type to get a definition?", "how do I ask you to translate a word?",
+    "how can I teach you new phrases?", "how do I set my preferences?"]
 
   [[intent.slot]]
   name = "skill"
@@ -207,6 +210,10 @@ courtesy = false
   regex = '^[¿¡\s]*ayuda con (?<skill>.+?)[\s?!.]*$'
 
   [[intent.pattern]]
+  lang = "es"
+  regex = '^[¿¡\s]*como\s+(?:le\s+|te\s+)?(?:pregunto|pido)(?:\s+a\s+talos)?\s+(?:por\s+|sobre\s+)?(?:una?\s+)?(?<skill>definicion|traduccion|calculo|conversion|porcentaje|hora|fecha|refran|dado|moneda|preferencia|frase)[\s?!.]*$'
+
+  [[intent.pattern]]
   lang = "en"
   regex = '^how (?:do i use|does|can i use) (?:this|it)(?: work)?[\s?!.]*$'
 
@@ -225,6 +232,10 @@ courtesy = false
   [[intent.pattern]]
   lang = "en"
   regex = '^help with (?<skill>.+?)[\s?!.]*$'
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '^\s*what\s+do\s+i\s+(?:type|say|write)\s+to\s+(?:get|ask\s+for)\s+(?:a\s+)?(?<skill>definition|translation|calculation|conversion|percentage|time|date|fortune|dice|coin)[\s?!.]*$'
 
 # The list: {skills} is one "· summary" line per installed skill.
 

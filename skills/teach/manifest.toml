@@ -85,7 +85,10 @@ courtesy = false
     "configura el atajo «r» para un refrán", "siempre que diga «bah» quiero decir «da igual»", "con «la otra» me refiero a la segunda opción",
     "cuando te diga «toca», tira una moneda", "si digo «número» elige un número del uno al diez",
     "me gustaría que cuando diga «brindis» me digas un refrán", "guarda el atajo «hm» como «qué hora es en México»",
-    "cuando diga «uf», quiero decir que estoy cansado", "cuando digo «ok» me refiero a «vale»"]
+    "cuando diga «uf», quiero decir que estoy cansado", "cuando digo «ok» me refiero a «vale»",
+    "«saludo» significa buenos días", "a partir de ahora «rápido» significa dime la hora",
+    "quiero que trates «azar» como tirar un dado", "interpreta «suerte» como lanzar una moneda",
+    "desde hoy «cuanto» quiere decir cuánto falta para verano"]
   en = ["when I say 'flip it' I mean 'toss a coin'", "if I say \"tokyo?\", I mean \"what time is it in Tokyo\"",
     "by \"today?\" I mean \"what's the date today\"", "when I say \"hit me\" I mean \"roll a die\"",
     "when I say \"wisdom\" I mean \"tell me a fortune\"", "when I say \"six-string\" I mean \"what is a guitar\"",
@@ -114,7 +117,10 @@ courtesy = false
     "when I say morning I mean good morning", "if I say \"lucky\", I mean \"give me a fortune\"",
     "when I say \"choose\" I mean \"pick one: tea or coffee\"", "when I say \"what am i\" I mean \"what do you know about me\"",
     "when I say \"helpme\" I mean \"help\"", "when I type \"t\" I mean \"what time is it\"",
-    "when I write \"dd\" I mean \"roll two dice\"", "when I say \"toss\" I mean \"toss a coin\""]
+    "when I write \"dd\" I mean \"roll two dice\"", "when I say \"toss\" I mean \"toss a coin\"",
+    "\"hi there\" means hello", "from now on \"quick\" means what time is it",
+    "I want you to treat \"roll it\" as rolling a die", "treat \"luck\" as telling me a fortune",
+    "\"countdown\" means how long until New Year"]
 
   [[intent.slot]]
   name = "phrase"
@@ -168,6 +174,14 @@ courtesy = false
 
   [[intent.pattern]]
   lang = "es"
+  regex = '^[¿¡\s]*(?:a\s+partir\s+de\s+ahora,?\s+|de\s+ahora\s+en\s+adelante,?\s+)?(?<phrase>"[^"]+")\s+(?:significa|quiere\s+decir|equivale\s+a|es\s+lo\s+mismo\s+que)\s+(?<meaning>.+?)[\s.!]*$'
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '^[¿¡\s]*(?:quiero\s+que\s+)?(?:trates|interpretes|tomes|entiendas)\s+(?<phrase>"[^"]+")\s+como\s+(?<meaning>.+?)[\s.!]*$'
+
+  [[intent.pattern]]
+  lang = "es"
   regex = '^[¿¡\s]*(?:cuando|si)\s+(?:te\s+)?(?:diga|digo)\s+(?<phrase>"[^"]+")[\s.!]*$'
 
   [[intent.pattern]]
@@ -181,6 +195,14 @@ courtesy = false
   [[intent.pattern]]
   lang = "en"
   regex = '^\s*(?:make|let)\s+(?<phrase>"[^"]+")\s+mean\s+(?<meaning>.+?)[\s.!]*$'
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '^\s*(?:from\s+now\s+on,?\s+)?(?<phrase>"[^"]+")\s+(?:means|is\s+short\s+for|stands\s+for)\s+(?<meaning>.+?)[\s.!]*$'
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '^\s*(?:i\s+want\s+you\s+to\s+)?(?:treat|take|interpret|understand)\s+(?<phrase>"[^"]+")\s+as\s+(?<meaning>.+?)[\s.!]*$'
 
   [[intent.pattern]]
   lang = "en"
@@ -352,7 +374,9 @@ courtesy = false
     "olvida el atajo de la hora", "no quiero que recuerdes la frase «suerte»", "borra todas mis frases personalizadas",
     "olvida lo que te enseñé ayer", "elimina lo de «dd»", "olvida la expresión «bah»", "olvida lo que te dije del gato",
     "eso no es verdad, olvídalo", "olvida que la zanfona es un instrumento de cuerda", "olvida que la ballena es un mamífero",
-    "esto es mentira, bórralo", "olvida que el calor provoca sequía", "olvídate de que la flauta es de cuerda"]
+    "esto es mentira, bórralo", "olvida que el calor provoca sequía", "olvídate de que la flauta es de cuerda",
+    "retira lo que te dije de que el cielo es verde", "ya no es verdad lo que te enseñé sobre mi perro, quítalo",
+    "olvida lo que te conté de que Madrid está en la costa", "borra el dato que te dije antes"]
   en = ["forget \"flip it\"", "forget the phrase \"tira\"", "delete the phrase \"tokyo?\"", "forget everything I taught you",
     "forget all my phrases", "delete all the phrases I taught you", "remove the phrase \"hit me\"", "forget about \"wisdom\"",
     "drop \"six-string\"", "I don't want the phrase \"flip it\" any more", "forget my phrase \"today?\"",
@@ -367,7 +391,9 @@ courtesy = false
     "forget all of my phrases", "remove the shortcut \"pick\"", "forget my shortcuts", "delete my phrases",
     "I want you to forget \"wisdom\"", "forget \"six-string\"", "that's wrong, forget it",
     "forget that a theremin is an electronic instrument", "forget that a guitar is a string instrument",
-    "that's not true, forget that", "forget the last thing I taught you", "forget what i told you about the cat"]
+    "that's not true, forget that", "forget the last thing I taught you", "forget what i told you about the cat",
+    "take back what I told you about birds", "forget that whales are fish",
+    "remove what I taught you about my car", "that is no longer true, delete it"]
 
   [[intent.slot]]
   name = "target"
@@ -424,6 +450,11 @@ courtesy = false
   [[intent.pattern]]
   lang = "es"
   regex = '^[¿¡\s]*(?:por\s+favor,?\s+)?(?:olvida|olvidate\s+de|borra)\s+(?:de\s+)?que\s+(?<target>.+?)[\s.!]*$'
+  slots = { shape = "fact" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '^[¿¡\s]*(?:por\s+favor,?\s+)?(?:retira|quita|borra|olvida)\s+lo\s+que\s+te\s+(?:dije|ensene|conte)\s+de\s+que\s+(?<target>.+?)[\s.!]*$'
   slots = { shape = "fact" }
 
   [[intent.pattern]]

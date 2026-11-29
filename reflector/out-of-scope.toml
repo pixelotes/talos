@@ -260,6 +260,8 @@ es = [
     "la comunidad de vecinos informa de que el ascensor estará fuera de servicio el martes y el miércoles por una revisión, así que rogamos paciencia a los vecinos de los pisos altos y disculpen las molestias",
     "este fin de semana mi hermana y yo estuvimos en casa de nuestros padres ordenando el trastero y encontramos fotos antiguas, cartas de los abuelos y una caja de discos que nadie recuerda haber comprado",
     "según el informe publicado esta mañana, las ventas de la región subieron ligeramente en el último trimestre mientras los costes se mantenían, algo que la empresa atribuye a un invierno suave y a la bajada de la luz",
+    "tradúceme este texto entero al inglés", "traduce este documento completo del francés al español",
+    "tradúceme este correo electrónico entero por favor", "traduce todo este artículo al alemán",
 ]
 
 en = [
@@ -488,4 +490,6 @@ en = [
     "the council says the main road will be closed for roadworks from monday until the end of the month, so buses will take a different route through the old town and the market will move to the car park by the station",
     "my sister and i spent the whole weekend at our parents' house sorting out boxes in the attic, and we found old photos, letters from our grandparents and a box of records nobody remembers buying",
     "according to the report published this morning, sales in the region rose slightly over the last quarter while costs stayed flat, which the company puts down to a mild winter and lower energy prices",
+    "translate this whole article from French into English", "translate this entire email for me please",
+    "translate this full paragraph into Spanish", "translate this whole document to German",
 ]
