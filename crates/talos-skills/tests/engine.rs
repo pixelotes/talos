@@ -477,7 +477,7 @@ fn a_doubtful_guess_asks_to_confirm_and_runs_on_yes() {
     use talos_core::{Reason, Status};
 
     let e = engine();
-    let first = e.respond(turn("that's all for today, farewell"));
+    let first = e.respond(turn("farewell for now my friend"));
     assert_eq!(first.status, Status::Answered);
     assert_eq!(first.reason, Some(Reason::CONFIRM_GUESS));
     assert_eq!(
@@ -496,7 +496,7 @@ fn a_doubtful_guess_asks_to_confirm_and_runs_on_yes() {
     // Next time, the confirmed phrase is remembered in the user's correction
     // table and answered directly without asking again.
     e.end(&ConvId::new("test"));
-    let remembered = e.respond(turn("that's all for today, farewell"));
+    let remembered = e.respond(turn("farewell for now my friend"));
     assert_eq!(remembered.status, Status::Answered);
     assert_eq!(remembered.reason, None);
     assert_eq!(
@@ -507,7 +507,7 @@ fn a_doubtful_guess_asks_to_confirm_and_runs_on_yes() {
 
     // Declining on a fresh engine drops the doubtful guess cleanly and stores nothing.
     let e2 = engine();
-    let second = e2.respond(turn("that's all for today, farewell"));
+    let second = e2.respond(turn("farewell for now my friend"));
     assert_eq!(second.reason, Some(Reason::CONFIRM_GUESS));
     let declined = e2.respond(turn("no"));
     assert_eq!(declined.status, Status::Answered);
@@ -530,7 +530,7 @@ fn miss_log_records_unhandled_and_doubtful_turns_only() {
     let _ = e.respond(turn("hola"));
     // Doubtful turn: logged with reason confirm-guess.
     e.end(&ConvId::new("test"));
-    let _ = e.respond(turn("that's all for today, farewell"));
+    let _ = e.respond(turn("farewell for now my friend"));
     // Unhandled turn: logged with status unhandled.
     e.end(&ConvId::new("test"));
     let _ = e.respond(turn("asdf qwerty zxcv"));
