@@ -41,7 +41,7 @@ impl McpClient {
             token,
             next_id: AtomicU64::new(1),
         };
-        let result = client.rpc("tools/list", json!({}))?;
+        let result = client.rpc("tools/list", &json!({}))?;
         let tools = result
             .get("tools")
             .and_then(Json::as_array)
@@ -74,7 +74,7 @@ impl McpClient {
         Ok((specs, client))
     }
 
-    fn rpc(&self, method: &str, params: Json) -> Result<Json, String> {
+    fn rpc(&self, method: &str, params: &Json) -> Result<Json, String> {
         let id = self.next_id.fetch_add(1, Ordering::Relaxed);
         let body = json!({
             "jsonrpc": "2.0",
@@ -118,7 +118,7 @@ impl ExternalCaller for McpClient {
         args.insert("lang".to_owned(), Json::String(lang.to_string()));
         let result = self.rpc(
             "tools/call",
-            json!({
+            &json!({
                 "name": tool,
                 "arguments": Json::Object(args),
             }),

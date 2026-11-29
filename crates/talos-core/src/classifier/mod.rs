@@ -571,11 +571,21 @@ mod tests {
             Decision::SideEffects
         );
         assert_eq!(
-            decide(&ranked(&[("clock.now", 0.48), ("out-of-scope", 0.20)]), 0.6, 0.3, true),
+            decide(
+                &ranked(&[("clock.now", 0.48), ("out-of-scope", 0.20)]),
+                0.6,
+                0.3,
+                true
+            ),
             Decision::Doubtful
         );
         assert_eq!(
-            decide(&ranked(&[("clock.now", 0.48), ("out-of-scope", 0.40)]), 0.6, 0.3, true),
+            decide(
+                &ranked(&[("clock.now", 0.48), ("out-of-scope", 0.40)]),
+                0.6,
+                0.3,
+                true
+            ),
             Decision::BelowThreshold
         );
     }

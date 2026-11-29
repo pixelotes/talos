@@ -120,7 +120,7 @@ struct At<'a> {
 /// What the pending-dialog stage decided.
 enum Pending {
     /// It answered the turn.
-    Done(Handled),
+    Done(Box<Handled>),
     /// The rest of the pipeline goes on: with the rule candidates it has
     /// already found, if it looked, and the open question when the message
     /// repeats the request that asked it (so asking again is counted).
@@ -670,13 +670,9 @@ impl Engine {
             let mut offered = None;
             if let Some(candidate) = doubtful_offer {
                 let mut probe = state.clone();
-                let probe_reply = self.reflector.respond(
-                    lang,
-                    &message,
-                    &turn.conversation,
-                    number,
-                    &mut probe,
-                );
+                let probe_reply =
+                    self.reflector
+                        .respond(lang, &message, &turn.conversation, number, &mut probe);
                 if probe_reply.reason == Reason::CATCH_ALL
                     || probe_reply.reason.as_str() == "unknown-fact"
                 {
@@ -894,7 +890,7 @@ impl Engine {
     ) -> Option<Handled> {
         // 2. Pending dialog.
         match self.pending(cx, at, open, trace) {
-            Pending::Done(handled) => Some(handled),
+            Pending::Done(handled) => Some(*handled),
             Pending::Route {
                 candidates: found,
                 previous,
@@ -1009,7 +1005,10 @@ impl Engine {
         let summary = self.manifests[skill_index].summary.get(at.lang);
         let reply = fallback::confirm_guess(at.lang, summary);
         trace.note("dialog", || {
-            format!("asking confirmation for doubtful guess `{}`", candidate.intent)
+            format!(
+                "asking confirmation for doubtful guess `{}`",
+                candidate.intent
+            )
         });
         let intent = candidate.intent.clone();
         Some(Handled {
@@ -1020,12 +1019,7 @@ impl Engine {
                 turn: at.number,
                 at: at.turn.now.unix_seconds,
             }),
-            ..Handled::fixed(
-                reply,
-                Status::Answered,
-                Reason::CONFIRM_GUESS,
-                Some(intent),
-            )
+            ..Handled::fixed(reply, Status::Answered, Reason::CONFIRM_GUESS, Some(intent))
         })
     }
 
@@ -1043,7 +1037,10 @@ impl Engine {
         if let Ok(yes) = extract::confirm(folded) {
             if yes {
                 trace.note("dialog", || {
-                    format!("user confirmed doubtful guess `{}`", doubtful.candidate.intent)
+                    format!(
+                        "user confirmed doubtful guess `{}`",
+                        doubtful.candidate.intent
+                    )
                 });
                 let orig = normalise(&doubtful.original);
                 let orig_at = At {
@@ -1080,7 +1077,10 @@ impl Engine {
                 return Some(handled);
             }
             trace.note("dialog", || {
-                format!("user declined doubtful guess `{}`", doubtful.candidate.intent)
+                format!(
+                    "user declined doubtful guess `{}`",
+                    doubtful.candidate.intent
+                )
             });
             return Some(Handled::dialog(
                 at.lang,
@@ -1113,7 +1113,10 @@ impl Engine {
             });
         }
         trace.note("dialog", || {
-            format!("new message drops doubtful guess `{}`", doubtful.candidate.intent)
+            format!(
+                "new message drops doubtful guess `{}`",
+                doubtful.candidate.intent
+            )
         });
         None
     }
@@ -1300,7 +1303,7 @@ impl Engine {
         };
         let Some(open) = open else {
             return Self::nothing_open(lang, folded, trace)
-                .map_or_else(|| route(None, None), Pending::Done);
+                .map_or_else(|| route(None, None), |h| Pending::Done(Box::new(h)));
         };
         let Some((_, intent)) = self.intent(&open.intent) else {
             return route(None, None);
@@ -1324,19 +1327,19 @@ impl Engine {
             trace.note("dialog", || {
                 format!("the question for `{slot}` is cancelled")
             });
-            return Pending::Done(Handled::dialog(
+            return Pending::Done(Box::new(Handled::dialog(
                 lang,
                 Move::Cancelled,
                 Status::Answered,
                 Reason::CANCELLED,
-            ));
+            )));
         }
         if dialog::is_hedge(folded) || dialog::is_ack(folded) {
             trace.note("dialog", || {
                 format!("a hesitation; the question for `{slot}` stays open")
             });
             let nth = at.number.saturating_sub(open.turn).saturating_sub(1);
-            return Pending::Done(Handled {
+            return Pending::Done(Box::new(Handled {
                 open: Some(open),
                 ..Handled::fixed(
                     fallback::hedge(lang, nth).to_owned(),
@@ -1344,7 +1347,7 @@ impl Engine {
                     Reason::HEDGE,
                     None,
                 )
-            });
+            }));
         }
         // Free text is the answer as written, whatever it reads as.
         if open.expectation.expects == Expects::Text {
@@ -1406,7 +1409,7 @@ impl Engine {
         .filter(|v| !matches!(v, Value::Invalid { .. }));
         match value {
             Some(value) => self.fill(cx, at, open, value, trace),
-            None => Pending::Done(self.not_understood(at, open, trace)),
+            None => Pending::Done(Box::new(self.not_understood(at, open, trace))),
         }
     }
 
@@ -1467,7 +1470,9 @@ impl Engine {
         };
         // A handler that declines the completed request did not get an
         // answer it can use.
-        Pending::Done(handled.unwrap_or_else(|| self.not_understood(at, open, trace)))
+        Pending::Done(Box::new(
+            handled.unwrap_or_else(|| self.not_understood(at, open, trace)),
+        ))
     }
 
     /// A message that is no answer to the open question: it is asked once

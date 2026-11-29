@@ -481,7 +481,7 @@ fn a_doubtful_guess_asks_to_confirm_and_runs_on_yes() {
     assert_eq!(first.status, Status::Answered);
     assert_eq!(first.reason, Some(Reason::CONFIRM_GUESS));
     assert_eq!(
-        first.intent.as_ref().map(|i| i.as_str()),
+        first.intent.as_ref().map(talos_core::IntentId::as_str),
         Some("smalltalk.bye")
     );
     assert_eq!(first.asks.as_deref(), Some("confirm"));
@@ -489,7 +489,7 @@ fn a_doubtful_guess_asks_to_confirm_and_runs_on_yes() {
     let confirmed = e.respond(turn("yes"));
     assert_eq!(confirmed.status, Status::Answered);
     assert_eq!(
-        confirmed.intent.as_ref().map(|i| i.as_str()),
+        confirmed.intent.as_ref().map(talos_core::IntentId::as_str),
         Some("smalltalk.bye")
     );
 
@@ -500,7 +500,7 @@ fn a_doubtful_guess_asks_to_confirm_and_runs_on_yes() {
     assert_eq!(remembered.status, Status::Answered);
     assert_eq!(remembered.reason, None);
     assert_eq!(
-        remembered.intent.as_ref().map(|i| i.as_str()),
+        remembered.intent.as_ref().map(talos_core::IntentId::as_str),
         Some("smalltalk.bye")
     );
     assert!((remembered.confidence - 1.0).abs() < 1e-6);
@@ -513,15 +513,12 @@ fn a_doubtful_guess_asks_to_confirm_and_runs_on_yes() {
     assert_eq!(declined.status, Status::Answered);
     assert_eq!(declined.reason, Some(Reason::CANCELLED));
     assert!(declined.intent.is_none());
-    assert!(e2.user_data().corrections.is_empty());
+    assert_eq!(e2.user_data().corrections, []);
 }
 
 #[test]
 fn miss_log_records_unhandled_and_doubtful_turns_only() {
-    let path = std::env::temp_dir().join(format!(
-        "talos-miss-log-{}.jsonl",
-        std::process::id()
-    ));
+    let path = std::env::temp_dir().join(format!("talos-miss-log-{}.jsonl", std::process::id()));
     let _ = std::fs::remove_file(&path);
     let mut e = engine();
     e.use_miss_log(&path);
@@ -539,8 +536,16 @@ fn miss_log_records_unhandled_and_doubtful_turns_only() {
     let _ = std::fs::remove_file(&path);
     let lines: Vec<&str> = contents.lines().collect();
     assert_eq!(lines.len(), 2, "{contents}");
-    assert!(lines[0].contains("\"reason\":\"confirm-guess\""), "{}", lines[0]);
+    assert!(
+        lines[0].contains("\"reason\":\"confirm-guess\""),
+        "{}",
+        lines[0]
+    );
     assert!(lines[0].contains("smalltalk.bye"), "{}", lines[0]);
-    assert!(lines[1].contains("\"status\":\"unhandled\""), "{}", lines[1]);
+    assert!(
+        lines[1].contains("\"status\":\"unhandled\""),
+        "{}",
+        lines[1]
+    );
     assert!(lines[1].contains("asdf qwerty zxcv"), "{}", lines[1]);
 }

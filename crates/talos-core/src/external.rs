@@ -193,10 +193,7 @@ impl ExternalRegistry {
             .iter()
             .enumerate()
             .map(|(idx, (_, protos))| {
-                let best = protos
-                    .iter()
-                    .map(|p| cosine(&q, p))
-                    .fold(0.0f64, f64::max);
+                let best = protos.iter().map(|p| cosine(&q, p)).fold(0.0f64, f64::max);
                 (idx, best)
             })
             .collect();
@@ -326,7 +323,10 @@ mod tests {
         let hit = reg.match_text(&normalise("dime noticias sobre ciencia").folded, None);
         assert!(hit.is_some());
         assert_eq!(hit.unwrap().spec.name, "google_news");
-        assert!(reg.match_text(&normalise("escríbeme un poema").folded, None).is_none());
+        assert!(
+            reg.match_text(&normalise("escríbeme un poema").folded, None)
+                .is_none()
+        );
     }
 
     #[test]

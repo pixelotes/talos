@@ -188,6 +188,15 @@ fn parse_args(args: &[String]) -> Result<Command, String> {
     if serve_flags && positional.first() != Some(&"serve") {
         return Err("`--bind`, `--port` and `--token` are only for `serve`".to_owned());
     }
+    build_command(&positional, options, dir, serve)
+}
+
+fn build_command(
+    positional: &[&str],
+    options: Options,
+    dir: Option<&str>,
+    serve: Serve,
+) -> Result<Command, String> {
     match positional.split_first() {
         Some((&"eval", [])) => Ok(Command::Eval(
             options,
@@ -225,7 +234,7 @@ fn exit_status(status: Status) -> u8 {
 }
 
 /// Runs one turn of a one-shot command and prints it.
-fn one_shot(engine: &Engine, options: Options, text: String, explain: bool) -> ExitCode {
+fn one_shot(engine: &Engine, options: &Options, text: String, explain: bool) -> ExitCode {
     let conversation = ConvId::new(if explain { "explain" } else { "ask" });
     let mut turn = Turn::new(text, conversation, now()).with_lang(options.lang);
     if explain {
@@ -390,7 +399,7 @@ fn chat(
 
 /// `talos eval`: exits 0 whatever the scores, as long as the batteries ran.
 /// Compares the engine with a rules-only one built with the same settings.
-fn run_eval(engine: &Engine, options: Options, dir: &std::path::Path) -> ExitCode {
+fn run_eval(engine: &Engine, options: &Options, dir: &std::path::Path) -> ExitCode {
     let rules = match talos_skills::rules_only_engine(engine.config()) {
         Ok(rules) => rules,
         Err(error) => {
@@ -416,7 +425,7 @@ fn run_eval(engine: &Engine, options: Options, dir: &std::path::Path) -> ExitCod
 
 /// `talos serve`: runs until the process is stopped.
 #[cfg(feature = "server")]
-fn serve(engine: Engine, options: Options, flags: Serve) -> ExitCode {
+fn serve(engine: Engine, options: &Options, flags: Serve) -> ExitCode {
     use talos::server::{DEFAULT_ADDR, Server, Settings};
     let addr = std::net::SocketAddr::new(
         flags.bind.unwrap_or(DEFAULT_ADDR.ip()),
@@ -479,9 +488,69 @@ fn packs(_command: &Packs) -> ExitCode {
 }
 
 #[cfg(not(feature = "server"))]
-fn serve(_engine: Engine, _options: Options, _flags: Serve) -> ExitCode {
+fn serve(_engine: Engine, _options: &Options, _flags: Serve) -> ExitCode {
     eprintln!("talos: this build has no server; rebuild with `--features server`");
     ExitCode::from(EXIT_USAGE)
+}
+
+fn attach_runtime(engine: &mut Engine, options: &Options, interactive: bool) {
+    if let Some(warning) = talos::data::attach_user_store(engine) {
+        eprintln!("talos: {warning}");
+    }
+    #[cfg(feature = "knowledge")]
+    for warning in talos::data::attach_knowledge(engine) {
+        eprintln!("talos: {warning}");
+    }
+    if options.net || std::env::var("TALOS_NET").is_ok_and(|v| v == "1") {
+        #[cfg(feature = "net")]
+        engine.use_network(Box::new(talos::net::Client::new(
+            std::env::var("TALOS_CONTACT").ok().as_deref(),
+        )));
+        #[cfg(not(feature = "net"))]
+        eprintln!("talos: this build has no network client; rebuild with `--features net`");
+    }
+    let miss_log = options.miss_log.clone().or_else(|| {
+        std::env::var("TALOS_MISS_LOG")
+            .ok()
+            .filter(|v| !v.is_empty())
+            .map(PathBuf::from)
+    });
+    if let Some(path) = miss_log {
+        if interactive {
+            eprintln!(
+                "talos: logging unhandled and doubtful turns to {}",
+                path.display()
+            );
+        }
+        engine.use_miss_log(path);
+    }
+    let mcp_url = options.mcp_url.clone().or_else(|| {
+        std::env::var("TALOS_MCP_URL")
+            .ok()
+            .filter(|v| !v.is_empty())
+    });
+    if let Some(url) = mcp_url {
+        let mcp_token = options.mcp_token.clone().or_else(|| {
+            std::env::var("TALOS_MCP_TOKEN")
+                .ok()
+                .filter(|v| !v.is_empty())
+        });
+        #[cfg(feature = "net")]
+        match talos::mcp::McpClient::connect(url, mcp_token) {
+            Ok((specs, client)) => {
+                if interactive {
+                    eprintln!("talos: attached {} external MCP tool(s)", specs.len());
+                }
+                engine.use_external_tools(specs, Box::new(client));
+            }
+            Err(err) => eprintln!("talos: MCP disabled: {err}"),
+        }
+        #[cfg(not(feature = "net"))]
+        {
+            let _ = (url, mcp_token);
+            eprintln!("talos: this build has no network client; rebuild with `--features net`");
+        }
+    }
 }
 
 fn main() -> ExitCode {
@@ -529,73 +598,18 @@ fn main() -> ExitCode {
         command,
         Command::Ask(..) | Command::Explain(..) | Command::Chat(_) | Command::Serve(..)
     ) {
-        if let Some(warning) = talos::data::attach_user_store(&mut engine) {
-            eprintln!("talos: {warning}");
-        }
-        #[cfg(feature = "knowledge")]
-        for warning in talos::data::attach_knowledge(&mut engine) {
-            eprintln!("talos: {warning}");
-        }
-        if options.net || std::env::var("TALOS_NET").is_ok_and(|v| v == "1") {
-            #[cfg(feature = "net")]
-            engine.use_network(Box::new(talos::net::Client::new(
-                std::env::var("TALOS_CONTACT").ok().as_deref(),
-            )));
-            #[cfg(not(feature = "net"))]
-            eprintln!("talos: this build has no network client; rebuild with `--features net`");
-        }
-        let miss_log = options.miss_log.clone().or_else(|| {
-            std::env::var("TALOS_MISS_LOG")
-                .ok()
-                .filter(|v| !v.is_empty())
-                .map(PathBuf::from)
-        });
-        if let Some(path) = miss_log {
-            if matches!(command, Command::Chat(_) | Command::Serve(..)) {
-                eprintln!(
-                    "talos: logging unhandled and doubtful turns to {}",
-                    path.display()
-                );
-            }
-            engine.use_miss_log(path);
-        }
-        let mcp_url = options.mcp_url.clone().or_else(|| {
-            std::env::var("TALOS_MCP_URL")
-                .ok()
-                .filter(|v| !v.is_empty())
-        });
-        if let Some(url) = mcp_url {
-            let mcp_token = options.mcp_token.clone().or_else(|| {
-                std::env::var("TALOS_MCP_TOKEN")
-                    .ok()
-                    .filter(|v| !v.is_empty())
-            });
-            #[cfg(feature = "net")]
-            match talos::mcp::McpClient::connect(url, mcp_token) {
-                Ok((specs, client)) => {
-                    if matches!(command, Command::Chat(_) | Command::Serve(..)) {
-                        eprintln!("talos: attached {} external MCP tool(s)", specs.len());
-                    }
-                    engine.use_external_tools(specs, Box::new(client));
-                }
-                Err(err) => eprintln!("talos: MCP disabled: {err}"),
-            }
-            #[cfg(not(feature = "net"))]
-            {
-                let _ = mcp_token;
-                eprintln!("talos: this build has no network client; rebuild with `--features net`");
-            }
-        }
+        let interactive = matches!(command, Command::Chat(_) | Command::Serve(..));
+        attach_runtime(&mut engine, &options, interactive);
     }
     match command {
-        Command::Ask(options, text) => one_shot(&engine, options, text, false),
-        Command::Explain(options, text) => one_shot(&engine, options, text, true),
+        Command::Ask(options, text) => one_shot(&engine, &options, text, false),
+        Command::Explain(options, text) => one_shot(&engine, &options, text, true),
         Command::SkillsList => {
             skills_list(&engine);
             ExitCode::SUCCESS
         }
-        Command::Eval(options, dir) => run_eval(&engine, options, &dir),
-        Command::Serve(options, flags) => serve(engine, options, flags),
+        Command::Eval(options, dir) => run_eval(&engine, &options, &dir),
+        Command::Serve(options, flags) => serve(engine, &options, flags),
         _ => {
             let stdin = io::stdin();
             let prompt = stdin.is_terminal();
