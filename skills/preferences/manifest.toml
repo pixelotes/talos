@@ -276,10 +276,10 @@ courtesy = false
 
 # ---------------------------------------------------------------- get
 
-  # "me llaman Pepe", "prefiero que me llames Pili".
+  # "me llaman Pepe", "prefiero que me llames Pili", "todo el mundo me llama Lola".
   [[intent.pattern]]
   lang = "es"
-  regex = '''^[¿¡\s]*(?:(?:pues|oye|bueno),?\s+)?(?:(?:todo\s+el\s+mundo|mis\s+amigos|todos)\s+me\s+llaman|me\s+llaman|prefiero\s+que\s+me\s+llames|podrias\s+llamarme|me\s+podrias\s+llamar)\s+(?<value>[^\s].*?)[\s.!]*$'''
+  regex = '''^[¿¡\s]*(?:(?:pues|oye|bueno),?\s+)?(?:(?:todo\s+el\s+mundo|la\s+gente|mis\s+amigos|todos)\s+me\s+llaman?|me\s+llaman|prefiero\s+que\s+me\s+llames|podrias\s+llamarme|me\s+podrias\s+llamar)\s+(?<value>[^\s].*?)[\s.!]*$'''
   slots = { key = "name", form = "call" }
 
   [[intent.pattern]]
@@ -461,7 +461,7 @@ courtesy = false
 
   [[intent.pattern]]
   lang = "es"
-  regex = '^[¿¡\s]*(?:(?:oye|a\s+ver|y),?\s+)?(?:¿\s*)?(?:que\s+sabes\s+(?:de|sobre)\s+mi|que\s+recuerdas\s+de\s+mi|dime\s+(?:todo\s+)?lo\s+que\s+(?:sabes|recuerdas)\s+(?:de|sobre)\s+mi)[\s?.!]*$'
+  regex = '^[¿¡\s]*(?:(?:oye|a\s+ver|y),?\s+)?(?:¿\s*)?(?:que\s+sabes\s+(?:de|sobre)\s+mi|que\s+recuerdas\s+de\s+mi|que\s+(?:informacion|datos)\s+(?:tienes|guardas)\s+(?:de|sobre)\s+mi|dime\s+(?:todo\s+)?lo\s+que\s+(?:sabes|recuerdas)\s+(?:de|sobre)\s+mi)[\s?.!]*$'
   slots = { key = "all" }
 
   [[intent.pattern]]
@@ -472,6 +472,16 @@ courtesy = false
   lang = "en"
   regex = '^[\s]*(?:so,?\s+)?(?:what\x27s|whats|what\s+is)\s+my\s+name(?:\s+again)?[\s?.!]*$'
   slots = { key = "name" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '^[\s]*(?:what\s+(?:info|information|data|details)\s+do\s+you\s+have\s+(?:on|about)\s+me|what\s+have\s+i\s+told\s+you\s+about\s+(?:me|myself))[\s?.!]*$'
+  slots = { key = "all" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '^[\s]*who\s+am\s+i(?:\s+to\s+you)?[\s?.!]*$'
+  slots = { key = "name", form = "who" }
 
   [[intent.pattern]]
   lang = "en"
