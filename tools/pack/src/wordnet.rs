@@ -533,6 +533,86 @@ fn read_lmf(input: impl BufRead) -> Result<Lmf, String> {
     Ok(lmf)
 }
 
+/// Whether a synset's definition says the synset *is* an offensive term:
+/// a slur, an insult, an obscenity ("offensive term for…", "(ethnic slur)
+/// …", "a disparaging term for…"). Such a concept is left out of the pack,
+/// with its words in both languages, so that no translation or list of
+/// senses offers it. WordNet's own usage marks (`exemplifies` disparagement
+/// or obscenity) are on whole synsets, where a neutral word often sits
+/// beside a vulgar one ("prostitute" and "whore"), so they are not used:
+/// only a definition that says what the term is.
+fn is_offensive_term(definition: &str) -> bool {
+    const LABELS: &[&str] = &[
+        "offensive",
+        "derogatory",
+        "disparaging",
+        "vulgar",
+        "obscene",
+        "slur",
+        "ethnic slur",
+    ];
+    const ADJECTIVES: &[&str] = &[
+        "offensive",
+        "derogatory",
+        "disparaging",
+        "contemptuous",
+        "insulting",
+        "obscene",
+        "vulgar",
+    ];
+    const NOUNS: &[&str] = &[
+        "term",
+        "terms",
+        "name",
+        "names",
+        "word",
+        "words",
+        "slang",
+        "epithet",
+        "expression",
+        "slur",
+    ];
+    let d = definition.trim().to_lowercase();
+    // "(offensive) of or relating to…", "(ethnic slur) an offensive name…".
+    if let Some(rest) = d.strip_prefix('(') {
+        let label = rest.split([')', ',', ' ']).next().unwrap_or("");
+        let phrase = rest.split([')', ',']).next().unwrap_or("");
+        return LABELS.contains(&label) || LABELS.contains(&phrase);
+    }
+    let words: Vec<&str> = d.split_whitespace().collect();
+    let start = usize::from(matches!(words.first(), Some(&("a" | "an" | "the"))));
+    match (words.get(start), words.get(start + 1)) {
+        (Some(&"slur"), _) | (Some(&"ethnic"), Some(&"slur")) => true,
+        (Some(adjective), Some(noun)) => {
+            ADJECTIVES.contains(adjective)
+                && NOUNS.contains(&noun.trim_end_matches([',', ';', ':']))
+        }
+        _ => false,
+    }
+}
+
+/// Removes the synsets that are offensive terms, their senses, and the
+/// entries left with no sense (a word whose only meaning is the slur);
+/// returns the synsets' member ids and the number of entries removed.
+fn drop_offensive(lmf: &mut Lmf) -> (Vec<String>, usize) {
+    let mut dropped = Vec::new();
+    let mut ids = std::collections::HashSet::new();
+    lmf.synsets.retain(|s| {
+        let offensive = s.definitions.iter().any(|d| is_offensive_term(d));
+        if offensive {
+            dropped.push(s.members.join(" "));
+            ids.insert(s.id.clone());
+        }
+        !offensive
+    });
+    let before = lmf.entries.len();
+    for entry in &mut lmf.entries {
+        entry.senses.retain(|(_, synset)| !ids.contains(synset));
+    }
+    lmf.entries.retain(|e| !e.senses.is_empty());
+    (dropped, before - lmf.entries.len())
+}
+
 /// The CILI map: WordNet 3.0 `offset-pos` → ILI id.
 fn read_ili(input: impl BufRead) -> Result<HashMap<String, String>, String> {
     let mut map = HashMap::new();
@@ -1042,13 +1122,24 @@ pub(crate) fn build(
         }
         _ => None,
     };
-    let lmf = read_lmf(BufReader::with_capacity(
+    let mut lmf = read_lmf(BufReader::with_capacity(
         1 << 16,
         GzDecoder::new(open_text(&files.lmf)?),
     ))?;
+    let (offensive, orphans) = drop_offensive(&mut lmf);
     let ili = read_ili(open_text(&files.ili)?)?;
     let spanish = read_spanish(open_text(&files.spanish)?)?;
-    let (conn, report) = assemble(&lmf, &ili, &spanish, wikidata.as_ref(), &files)?;
+    let (conn, mut report) = assemble(&lmf, &ili, &spanish, wikidata.as_ref(), &files)?;
+    report.count("en synsets dropped as offensive terms", offensive.len());
+    report.line(format!(
+        "DROPPED en synsets whose definition calls them an offensive, derogatory or obscene \
+         term or a slur, with their senses in both languages: {}{}",
+        offensive.len(),
+        examples(&offensive, 8)
+    ));
+    report.line(format!(
+        "DROPPED en entries whose every sense was such a synset: {orphans}"
+    ));
     write_pack(&conn, out)?;
     let notice_path = out.with_extension("NOTICE");
     std::fs::write(&notice_path, format!("{}\n", notice(wikidata.is_some())))
@@ -1922,6 +2013,31 @@ mod tests {
             .unwrap()
             .map(Result::unwrap)
             .collect()
+    }
+
+    #[test]
+    fn offensive_terms_are_told_by_their_definition() {
+        for yes in [
+            "offensive term for a homosexual man",
+            "(ethnic slur) an offensive name for an unskilled Asian laborer",
+            "(offensive) of or relating to or suffering from Down syndrome",
+            "a disparaging term for an unsophisticated person",
+            "obscene word for unacceptable behavior",
+            "(vulgar, colloquial) the state of being very bad",
+            "derogatory term for a person who is fanatically dedicated",
+        ] {
+            assert!(is_offensive_term(yes), "{yes}");
+        }
+        for no in [
+            "a woman who engages in sexual intercourse for money",
+            "offensive to good taste especially in sexual matters",
+            "vulgar and offensive nakedness in a public place",
+            "an offensive lack of good manners",
+            "a word used for misbehaving children",
+            "the offensive team in a game",
+        ] {
+            assert!(!is_offensive_term(no), "{no}");
+        }
     }
 
     #[test]
