@@ -127,16 +127,16 @@ Given: hint = none
 Given: hint = en
 
 [en] U: 5 square leagues to m2
-     T: I don't convert that area unit. I handle length, mass, temperature, volume, time, data size, speed, area, energy, pressure, power, angles and fuel economy.
+     T: I don't convert that area unit. I handle length, mass, temperature, volume, time, data size, speed, area, energy, pressure, power, angles, force and fuel economy.
                                                   → unhandled · calc.convert · amount=5 from=square leagues to=m2
 
 [en] U: 100 Mbps to MB/s
      T: I don't convert data rates. I handle data sizes, but not per-second rates.
                                                   → unhandled · calc.convert · amount=100 from=Mbps to=MB/s
 
-[en] U: 10 newtons to kg
-     T: I don't convert that kind of quantity. I handle length, mass, temperature, volume, time, data size, speed, area, energy, pressure, power, angles and fuel economy.
-                                                  → unhandled · calc.convert · amount=10 from=newtons to=kg
+[en] U: 10 hertz to kg
+     T: I don't convert that kind of quantity. I handle length, mass, temperature, volume, time, data size, speed, area, energy, pressure, power, angles, force and fuel economy.
+                                                  → unhandled · calc.convert · amount=10 from=hertz to=kg
      (known, but not a supported category)
 
 Given: hint = none
@@ -219,7 +219,7 @@ Given: hint = en
      T: 0.5 hours is 30 minutes.                  → answered · calc.convert · amount=0.5 from=h to=min
 
 [en] U: 2 knots to km/h
-     T: 2 kn is ≈ 3.7 km/h.                       → answered · calc.convert · amount=2 from=kn to=km/h
+     T: 2 knots is ≈ 3.7 km/h.                    → answered · calc.convert · amount=2 from=kn to=km/h
 
 [en] U: 1 stone to kg
      T: I don't know the unit "stone".            → unhandled · calc.convert · amount=1 from=stone to=kg
@@ -310,5 +310,23 @@ Given: hint = en
 
 [en] U: 1 square mile to km2
      T: 1 mi² is ≈ 2.59 km².                      → answered · calc.convert · amount=1 from=mi² to=km²
+
+Given: hint = none
+
+# Force: a kilogram or pound beside a force is its force
+
+[es] U: 10 newton a kg
+     T: 10 N son ≈ 1,02 kgf.                      → answered · calc.convert · amount=10 from=N to=kgf
+
+[es] U: 5 kN a kilopondios
+     T: 5 kN son ≈ 509,86 kgf.                    → answered · calc.convert · amount=5 from=kN to=kgf
+
+[es] U: 3 nudos a km/h
+     T: 3 nudos son ≈ 5,56 km/h.                  → answered · calc.convert · amount=3 from=kn to=km/h
+
+Given: hint = en
+
+[en] U: 200 lb to newtons
+     T: 200 lbf is ≈ 889.64 N.                    → answered · calc.convert · amount=200 from=lbf to=N
 
 Given: hint = none

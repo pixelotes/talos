@@ -644,16 +644,16 @@ es = ["No convierto monedas: no tengo cotizaciones."]
 en = ["I don't convert currencies: I have no exchange rates."]
 
 [reply.area]
-es = ["No convierto esa medida de superficie. Manejo longitud, masa, temperatura, volumen, tiempo, tamaño de datos, velocidad, superficie, energía, presión, potencia, ángulos y consumo de combustible."]
-en = ["I don't convert that area unit. I handle length, mass, temperature, volume, time, data size, speed, area, energy, pressure, power, angles and fuel economy."]
+es = ["No convierto esa medida de superficie. Manejo longitud, masa, temperatura, volumen, tiempo, tamaño de datos, velocidad, superficie, energía, presión, potencia, ángulos, fuerza y consumo de combustible."]
+en = ["I don't convert that area unit. I handle length, mass, temperature, volume, time, data size, speed, area, energy, pressure, power, angles, force and fuel economy."]
 
 [reply.rate]
 es = ["No convierto tasas de datos. Manejo tamaños de datos, pero no por segundo."]
 en = ["I don't convert data rates. I handle data sizes, but not per-second rates."]
 
 [reply.other_category]
-es = ["No convierto esa magnitud. Manejo longitud, masa, temperatura, volumen, tiempo, tamaño de datos, velocidad, superficie, energía, presión, potencia, ángulos y consumo de combustible."]
-en = ["I don't convert that kind of quantity. I handle length, mass, temperature, volume, time, data size, speed, area, energy, pressure, power, angles and fuel economy."]
+es = ["No convierto esa magnitud. Manejo longitud, masa, temperatura, volumen, tiempo, tamaño de datos, velocidad, superficie, energía, presión, potencia, ángulos, fuerza y consumo de combustible."]
+en = ["I don't convert that kind of quantity. I handle length, mass, temperature, volume, time, data size, speed, area, energy, pressure, power, angles, force and fuel economy."]
 
 [reply.convert_usage]
 es = ["Dime qué convertir, por ejemplo «5 km a millas»."]

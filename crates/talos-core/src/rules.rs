@@ -294,6 +294,12 @@ impl Rules {
             .collect()
     }
 
+    /// The highest priority of the rules of `lang` that match `text`.
+    #[must_use]
+    pub fn best_priority(&self, lang: Lang, text: &str) -> Option<i32> {
+        self.hits(lang, text).first().map(|(_, r)| r.priority)
+    }
+
     /// Candidates for the whole text: the turn's language first, then the
     /// other (ADR 0011).
     #[must_use]

@@ -460,7 +460,7 @@ mod tests {
         );
         assert_eq!(shape(&convert(Lang::En, Some("5"), "m2", Some("square leagues"))).1, "area");
         assert_eq!(shape(&convert(Lang::En, Some("5"), "mbps", Some("mb/s"))).1, "rate");
-        assert_eq!(shape(&convert(Lang::En, Some("5"), "newtons", Some("hp"))).1, "other_category");
+        assert_eq!(shape(&convert(Lang::En, Some("5"), "hertz", Some("hp"))).1, "other_category");
         assert_eq!(shape(&convert(Lang::En, Some("5"), "kg", Some("m"))).1, "mismatch");
         assert_eq!(shape(&convert(Lang::En, Some("-300"), "c", Some("k"))).1, "below_zero");
         assert_eq!(shape(&convert(Lang::En, Some("5"), "km", None)).1, "convert_target");

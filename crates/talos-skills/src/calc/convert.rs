@@ -7,7 +7,7 @@ use talos_core::{Call, Context, Expectation, Lang, Message, SkillResult, Units, 
 use super::numbers::{ReadError, canonical_number, echo_number, read_digits};
 use super::rat::{Rat, show_places};
 use super::units::{
-    Category, Resolved, Temperature, Unit, angle_degree, assumed_scale, binary_twin,
+    Category, Resolved, Temperature, Unit, angle_degree, force_twin, assumed_scale, binary_twin,
     convert_fuel, convert_linear, convert_temperature, resolve, uses_average_calendar,
 };
 
@@ -145,6 +145,27 @@ fn request(call: &Call<'_>) -> Result<Request, SkillResult> {
         }
     }
     match (from_resolved, to_resolved) {
+        // A kilogram or pound beside a force is its force: kgf, lbf.
+        (Resolved::Unit(from), Resolved::Unit(to))
+            if from.category == Category::Force && to.category == Category::Mass =>
+        {
+            Ok(Request {
+                amount,
+                from,
+                to: force_twin(to).unwrap_or(to),
+                assumed: None,
+            })
+        }
+        (Resolved::Unit(from), Resolved::Unit(to))
+            if from.category == Category::Mass && to.category == Category::Force =>
+        {
+            Ok(Request {
+                amount,
+                from: force_twin(from).unwrap_or(from),
+                to,
+                assumed: None,
+            })
+        }
         (Resolved::Unit(from), Resolved::Unit(to)) => Ok(Request {
             amount,
             from,

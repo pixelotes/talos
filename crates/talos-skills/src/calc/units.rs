@@ -26,6 +26,7 @@ pub(crate) enum Category {
     Pressure,
     Power,
     Angle,
+    Force,
     /// Converted through km/l, not by a factor: l/100 km is its inverse.
     Fuel,
 }
@@ -46,6 +47,7 @@ impl Category {
             (Category::Pressure, Lang::Es) => "presión",
             (Category::Power, Lang::Es) => "potencia",
             (Category::Angle, Lang::Es) => "ángulo",
+            (Category::Force, Lang::Es) => "fuerza",
             (Category::Fuel, Lang::Es) => "consumo de combustible",
             (Category::Length, Lang::En) => "length",
             (Category::Mass, Lang::En) => "mass",
@@ -59,6 +61,7 @@ impl Category {
             (Category::Pressure, Lang::En) => "pressure",
             (Category::Power, Lang::En) => "power",
             (Category::Angle, Lang::En) => "angle",
+            (Category::Force, Lang::En) => "force",
             (Category::Fuel, Lang::En) => "fuel economy",
         }
     }
@@ -197,6 +200,13 @@ const UNITS: &[Unit] = &[
     unit!("arcmin", Angle, "1/60", ["′", "′"], ["minuto de arco", "minutos de arco", "arcminute", "arcminutes"], ["arcmin", "minuto de arco", "arcminute", "minute of arc"]),
     unit!("arcsec", Angle, "1/3600", ["″", "″"], ["segundo de arco", "segundos de arco", "arcsecond", "arcseconds"], ["arcsec", "segundo de arco", "arcsecond", "second of arc"]),
     unit!("turn", Angle, "360", ["vuelta", "turn"], ["vuelta", "vueltas", "turn", "turns"], ["vuelta", "turn", "revolucion", "revolution"]),
+    // Force, base: newton. A kilogram or pound beside a force is read as
+    // its force (`force_twin`).
+    unit!("N", Force, "1", ["N", "N"], ["newton", "newtons", "newton", "newtons"], ["n", "newton"]),
+    unit!("kN", Force, "1000", ["kN", "kN"], ["kilonewton", "kilonewtons", "kilonewton", "kilonewtons"], ["kilonewton"]),
+    unit!("dyn", Force, "1/100000", ["dyn", "dyn"], ["dina", "dinas", "dyne", "dynes"], ["dyn", "dina", "dyne"]),
+    unit!("kgf", Force, "9.80665", ["kgf", "kgf"], ["kilogramo-fuerza", "kilogramos-fuerza", "kilogram-force", "kilograms-force"], ["kgf", "kp", "kilopondio", "kilopond", "kilogramo fuerza", "kilogramo-fuerza", "kilogram force", "kilogram-force"]),
+    unit!("lbf", Force, "4.4482216152605", ["lbf", "lbf"], ["libra-fuerza", "libras-fuerza", "pound-force", "pounds-force"], ["lbf", "libra fuerza", "libra-fuerza", "pound force", "pound-force"]),
     // Fuel economy: factors to km/l, for the two direct units; l/100 km is
     // the inverse (`convert_fuel`).
     unit!("km/l", Fuel, "1", ["km/l", "km/l"], ["kilómetro por litro", "kilómetros por litro", "kilometre per litre", "kilometres per litre"], ["km/l", "kml", "kpl", "kilometro por litro", "kilometer per liter", "kilometre per litre"]),
@@ -240,7 +250,7 @@ impl Unit {
     pub(crate) fn display(&self, lang: Lang, plural: bool, named: bool) -> String {
         let i = usize::from(lang == Lang::En);
         // Time units and those with no short symbol are named.
-        if self.category == Category::Time || matches!(self.id, "cup" | "pt" | "qt" | "acre" | "turn" | "°" | "arcmin" | "arcsec") {
+        if self.category == Category::Time || matches!(self.id, "cup" | "pt" | "qt" | "acre" | "turn" | "°" | "arcmin" | "arcsec" | "kn") {
             return self.name(lang, plural).to_owned();
         }
         if named && self.category == Category::Data {
@@ -282,6 +292,8 @@ pub(crate) fn resolve(raw: &str) -> Resolved {
     // Capital K/M/G/T with a lower-case b: bits. A capital B: bytes.
     match trimmed {
         "Kb" | "Mb" | "Gb" | "Tb" => return by_id(trimmed),
+        // "kN" is a kilonewton; "kn", a knot.
+        "kN" => return by_id("kN"),
         "B" => return by_id("B"),
         _ => {}
     }
@@ -350,7 +362,7 @@ fn unsupported(key: &str) -> Resolved {
         "gbp", "£", "yen", "jpy", "peso", "bitcoin", "btc", "franco", "chf",
     ];
     const AREA: &[&str] = &["are", "area"];
-    const OTHER: &[&str] = &["newton", "n", "hertz", "hz", "lumen", "lux", "decibel", "db"];
+    const OTHER: &[&str] = &["hertz", "hz", "lumen", "lux", "decibel", "db"];
     let words: Vec<&str> = key.split(' ').collect();
     let singular = |k: &str| singulars(k);
     if singular(key).iter().any(|k| CURRENCY.contains(&k.as_str())) {
@@ -402,6 +414,17 @@ pub(crate) fn convert_fuel(amount: &Rat, from: &Unit, to: &Unit) -> Option<Rat> 
         km_per_l.div(&to.factor()).ok()?
     };
     out.within_limit().ok()
+}
+
+/// The force a mass unit stands for beside a force ("10 newton a kg" is
+/// kilograms-force): kg → kgf, lb → lbf.
+pub(crate) fn force_twin(mass: &Unit) -> Option<&'static Unit> {
+    let id = match mass.id {
+        "kg" => "kgf",
+        "lb" => "lbf",
+        _ => return None,
+    };
+    UNITS.iter().find(|u| u.id == id)
 }
 
 /// The angle degree, for a bare "grados" beside an angle unit.
@@ -548,6 +571,7 @@ mod tests {
             ("B", "B"),
             ("km/h", "km/h"),
             ("millas por hora", "mph"),
+            ("newtons", "N"), ("kilopondios", "kgf"), ("dinas", "dyn"), ("lbf", "lbf"),
             ("knots", "kn"),
             ("celsius", "°C"),
             ("°F", "°F"),
@@ -569,7 +593,7 @@ mod tests {
         assert!(matches!(resolve("leguas cuadradas"), Resolved::Area));
         assert!(matches!(resolve("Mbps"), Resolved::DataRate));
         assert!(matches!(resolve("MB/s"), Resolved::DataRate));
-        assert!(matches!(resolve("newtons"), Resolved::OtherCategory));
+        assert!(matches!(resolve("hertz"), Resolved::OtherCategory));
         assert!(matches!(resolve("flurbos"), Resolved::Unknown));
         assert!(matches!(resolve("grados"), Resolved::BareDegrees));
         assert!(matches!(resolve("degrees"), Resolved::BareDegrees));

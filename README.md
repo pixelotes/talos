@@ -59,6 +59,7 @@ exactly when the conversion is exact, rounded with `≈` otherwise):
 - **Pressure**: Pa, hPa, bar, atm, psi, mmHg.
 - **Power**: W, kW, hp, CV.
 - **Angles**: degrees, radians, gradians, arc minutes and seconds, turns.
+- **Force**: N, kN, dyn, kgf, lbf ("10 newton a kg" reads kg as kgf).
 - **Fuel economy**: l/100 km, km/l and US mpg (l/100 km is the inverse).
 - **Kitchen**: US cups, pints and quarts, tablespoons, teaspoons.
 
@@ -66,7 +67,7 @@ Units are typed as symbols or names in either language, up to three words
 ("millas por hora", "pounds per square inch"). With no target unit, Talos
 uses the remembered metric or imperial preference ("convierte 10 millas" →
 km), or asks. Currencies are not converted: their value changes, and Talos
-holds no exchange rates. Force, frequency and data rates are not supported
+holds no exchange rates. Frequency and data rates are not supported
 either; it says so.
 
 ### What it answers about the world, and what not

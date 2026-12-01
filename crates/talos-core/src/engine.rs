@@ -551,15 +551,43 @@ impl Engine {
         // 1. Language, sticky per conversation. A command line is no
         // evidence: the reply is in the conversation's language (ADR 0016).
         let evidence = if command.is_some() { "" } else { &message.text };
+        let by_rules = std::cell::Cell::new(None);
         let (lang, decided) = language::decide_with(
             turn.lang,
             evidence,
             state.lang_hold(),
             self.config.default_lang,
-            |text| self.classifiers.language(text),
+            |text| {
+                // The model's guess, unless a rule of the other language
+                // matches with a higher priority: with no marker words, the
+                // shape of the request is better evidence ("10 newton a kg"
+                // is a Spanish conversion, not English arithmetic).
+                let guess = self.classifiers.language(text)?;
+                let best = |l| self.rules.best_priority(l, &message.folded);
+                let other = guess.lang.other();
+                match (best(other), best(guess.lang)) {
+                    (Some(theirs), ours) if ours.is_none_or(|ours| theirs > ours) => {
+                        by_rules.set(Some((guess.lang, theirs, ours)));
+                        Some(language::Guess {
+                            lang: other,
+                            permille: 1000 - guess.permille,
+                        })
+                    }
+                    _ => Some(guess),
+                }
+            },
         );
         state.set_lang(lang, decided.hold());
         trace.note("language", || describe_language(lang, decided));
+        if let Some((model, theirs, ours)) = by_rules.get() {
+            trace.note("language", || {
+                format!(
+                    "the model said {model}, but a {lang} rule matches at priority {theirs} \
+                     ({model}: {}): {lang}",
+                    ours.map_or_else(|| "none".to_owned(), |p| p.to_string())
+                )
+            });
+        }
 
         // The open question and any pending doubtful guess, if not expired.
         let mut open = Self::open_question(&mut state, number, turn.now, &mut trace);

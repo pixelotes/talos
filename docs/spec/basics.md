@@ -1775,6 +1775,8 @@ Categories and units:
 - pressure: Pa, hPa, kPa, MPa, bar, mbar, atm, psi, mmHg;
 - power: W, kW, MW, hp (mechanical), CV (metric);
 - angle: degree, radian, gradian, arcminute, arcsecond, turn;
+- force: N, kN, dyn, kgf (kilopond), lbf; a kilogram or pound beside a force
+  is read as its force ("10 newton a kg" is kgf);
 - fuel economy: km/l, l/100 km and US mpg; l/100 km is the inverse of the
   other two, converted through km/l.
 Everyday names and abbreviations in both languages are accepted ("megas",
@@ -1909,8 +1911,11 @@ marked `≈`.
 [es] U: 5 l/100km a mpg
      T: 5 l/100 km son ≈ 47,04 mpg (EE. UU.).         → answered · calc.convert
 
-[en] U: 10 newtons to kg
-     T: I don't convert that kind of quantity. I handle length, mass, temperature, volume, time, data size, speed, area, energy, pressure, power, angles and fuel economy.
+[es] U: 10 newton a kg
+     T: 10 N son ≈ 1,02 kgf.                          → answered · calc.convert
+
+[en] U: 10 hertz to kg
+     T: I don't convert that kind of quantity. I handle length, mass, temperature, volume, time, data size, speed, area, energy, pressure, power, angles, force and fuel economy.
                                                       → unhandled · calc.convert
 
 [en] U: 100 Mbps to MB/s
