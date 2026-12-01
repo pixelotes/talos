@@ -131,6 +131,27 @@ the cost is disk only (memory stays at a 256 KB page cache per pack).
 - `timezones`' hand-written gazetteer could later be generated from the same
   snapshot; that is a separate decision.
 
+## Implementation notes (first cut, 2026-12-01)
+
+- **Films and books only**, one intent, `entities.work` (director, author),
+  in the skill `entities`; the other families come as their own intents.
+- **The store**: a pack whose manifest says `role = entities` is attached
+  apart from the concept stores (as a dictionary pack is), and read only by
+  the entity queries: a name to things (most popular first), a thing's
+  claims and literals, its name in a language. "alien" stays a word.
+- **The snapshot** is three TSV files from QLever, one plain query per
+  question, no aggregation. Wikidata now keeps a name common to every
+  language once, as `mul`, and drops the `es`/`en` copies: the export maps
+  `mul` to both languages where a language has none, without which most
+  people had no name.
+- **The builder** (`talos-pack works`) writes a pack source and builds it
+  with the hand-written-source builder; 32 707 concepts, 27.4 MB.
+- **Answers** name the work and its year; an unknown title, or no entities
+  pack, is said (unhandled, intent kept), as `define` does without a
+  dictionary. Asking "which one?" on close ties is not in this cut.
+- **Battery**: 12 rows per language, written before the manifest: 12/12 in
+  both, by rules alone too.
+
 ## Alternatives considered
 
 - **Query Wikidata at run time** (like `wikipedia`). Always fresh, no disk;

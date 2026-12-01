@@ -32,7 +32,7 @@ UNHANDLED_REASONS = {
     "other-language", "long-text",
 }
 # Slot names per intent, from the "Slots" line of each intent section of the specification
-# (basics.md, state.md, knowledge.md). Intents not listed define no slots. Rows may only use these names.
+# (basics.md, state.md, knowledge.md, entities.md). Intents not listed define no slots. Rows may only use these names.
 SLOTS = {
     "help.skill": {"skill"},
     "clock.now": {"offset"},
@@ -64,6 +64,7 @@ SLOTS = {
     "preferences.set": {"key", "value"},
     "preferences.get": {"key"},
     "preferences.forget": {"key"},
+    "entities.work": {"work", "property"},
 }
 errors = []
 

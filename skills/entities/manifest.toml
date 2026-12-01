@@ -1,0 +1,176 @@
+# entities: facts about named things from an entities pack (ADR 0019,
+# docs/spec/entities.md). First cut: who directed a film, who wrote a book.
+#
+# Patterns match the match form (lower case, no accents; «» become ").
+# Their priority (45) is above `wikipedia`'s (40), whose "quién es X" would
+# take "quién es el director de X", and below `identity`'s (50), which owns
+# "who wrote you". A title the pack does not hold is said to be unknown; with
+# no entities pack installed, the reply says so (both unhandled, the intent
+# kept, as `define` does without a dictionary).
+#
+# Slots:
+# - `work`: the title, as typed; asked for when missing.
+# - `property` (internal): `director` or `author`, set by the pattern.
+#
+# The `p_*` and `word_*` replies are pieces the handler composes a reply
+# from; they are never answered on their own.
+
+[skill]
+id = "entities"
+summary.es = "decir quién dirigió una película o escribió un libro"
+summary.en = "say who directed a film or wrote a book"
+names.es = ["películas", "libros", "directores", "autores"]
+names.en = ["films", "books", "directors", "authors"]
+help.es = ["¿quién dirigió Interstellar?", "¿quién escribió Cien años de soledad?"]
+help.en = ["who directed Interstellar?", "who wrote One Hundred Years of Solitude?"]
+capabilities = []
+
+[[intent]]
+id = "entities.work"
+priority = 45
+courtesy = false
+
+  [intent.examples]
+  es = ["quién dirigió Interstellar", "¿quién dirigió Alien?", "quién dirigió El Padrino", "quien dirigio blade runner",
+    "¿quiénes dirigieron Matrix?", "¿quién es el director de Amores perros?", "quién fue el director de Ciudadano Kane",
+    "¿quién es la directora de Lady Bird?", "dime quién dirigió Todo sobre mi madre", "sabes quién dirigió El resplandor",
+    "¿sabrías decirme quién dirigió Psicosis?", "me dices quién rodó Mar adentro", "¿quién rodó Abre los ojos?",
+    "de quién es la película Vértigo", "director de Tiburón", "la directora de Barbie", "y quién dirigió Avatar",
+    "quién ha dirigido Oppenheimer", "kien dirigio titanic", "quién hizo la película Origen",
+    "quién escribió Don Quijote de la Mancha", "¿quién escribió Cien años de soledad?", "quién escribió Fortunata y Jacinta",
+    "quien escribio la casa de los espiritus", "¿quién es el autor de Niebla?", "quién fue el autor de El Buscón",
+    "¿quién es la autora de Frankenstein?", "dime quién escribió Platero y yo", "sabes quién escribió Ensayo sobre la ceguera",
+    "de quién es el libro Pedro Páramo", "de quién es la novela Los pazos de Ulloa", "autor de La colmena",
+    "la autora de Mujercitas", "el autor del Quijote", "quién ha escrito Patria", "quiénes escribieron Buenos presagios",
+    "y quién escribió Hamlet", "kien escribio la odisea", "qué escritor escribió El túnel", "me recuerdas quién escribió Fahrenheit 451"]
+  en = ["who directed Interstellar", "who directed Alien?", "who directed The Shining", "who directed blade runner",
+    "who directed The Matrix?", "who's the director of Amores perros?", "who was the director of Citizen Kane",
+    "who is the director of Lady Bird?", "tell me who directed Psycho", "do you know who directed Vertigo",
+    "can you tell me who directed Rear Window", "who made the film Taxi Driver", "who filmed Apocalypse Now",
+    "who was behind the movie Parasite", "director of Jaws 2", "the director of Barbie", "and who directed Avatar",
+    "who has directed Oppenheimer", "who directed titanic lol", "whos the director of the dark knight",
+    "who wrote Don Quixote", "who wrote One Hundred Years of Solitude?", "who wrote Great Expectations",
+    "who wrote the house of the spirits", "who is the author of Ulysses?", "who was the author of Beowulf",
+    "who's the author of Frankenstein?", "tell me who wrote Little Women", "do you know who wrote Blindness",
+    "who wrote the book Pedro Páramo", "who wrote the novel Middlemarch", "author of Dune", "the author of Emma",
+    "the writer of Jane Eyre", "who has written The Road", "who wrote Good Omens", "and who wrote Hamlet",
+    "who wrote the odyssey", "which author wrote The Tunnel", "remind me who wrote Fahrenheit 451"]
+
+  [[intent.slot]]
+  name = "work"
+  type = "term"
+  required = true
+  guess = { after = ["dirigio", "dirigieron", "director de", "directora de", "escribio", "escribieron", "autor de", "autora de", "autor del", "directed", "director of", "wrote", "author of", "writer of"] }
+
+  [[intent.slot]]
+  name = "property"
+  type = "term"
+  internal = true
+
+  # Director.
+  [[intent.pattern]]
+  lang = "es"
+  regex = '^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?quien(?:es)?\s+(?:dirigio|dirigieron|ha\s+dirigido|han\s+dirigido|rodo|rodaron|filmo|hizo\s+la\s+pelicula)\s+(?:la\s+pelicula\s+|el\s+film\s+)?(?<work>.+?)[\s?.!]*$'
+  slots = { property = "director" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '^[¿¡\s]*(?:y\s+)?(?:(?:sabes|dime|me\s+dices)\s+)?quien(?:es)?\s+(?:es|era|fue|son|eran|fueron)\s+(?:el|la|los|las)\s+(?:director|directora|directores|directoras|realizador|realizadora)\s+(?:de\s+la\s+pelicula\s+|de|del)\s+(?<work>.+?)[\s?.!]*$'
+  slots = { property = "director" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '^[¿¡\s]*(?:y\s+)?(?:el\s+|la\s+)?(?:director|directora)\s+(?:de\s+la\s+pelicula\s+|de|del)\s+(?<work>.+?)[\s?.!]*$'
+  slots = { property = "director" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '^[¿¡\s]*(?:y\s+)?de\s+quien\s+es\s+la\s+pelicula\s+(?<work>.+?)[\s?.!]*$'
+  slots = { property = "director" }
+
+  # Author.
+  [[intent.pattern]]
+  lang = "es"
+  regex = '^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:quien(?:es)?|que\s+(?:escritor|escritora|autor|autora))\s+(?:escribio|escribieron|ha\s+escrito|han\s+escrito)\s+(?:el\s+libro\s+|la\s+novela\s+|la\s+obra\s+)?(?<work>.+?)[\s?.!]*$'
+  slots = { property = "author" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '^[¿¡\s]*(?:y\s+)?(?:(?:sabes|dime|me\s+dices)\s+)?quien(?:es)?\s+(?:es|era|fue|son|eran|fueron)\s+(?:el|la|los|las)\s+(?:autor|autora|autores|autoras|escritor|escritora)\s+(?:de\s+la\s+novela\s+|de\s+el\s+libro\s+|de|del)\s+(?<work>.+?)[\s?.!]*$'
+  slots = { property = "author" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '^[¿¡\s]*(?:y\s+)?(?:el\s+|la\s+)?(?:autor|autora|escritor|escritora)\s+(?:de|del)\s+(?<work>.+?)[\s?.!]*$'
+  slots = { property = "author" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '^[¿¡\s]*(?:y\s+)?de\s+quien\s+es\s+(?:el\s+libro|la\s+novela|la\s+obra)\s+(?<work>.+?)[\s?.!]*$'
+  slots = { property = "author" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?who\s+(?:directed|has\s+directed|made\s+the\s+(?:film|movie)|filmed|was\s+behind\s+the\s+(?:film|movie))\s+(?:the\s+(?:film|movie)\s+)?(?<work>.+?)(?:\s+lol)?[\s?.!]*$'
+  slots = { property = "director" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '^(?:and\s+)?who(?:\s+is|\s+was|\x27s|s)\s+(?:the\s+)?director\s+of\s+(?:the\s+(?:film|movie)\s+)?(?<work>.+?)[\s?.!]*$'
+  slots = { property = "director" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '^(?:and\s+)?(?:the\s+)?director\s+of\s+(?:the\s+(?:film|movie)\s+)?(?<work>.+?)[\s?.!]*$'
+  slots = { property = "director" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:who|which\s+(?:author|writer))\s+(?:wrote|has\s+written|penned|authored)\s+(?:the\s+(?:book|novel)\s+)?(?<work>.+?)[\s?.!]*$'
+  slots = { property = "author" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '^(?:and\s+)?who(?:\s+is|\s+was|\x27s|s)\s+(?:the\s+)?(?:author|writer)\s+of\s+(?:the\s+(?:book|novel)\s+)?(?<work>.+?)[\s?.!]*$'
+  slots = { property = "author" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '^(?:and\s+)?(?:the\s+)?(?:author|writer)\s+of\s+(?:the\s+(?:book|novel)\s+)?(?<work>.+?)[\s?.!]*$'
+  slots = { property = "author" }
+
+[reply.director]
+es = ["{work}{year} es una película de {people}."]
+en = ["{work}{year} was directed by {people}."]
+
+[reply.author]
+es = ["{work}{year} es obra de {people}."]
+en = ["{work}{year} was written by {people}."]
+
+[reply.no_pack]
+es = ["No tengo datos de películas ni libros: el paquete de obras no está instalado."]
+en = ["I have no films or books to look in: the works pack is not installed."]
+
+[reply.unknown_director]
+es = ["No sé quién dirigió «{work}»."]
+en = ["I don't know who directed {work}."]
+
+[reply.unknown_author]
+es = ["No sé quién escribió «{work}»."]
+en = ["I don't know who wrote {work}."]
+
+[reply.unknown_work]
+es = ["No conozco «{work}»."]
+en = ["I don't know {work}."]
+
+[reply.ask_work]
+es = ["¿De qué película o libro?"]
+en = ["Which film or book?"]
+
+[reply.p_year]
+es = [" ({year})"]
+en = [" ({year})"]
+
+[reply.word_and]
+es = ["y"]
+en = ["and"]

@@ -17,7 +17,8 @@ Given: hint = es
 
 Given: hint = en
 [en] U: who wrote Middlemarch?
-     T: I don't know that.                        → unhandled · unknown-fact
+     T: I have no films or books to look in: the works pack is not installed.
+                                                  → unhandled · entities.work · work=Middlemarch
 
 Given: hint = en
 [en] U: I wonder how tall the Shard is

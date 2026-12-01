@@ -381,7 +381,7 @@ collide with it (DEVELOPMENT.md, v0.3 Slice A).
 |---|---|---|---|
 | Seed | hand-written | the everyday concepts the eval battery needs | v0.3, first |
 | Core vocabulary | WordNet family (English WordNet + an aligned Spanish wordnet via Open Multilingual WordNet) | common words, glosses, is-a / part-of / antonym relations, es↔en alignment | v0.3, default |
-| Entities | Wikidata subset | places, people, works; encyclopedic facts | after 1.0, optional |
+| Entities | Wikidata subset | places, people, works; encyclopedic facts | optional; first cut (films and books, `works`) built, ADR 0019 |
 | Lexicon | word-pair dictionary es↔en (see below) | the bridge between languages: translation, induced Spanish senses, detection | v0.3, default |
 
 The WordNet family is the backbone because a synset *is* a concept in this

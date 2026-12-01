@@ -55,7 +55,7 @@ command = { es = "/wiki", en = "/wiki", slot = "subject" }
     "me cuentas algo sobre Sevilla", "me hablas de la Alhambra", "puedes hablarme de Tesla", "podrías contarme algo de Buda",
     "sabes algo de los mayas", "sabes algo sobre la Sagrada Familia", "tienes información sobre el Everest",
     "quiero información sobre Leonardo da Vinci", "quiero que me hables de Grecia", "quiero que me cuentes algo de Chopin",
-    "dime quién fue Hipatia", "dime quién es el autor del Quijote", "sabrías decirme quién fue Magallanes",
+    "dime quién fue Hipatia", "sabrías decirme quién fue Magallanes",
     "me interesa saber más sobre la Antártida", "tengo curiosidad por los samuráis", "hablemos de la Luna",
     "qué puedes contarme de Mozart", "qué me puedes decir de Canadá", "qué me cuentas de Australia"]
   en = ["tell me about Lisbon", "tell me about the Second World War", "tell me about volcanoes", "tell me more about Marie Curie",
@@ -72,7 +72,7 @@ command = { es = "/wiki", en = "/wiki", slot = "subject" }
     "info on Barcelona", "information about the Nile", "give me information about the Olympic Games",
     "give me some info on Velázquez", "explain who Columbus was", "tell me who Julius Caesar was", "tell me about the Middle Ages",
     "tell me about Machu Picchu", "tell me about lorca", "who was newton", "who is elon musk", "who's Taylor Swift",
-    "who's the author of Don Quixote", "whats the deal with bitcoin", "tell me about egypt", "and who was Goya",
+    "whats the deal with bitcoin", "tell me about egypt", "and who was Goya",
     "and what do you know about Dalí", "can you tell me about Seville", "could you tell me something about the Alhambra",
     "can you talk about Tesla", "do you know anything about the Maya", "do you know anything about the Sagrada Familia",
     "do you have information on Everest", "i want information about Leonardo da Vinci", "i want you to tell me about Greece",
