@@ -1,7 +1,7 @@
 # entities.work (docs/spec/entities.md): who directed a film, who wrote a
-# book, from an entities pack (here the fixture knowledge/test-works.toml).
+# book, from an entities pack (here the fixture knowledge/test-entities.toml).
 
-Given: pack = knowledge/test-works.toml
+Given: pack = knowledge/test-entities.toml
 Given: hint = none
 
 [es] U: ¿quién dirigió Interstellar?

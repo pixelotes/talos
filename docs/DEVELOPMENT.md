@@ -474,7 +474,7 @@ GB of memory (the source is held whole). To install the pack, copy
 `entities.talospack` and `entities.NOTICE` into the data directory's
 `packs/`. An entities pack is attached apart from the concept stores: only
 the entity queries (`knowledge/entities.rs`) read it, so a title is never a
-sense of a word. The golden files use the fixture `knowledge/test-works.toml`.
+sense of a word. The golden files use the fixture `knowledge/test-entities.toml`.
 
 ### The vocabulary pack
 

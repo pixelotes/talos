@@ -65,6 +65,11 @@ SLOTS = {
     "preferences.get": {"key"},
     "preferences.forget": {"key"},
     "entities.work": {"work", "property"},
+    "entities.place": {"subject", "property"},
+    "entities.figure": {"subject", "property"},
+    "entities.life": {"subject", "property"},
+    "entities.country": {"subject", "property"},
+    "entities.element": {"subject", "property"},
 }
 errors = []
 

@@ -4,12 +4,14 @@ Questions about a named thing — a film, a book — answered from an entities
 pack ([ADR 0019](../adr/0019-entities-pack.md)): a Wikidata snapshot, built
 offline, attached apart from the dictionary packs so that a title is never a
 sense of a word. Without an entities pack the skill has nothing to answer
-from and says so («No tengo datos de películas ni libros…»), unhandled with
+from and says so («No tengo datos de lugares, personas ni obras…»), unhandled with
 the intent kept, as `define` does without a dictionary.
 
-The first cut holds films with their directors and literary works with their
-authors. Other families of the ADR (places, figures, lives) come later, each
-as its own intent.
+The pack holds films and literary works, countries, cities, first- and
+second-level divisions, municipalities, people, chemical elements,
+languages, rivers and islands (ADR 0019, amendment). Each family of
+question is its own intent: `entities.work`, `entities.place`,
+`entities.figure`, `entities.life`, `entities.country`, `entities.element`.
 
 ## Behaviour shared by the skill
 
@@ -29,8 +31,21 @@ as its own intent.
   something without what was asked, gets «No sé quién dirigió «X».» /
   "I don't know who wrote X." (unhandled, intent kept); nothing is
   guessed.
-- **Source.** The data is Wikidata's (CC0). A director or an author does not
-  change, so answers carry no date.
+- **Source.** The data is Wikidata's (CC0). A figure that changes
+  (population, speakers) is answered with the snapshot's year («según
+  Wikidata (2026)»); one that does not (a director, a birth date) carries no
+  date.
+- **The property decides too.** Every intent's question names what it asks
+  for; only things that have it are read («¿cuántos habitantes tiene
+  Córdoba?» reads places with a population). A place shared by several
+  answers the most popular, and names its country when the answer is a
+  figure, so that the user can tell which it is.
+- **Numbers** are written as the conversation's language writes them
+  (14.264.798 / 14,264,798), areas in km², lengths in km, elevations in m,
+  rounded to what makes sense.
+- **Dates**: a full date when Wikidata has one; only the year when the day
+  is 1 January (Wikidata's way of storing a year alone); «a. C.» / "BC"
+  before year 1.
 
 ## entities.work
 
@@ -69,3 +84,90 @@ language's when it has none), its year when known, and the people:
 - «¿qué películas dirigió X?» (the inverse): later.
 - A title the pack does not hold: said to be unknown (see above), never
   guessed.
+
+## entities.place
+
+**Recognises** — where a place is: «¿cuál es la capital de X?», «capital de
+X», «¿en qué país está X?», «¿de qué país es X?», «¿en qué provincia /
+región / comunidad / estado está X?», «¿en qué continente está X?», «¿dónde
+desemboca X?», «¿en qué mar está X?». English: "what's the capital of X?",
+"which country is X in?", "which state / region / province is X in?", "what
+continent is X on?", "where does X flow into?", "which sea is X in?".
+
+**Slots** — `subject` (`term`, required); `property` (internal: `capital`,
+`country`, `located_in`, `continent`, `mouth`, `body_of_water`).
+
+```text
+[es] U: ¿cuál es la capital de Australia?
+     T: La capital de Australia es Canberra.
+[es] U: ¿dónde desemboca el Ebro?
+     T: El río Ebro desemboca en el mar Mediterráneo.
+[en] U: which country is Porto in?
+     T: Porto is in Portugal.
+```
+
+## entities.figure
+
+**Recognises** — a figure of a place or a language: «¿cuántos habitantes
+tiene X?», «población de X», «¿qué superficie tiene X?», «¿a qué altitud
+está X?», «¿cuánto mide / qué longitud tiene X?» (a river), «¿cuántos
+hablantes tiene X?». English: "how many people live in X?", "population of
+X", "what's the area of X?", "how high is X above sea level?", "how long is
+X?", "how many speakers does X have?".
+
+**Slots** — `subject`; `property` (internal: `population`, `area`,
+`elevation`, `length`, `speakers`).
+
+```text
+[es] U: ¿cuántos habitantes tiene Lyon?
+     T: Lyon (Francia) tiene 519.127 habitantes, según Wikidata (2026).
+[en] U: how long is the Nile?
+     T: The Nile is 6,650 km long.
+```
+
+**Does not** — "how tall is" a person or a building, heights of mountains
+(not held yet).
+
+## entities.life
+
+**Recognises** — «¿cuándo nació X?», «¿en qué año nació X?», «¿dónde nació
+X?», «¿cuándo / dónde murió X?», «¿de qué nacionalidad era X?», «¿a qué se
+dedicaba X?», «fecha / lugar de nacimiento de X». English: "when was X
+born?", "where was X born?", "when / where did X die?", "what nationality
+was X?", "what did X do (for a living)?".
+
+**Slots** — `subject`; `property` (internal: `born_on`, `born_in`,
+`died_on`, `died_in`, `nationality`, `occupation`).
+
+```text
+[es] U: ¿cuándo nació Frida Kahlo?
+     T: Frida Kahlo nació el 6 de julio de 1907.
+[en] U: where did Napoleon die?
+     T: Napoleon died in Longwood.
+```
+
+**Does not** — «¿quién fue X?» → `wikipedia.about` (above). A death date
+the pack lacks is said to be unknown, never read as "alive".
+
+## entities.country
+
+**Recognises** — «¿qué moneda se usa en X?», «¿cuál es la moneda de X?»,
+«¿qué idioma se habla en X?», «¿cuál es la lengua oficial de X?». English:
+"what currency does X use?", "what language do they speak in X?", "what is
+the official language of X?".
+
+**Slots** — `subject`; `property` (internal: `currency`,
+`official_language`).
+
+## entities.element
+
+**Recognises** — «¿cuál es el símbolo (químico) del X?», «¿qué número
+atómico tiene el X?». English: "what's the symbol for X?", "what is the
+atomic number of X?".
+
+**Slots** — `subject`; `property` (internal: `symbol`, `atomic_number`).
+
+```text
+[es] U: ¿cuál es el símbolo del oro?
+     T: El símbolo del oro es Au.
+```

@@ -5,7 +5,8 @@
 
 Given: hint = es
 [es] U: ¿cuál es la capital de Perú?
-     T: No lo sé.                                 → unhandled · unknown-fact
+     T: No tengo datos de lugares, personas ni obras: el paquete de entidades no está instalado.
+                                                  → unhandled · entities.place · subject=Perú
 
 Given: hint = es
 [es] U: ¿sabes quién ganó la liga el año pasado?
@@ -17,7 +18,7 @@ Given: hint = es
 
 Given: hint = en
 [en] U: who wrote Middlemarch?
-     T: I have no films or books to look in: the works pack is not installed.
+     T: I have no places, people or works to look in: the entities pack is not installed.
                                                   → unhandled · entities.work · work=Middlemarch
 
 Given: hint = en

@@ -283,39 +283,85 @@ fn lexemes(
     rank: usize,
     work: bool,
 ) -> [Vec<String>; 2] {
+    // Names of both languages first, so that another name never takes the
+    // place of a name ("Alien" is the English name and a Spanish alias).
+    let langs = ["es", "en"];
     let mut seen: BTreeSet<String> = BTreeSet::new();
-    ["es", "en"].map(|lang| {
-        let mut aliases = 0;
-        let mut entries: Vec<(&str, String)> = by_lang.get(lang).cloned().unwrap_or_default();
-        entries.sort_by_key(|(pos, _)| *pos != "name");
+    let mut lists: [Vec<String>; 2] = [Vec::new(), Vec::new()];
+    let lexeme = |pos: &str, text: &str| {
+        format!(
+            "{{ lemma = {}, pos = \"{pos}\", rank = {rank} }}",
+            quoted(text)
+        )
+    };
+    for (list, lang) in lists.iter_mut().zip(langs) {
+        for (pos, text) in by_lang.get(lang).into_iter().flatten() {
+            if *pos == "name" && !key(text).is_empty() && seen.insert(text.to_lowercase()) {
+                list.push(lexeme("name", text));
+            }
+        }
+    }
+    for (list, lang) in lists.iter_mut().zip(langs) {
+        let entries = by_lang.get(lang).cloned().unwrap_or_default();
         let shorts: Vec<String> = entries
             .iter()
             .filter(|_| work)
             .filter_map(|(_, t)| short_title(t).map(str::to_owned))
             .collect();
-        entries.extend(shorts.into_iter().map(|t| ("alias", t)));
-        entries
+        let others = entries
             .into_iter()
-            .filter(|(pos, text)| {
-                if key(text).is_empty() || seen.contains(&text.to_lowercase()) {
-                    return false;
-                }
-                if *pos == "alias" {
-                    if aliases == ALIASES {
-                        return false;
-                    }
-                    aliases += 1;
-                }
-                seen.insert(text.to_lowercase())
-            })
-            .map(|(pos, text)| {
-                format!(
-                    "{{ lemma = {}, pos = \"{pos}\", rank = {rank} }}",
-                    quoted(&text)
-                )
-            })
-            .collect()
-    })
+            .filter(|(pos, _)| *pos == "alias")
+            .map(|(_, t)| t)
+            .chain(shorts);
+        let mut aliases = 0;
+        for text in others {
+            if aliases == ALIASES {
+                break;
+            }
+            if !key(&text).is_empty() && seen.insert(text.to_lowercase()) {
+                list.push(lexeme("alias", &text));
+                aliases += 1;
+            }
+        }
+    }
+    lists
+}
+
+/// Adds a person's family name (the last word of their Spanish or English
+/// name, four letters or more) as another name, once.
+fn add_surname(
+    lists: &mut [Vec<String>; 2],
+    by_lang: Option<&BTreeMap<&str, Vec<(&str, String)>>>,
+    rank: usize,
+) {
+    let Some(by_lang) = by_lang else { return };
+    let label = ["es", "en"]
+        .iter()
+        .filter_map(|l| by_lang.get(l))
+        .flat_map(|v| v.iter())
+        .find(|(pos, _)| *pos == "name")
+        .map(|(_, t)| t.as_str());
+    let Some(label) = label else { return };
+    let Some(last) = label.split_whitespace().last() else {
+        return;
+    };
+    if last == label
+        || last.chars().count() < 4
+        || !last.chars().next().is_some_and(char::is_uppercase)
+    {
+        return;
+    }
+    let entry = format!(
+        "{{ lemma = {}, pos = \"alias\", rank = {rank} }}",
+        quoted(last)
+    );
+    let taken = lists
+        .iter()
+        .flatten()
+        .any(|w| w.contains(&format!("lemma = {},", quoted(last))));
+    if !taken {
+        lists[0].push(entry);
+    }
 }
 
 /// The notice beside the pack, as its licence and sources ask.
@@ -359,10 +405,19 @@ fn concepts<'a>(snap: &Snapshot<'a>, source: &mut String) -> (BTreeSet<&'a str>,
             .items
             .get(item)
             .is_some_and(|(_, kinds)| kinds.iter().any(|k| matches!(*k, "film" | "book")));
-        let lists = snap
+        let person = snap
+            .items
+            .get(item)
+            .is_some_and(|(_, kinds)| kinds.contains(&"person"));
+        let mut lists = snap
             .names
             .get(item)
             .map_or_else(Default::default, |n| lexemes(n, rank, work));
+        // A person is also asked about by family name ("Gaudí" for Antoni
+        // Gaudí): the last word of the name, beside the others.
+        if person {
+            add_surname(&mut lists, snap.names.get(item), rank);
+        }
         if lists.iter().all(Vec::is_empty) {
             nameless += 1;
             continue;

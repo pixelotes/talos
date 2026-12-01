@@ -4,7 +4,9 @@
 # Patterns match the match form (lower case, no accents; «» become ").
 # Their priority (45) is above `wikipedia`'s (40), whose "quién es X" would
 # take "quién es el director de X", and below `identity`'s (50), which owns
-# "who wrote you". A title the pack does not hold is said to be unknown; with
+# "who wrote you". `entities.figure` and `entities.life` sit at 61, above
+# `calc.convert` ("how many people live in X" is no unit conversion) and
+# `clock.date` ("date of birth of X" is no date question). A title the pack does not hold is said to be unknown; with
 # no entities pack installed, the reply says so (both unhandled, the intent
 # kept, as `define` does without a dictionary).
 #
@@ -17,12 +19,12 @@
 
 [skill]
 id = "entities"
-summary.es = "decir quién dirigió una película o escribió un libro"
-summary.en = "say who directed a film or wrote a book"
-names.es = ["películas", "libros", "directores", "autores"]
-names.en = ["films", "books", "directors", "authors"]
-help.es = ["¿quién dirigió Interstellar?", "¿quién escribió Cien años de soledad?"]
-help.en = ["who directed Interstellar?", "who wrote One Hundred Years of Solitude?"]
+summary.es = "datos de películas, libros, lugares, personas, lenguas y elementos químicos"
+summary.en = "facts about films, books, places, people, languages and chemical elements"
+names.es = ["datos", "películas", "libros", "lugares", "personas", "elementos químicos"]
+names.en = ["facts", "films", "books", "places", "people", "chemical elements"]
+help.es = ["¿quién dirigió Interstellar?", "¿cuál es la capital de Australia?", "¿cuántos habitantes tiene Lyon?", "¿cuándo nació Frida Kahlo?", "¿cuál es el símbolo del oro?"]
+help.en = ["who directed Interstellar?", "what's the capital of Australia?", "how many people live in Lyon?", "when was Frida Kahlo born?", "what's the symbol for gold?"]
 capabilities = []
 
 [[intent]]
@@ -139,6 +141,511 @@ courtesy = false
   regex = '^(?:and\s+)?(?:the\s+)?(?:author|writer)\s+of\s+(?:the\s+(?:book|novel)\s+)?(?<work>.+?)[\s?.!]*$'
   slots = { property = "author" }
 
+[[intent]]
+id = "entities.place"
+priority = 45
+courtesy = false
+
+  [intent.examples]
+  es = ["¿cuál es la capital de Francia?", "capital de Italia", "¿cuál es la capital de Japón?", "la capital de Portugal", "dime la capital de Argentina", "¿sabes cuál es la capital de Turquía?", "¿cuáles son las capitales de Bolivia?", "¿en qué país está Lyon?", "¿de qué país es Rosario?", "en qué país queda Medellín", "¿en qué provincia está Cangas de Onís?", "¿de qué comunidad es Plasencia?", "¿en qué estado está Houston?", "¿en qué región está Burdeos?", "¿en qué continente está Mongolia?", "de qué continente es Australia", "¿dónde desemboca el Tajo?", "¿adónde desemboca el Nilo?", "desembocadura del Danubio", "¿en qué mar está Mallorca?", "¿en qué océano está Tenerife?", "capital de alemania", "kual es la capital de chile", "¿y la capital de Grecia?", "¿en qué país se encuentra Brujas?"]
+  en = ["what's the capital of France?", "capital of Italy", "what is the capital of Japan", "the capital of Portugal", "tell me the capital of Argentina", "do you know the capital of Turkey?", "what are the capitals of Bolivia?", "which country is Lyon in?", "what country is Rosario in", "which country is Medellín located in", "which province is Ourense in?", "what region is Bordeaux in?", "which state is Houston in?", "which county is Cork in", "what continent is Mongolia on?", "which continent is Australia in", "where does the Tagus flow into?", "where does the Nile empty into", "what sea does the Rhone flow into", "which sea is Majorca in?", "which ocean is Tenerife in", "capital of germany", "whats the capital of chile", "and the capital of Greece?", "what country are the Azores in"]
+
+  [[intent.slot]]
+  name = "subject"
+  type = "term"
+  required = true
+
+  [[intent.slot]]
+  name = "property"
+  type = "term"
+  internal = true
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:cual\s+es\s+|cuales\s+son\s+)?(?:la\s+|las\s+)?capital(?:es)?\s+(?:de|del|de\s+la|de\s+los|de\s+las)\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "capital" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:what(?:\s+is|\x27s|s|\s+are)\s+)?(?:the\s+)?capital(?:s)?\s+(?:city\s+)?of\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "capital" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:en\s+que\s+pais\s+(?:esta|queda|se\s+encuentra|cae)|de\s+que\s+pais\s+es)\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "country" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:which|what)\s+country\s+(?:is|are)\s+(?<subject>.+?)\s+(?:located\s+)?in[\s?.!]*$'''
+  slots = { property = "country" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:en\s+que\s+(?:provincia|region|comunidad(?:\s+autonoma)?|estado|departamento|condado|comarca)\s+(?:esta|queda|se\s+encuentra|cae)|de\s+que\s+(?:provincia|region|comunidad(?:\s+autonoma)?|estado)\s+es)\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "located_in" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:which|what)\s+(?:state|region|province|county|department)\s+(?:is|are)\s+(?<subject>.+?)\s+(?:located\s+)?in[\s?.!]*$'''
+  slots = { property = "located_in" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:en\s+que\s+continente\s+(?:esta|queda|se\s+encuentra)|de\s+que\s+continente\s+es)\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "continent" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:which|what)\s+continent\s+is\s+(?<subject>.+?)\s+(?:on|in)[\s?.!]*$'''
+  slots = { property = "continent" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:(?:a\s+)?donde|adonde|en\s+que\s+(?:mar|rio|oceano|lago))\s+desemboca\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "mouth" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:cual\s+es\s+)?(?:la\s+)?desembocadura\s+(?:de|del|de\s+la|de\s+los|de\s+las)\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "mouth" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?where\s+does\s+(?<subject>.+?)\s+(?:flow|empty|drain|run)\s+(?:into|to)[\s?.!]*$'''
+  slots = { property = "mouth" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:what|which)\s+(?:sea|river|ocean|lake)\s+does\s+(?<subject>.+?)\s+flow\s+into[\s?.!]*$'''
+  slots = { property = "mouth" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?en\s+que\s+(?:mar|oceano|lago)\s+(?:esta|queda|se\s+encuentra)\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "body_of_water" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:which|what)\s+(?:sea|ocean|lake)\s+is\s+(?<subject>.+?)\s+in[\s?.!]*$'''
+  slots = { property = "body_of_water" }
+
+[[intent]]
+id = "entities.figure"
+priority = 61
+courtesy = false
+
+  [intent.examples]
+  es = ["¿cuántos habitantes tiene Madrid?", "¿cuántas personas viven en Sevilla?", "población de Valencia", "¿cuál es la población de México?", "¿cuánta gente vive en Tokio?", "¿cuántos vecinos tiene Teruel?", "¿qué superficie tiene España?", "¿cuál es la extensión de Rusia?", "¿cuántos kilómetros cuadrados tiene Portugal?", "superficie de Mallorca", "¿a qué altitud está Madrid?", "¿qué altitud tiene La Paz?", "altitud de Granada", "¿cuánto mide el Ebro?", "¿cuánto mide el río Tajo?", "¿qué longitud tiene el Nilo?", "longitud del Misisipi", "¿cuántos hablantes tiene el euskera?", "¿cuánta gente habla catalán?", "¿cuántas personas hablan portugués?", "cuantos habitantes tiene bilbao", "y cuántos habitantes tiene Cádiz", "¿cuántos kilómetros tiene el Duero?", "dime la población de Lima", "extensión de Brasil"]
+  en = ["how many people live in Madrid?", "how many inhabitants does Seville have?", "population of Valencia", "what is the population of Mexico?", "how many people are there in Tokyo", "how many residents does Teruel have", "what is the area of Spain?", "what's the surface area of Russia", "how many square kilometres is Portugal", "area of Majorca", "what is the elevation of Madrid?", "how high above sea level is La Paz?", "altitude of Granada", "how long is the Ebro?", "how long is the river Tagus", "what's the length of the Nile", "length of the Mississippi", "how many people speak Basque?", "how many speakers does Catalan have?", "how many speakers of Portuguese", "how many people live in bilbao", "and how many people live in Cadiz", "how big is Andorra in square kilometres", "tell me the population of Lima", "whats the population of rome"]
+
+  [[intent.slot]]
+  name = "subject"
+  type = "term"
+  required = true
+
+  [[intent.slot]]
+  name = "property"
+  type = "term"
+  internal = true
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?cuant(?:os|as)\s+(?:habitantes|personas|vecinos)\s+(?:tiene|hay\s+en|viven\s+en)\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "population" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?cuanta\s+gente\s+(?:vive|hay)\s+en\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "population" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:cual\s+es\s+)?(?:la\s+)?poblacion\s+(?:de|del|de\s+la|de\s+los|de\s+las)\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "population" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?how\s+many\s+(?:people|inhabitants|residents)\s+(?:live|are\s+there)\s+in\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "population" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?how\s+many\s+(?:people|inhabitants|residents)\s+does\s+(?<subject>.+?)\s+have[\s?.!]*$'''
+  slots = { property = "population" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:what(?:\s+is|\x27s|s)\s+)?(?:the\s+)?population\s+of\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "population" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:que|cual\s+es\s+la)\s+(?:superficie|extension)\s+(?:tiene\s+|(?:de|del|de\s+la|de\s+los|de\s+las)\s+)(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "area" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?cuantos\s+kilometros\s+cuadrados\s+(?:tiene|mide|ocupa)\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "area" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:la\s+)?(?:superficie|extension)\s+(?:de|del|de\s+la|de\s+los|de\s+las)\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "area" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:what(?:\s+is|\x27s|s)\s+)?(?:the\s+)?(?:area|surface\s+area)\s+of\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "area" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?how\s+many\s+square\s+(?:kilometres|kilometers|km|miles)\s+is\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "area" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?how\s+(?:big|large)\s+is\s+(?<subject>.+?)\s+in\s+square\s+(?:kilometres|kilometers|km|miles)[\s?.!]*$'''
+  slots = { property = "area" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?a\s+que\s+altitud\s+(?:esta|se\s+encuentra|queda)\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "elevation" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:(?:que|cual\s+es\s+la)\s+altitud\s+(?:tiene\s+|(?:de|del|de\s+la|de\s+los|de\s+las)\s+)|(?:la\s+)?altitud\s+(?:de|del|de\s+la|de\s+los|de\s+las)\s+)(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "elevation" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?how\s+high\s+above\s+sea\s+level\s+is\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "elevation" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?how\s+high\s+is\s+(?<subject>.+?)\s+above\s+sea\s+level[\s?.!]*$'''
+  slots = { property = "elevation" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:what(?:\s+is|\x27s|s)\s+)?(?:the\s+)?(?:elevation|altitude)\s+of\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "elevation" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:cuanto\s+mide|cuantos\s+kilometros\s+(?:mide|tiene))\s+(?:el\s+rio\s+|el\s+)(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "length" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:(?:que|cual\s+es\s+la)\s+longitud\s+(?:tiene\s+|(?:de|del|de\s+la|de\s+los|de\s+las)\s+)|(?:la\s+)?longitud\s+(?:de|del|de\s+la|de\s+los|de\s+las)\s+)(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "length" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?how\s+long\s+is\s+the\s+(?:river\s+)?(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "length" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:what(?:\s+is|\x27s|s)\s+)?(?:the\s+)?length\s+of\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "length" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:cuant(?:os|as)\s+hablantes\s+tiene|cuanta\s+gente\s+habla|cuantas\s+personas\s+hablan)\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "speakers" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?how\s+many\s+(?:people\s+speak|speakers\s+(?:of|has))\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "speakers" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?how\s+many\s+(?:native\s+)?speakers\s+does\s+(?<subject>.+?)\s+have[\s?.!]*$'''
+  slots = { property = "speakers" }
+
+[[intent]]
+id = "entities.life"
+priority = 61
+courtesy = false
+
+  [intent.examples]
+  es = ["¿cuándo nació Picasso?", "¿en qué año nació Cervantes?", "¿cuándo nació Shakira?", "fecha de nacimiento de Velázquez", "¿dónde nació Dalí?", "¿en qué ciudad nació Mozart?", "lugar de nacimiento de Lorca", "¿cuándo murió Goya?", "¿en qué año murió Napoleón?", "¿cuándo falleció Gaudí?", "fecha de muerte de Cervantes", "¿dónde murió Van Gogh?", "¿dónde falleció Frida Kahlo?", "¿de qué nacionalidad era Mozart?", "nacionalidad de Shakira", "¿qué nacionalidad tiene Messi?", "¿a qué se dedicaba Ramón y Cajal?", "¿a qué se dedica Rosalía?", "¿cuál era la profesión de Cervantes?", "ocupación de Marie Curie", "cuando nacio beethoven", "donde nacio einstein", "y cuándo murió Picasso", "¿en qué país nació Chopin?", "¿en qué trabajaba Galileo?"]
+  en = ["when was Picasso born?", "what year was Cervantes born?", "when was Shakira born", "date of birth of Velázquez", "where was Dalí born?", "where was Mozart born", "birthplace of Lorca", "when did Goya die?", "what year did Napoleon die?", "when did Gaudí die", "date of death of Cervantes", "where did Van Gogh die?", "where did Frida Kahlo die", "what nationality was Mozart?", "nationality of Shakira", "what nationality is Messi?", "what did Marie Curie do for a living?", "what was Cervantes's job?", "what is Rosalía's profession", "occupation of Ramón y Cajal", "when was beethoven born", "where was einstein born", "and when did Picasso die?", "place of birth of Chopin", "what was Galileo's occupation"]
+
+  [[intent.slot]]
+  name = "subject"
+  type = "term"
+  required = true
+
+  [[intent.slot]]
+  name = "property"
+  type = "term"
+  internal = true
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:cuando|en\s+que\s+(?:ano|fecha))\s+nacio\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "born_on" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:cual\s+es\s+)?(?:la\s+)?fecha\s+de\s+nacimiento\s+(?:de|del|de\s+la|de\s+los|de\s+las)\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "born_on" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:when|what\s+year)\s+was\s+(?<subject>.+?)\s+born[\s?.!]*$'''
+  slots = { property = "born_on" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:the\s+)?(?:date\s+of\s+birth|birth\s+date)\s+of\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "born_on" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:donde|en\s+que\s+(?:ciudad|pueblo|pais))\s+nacio\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "born_in" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:cual\s+es\s+)?(?:el\s+)?lugar\s+de\s+nacimiento\s+(?:de|del|de\s+la|de\s+los|de\s+las)\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "born_in" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?where\s+was\s+(?<subject>.+?)\s+born[\s?.!]*$'''
+  slots = { property = "born_in" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:the\s+)?(?:birthplace|place\s+of\s+birth)\s+of\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "born_in" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:cuando|en\s+que\s+(?:ano|fecha))\s+(?:murio|fallecio)\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "died_on" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:la\s+)?fecha\s+de\s+(?:la\s+)?(?:muerte|defuncion)\s+(?:de|del|de\s+la|de\s+los|de\s+las)\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "died_on" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:when|what\s+year)\s+did\s+(?<subject>.+?)\s+die[\s?.!]*$'''
+  slots = { property = "died_on" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:the\s+)?date\s+of\s+death\s+of\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "died_on" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:donde|en\s+que\s+(?:ciudad|pueblo|pais))\s+(?:murio|fallecio)\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "died_in" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:el\s+)?lugar\s+de\s+(?:la\s+)?(?:muerte|defuncion)\s+(?:de|del|de\s+la|de\s+los|de\s+las)\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "died_in" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?where\s+did\s+(?<subject>.+?)\s+die[\s?.!]*$'''
+  slots = { property = "died_in" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:the\s+)?place\s+of\s+death\s+of\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "died_in" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:de\s+)?que\s+nacionalidad\s+(?:era|es|tenia|tiene)\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "nationality" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:la\s+)?nacionalidad\s+(?:de|del|de\s+la|de\s+los|de\s+las)\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "nationality" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?what\s+nationality\s+(?:was|is)\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "nationality" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:the\s+)?nationality\s+of\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "nationality" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:a\s+que\s+se\s+(?:dedicaba|dedica|dedico)|en\s+que\s+trabajaba)\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "occupation" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:cual\s+(?:era|es)\s+)?(?:la\s+)?(?:profesion|ocupacion)\s+(?:de|del|de\s+la|de\s+los|de\s+las)\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "occupation" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?what\s+(?:did|does)\s+(?<subject>.+?)\s+do\s+for\s+a\s+living[\s?.!]*$'''
+  slots = { property = "occupation" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?what\s+(?:was|is)\s+(?<subject>.+?)(?:\x27s|s)?\s+(?:job|occupation|profession)[\s?.!]*$'''
+  slots = { property = "occupation" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:the\s+)?(?:occupation|profession|job)\s+of\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "occupation" }
+
+[[intent]]
+id = "entities.country"
+priority = 45
+courtesy = false
+
+  [intent.examples]
+  es = ["¿qué moneda se usa en Francia?", "¿cuál es la moneda de Japón?", "moneda de México", "¿qué moneda tiene Reino Unido?", "¿con qué moneda se paga en Suecia?", "¿qué moneda usan en Argentina?", "la moneda de Chile", "¿qué idioma se habla en Austria?", "¿qué lenguas se hablan en Suiza?", "¿cuál es la lengua oficial de Brasil?", "¿cuáles son las lenguas oficiales de Bélgica?", "idioma oficial de Irán", "¿qué idiomas oficiales tiene Canadá?", "el idioma oficial de Mozambique", "que moneda se usa en peru", "y qué idioma se habla en Andorra", "dime la moneda de Dinamarca"]
+  en = ["what currency does France use?", "what's the currency of Japan", "currency of Mexico", "what is the currency in the United Kingdom", "which money do they use in Sweden", "what currency do they use in Argentina", "the currency of Chile", "what language is spoken in Austria?", "what languages are spoken in Switzerland", "what is the official language of Brazil?", "what are the official languages of Belgium", "official language of Iran", "what languages do they speak in Canada", "the official language of Mozambique", "whats the currency of peru", "and what language do people speak in Andorra", "tell me the currency of Denmark"]
+
+  [[intent.slot]]
+  name = "subject"
+  type = "term"
+  required = true
+
+  [[intent.slot]]
+  name = "property"
+  type = "term"
+  internal = true
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:que|cual\s+es\s+la)\s+moneda\s+(?:se\s+usa\s+en|usan\s+en|hay\s+en|tiene|(?:de|del|de\s+la|de\s+los|de\s+las)\s+)(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "currency" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?con\s+que\s+moneda\s+se\s+paga\s+en\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "currency" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:la\s+)?moneda\s+(?:de|del|de\s+la|de\s+los|de\s+las)\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "currency" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?what\s+currency\s+(?:does|do)\s+(?<subject>.+?)\s+use[\s?.!]*$'''
+  slots = { property = "currency" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:what(?:\s+is|\x27s|s)\s+)?(?:the\s+)?currency\s+(?:of|in)\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "currency" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:which|what)\s+money\s+do\s+(?:they|people)\s+use\s+in\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "currency" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?que\s+(?:idioma|idiomas|lengua|lenguas)\s+se\s+habla(?:n)?\s+en\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "official_language" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:cual\s+es\s+|cuales\s+son\s+)?(?:la\s+|las\s+|el\s+|los\s+)?(?:lengua|lenguas|idioma|idiomas)\s+oficial(?:es)?\s+(?:de|del|de\s+la|de\s+los|de\s+las)\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "official_language" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?que\s+(?:idiomas|lenguas)\s+oficiales\s+tiene\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "official_language" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?what\s+languages?\s+(?:is|are)\s+spoken\s+in\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "official_language" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?what\s+languages?\s+do\s+(?:they|people)\s+speak\s+in\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "official_language" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:what(?:\s+is|\x27s|s|\s+are)\s+)?(?:the\s+)?official\s+languages?\s+of\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "official_language" }
+
+[[intent]]
+id = "entities.element"
+priority = 45
+courtesy = false
+
+  [intent.examples]
+  es = ["¿cuál es el símbolo del hierro?", "símbolo químico del cobre", "¿qué símbolo tiene el mercurio?", "el símbolo del calcio", "símbolo de la plata", "¿cuál es el número atómico del hierro?", "número atómico del cobre", "¿qué número atómico tiene el neón?", "el número atómico del sodio", "simbolo quimico del plomo", "numero atomico del cloro", "dime el símbolo del estaño", "y el símbolo del zinc", "¿cuál es el símbolo químico del flúor?"]
+  en = ["what's the symbol for iron?", "chemical symbol of copper", "what is the chemical symbol for mercury", "the symbol for calcium", "symbol of silver", "what is the atomic number of iron?", "atomic number of copper", "what's the atomic number of neon", "the atomic number of sodium", "symbol for lead", "atomic number of chlorine", "tell me the symbol for tin", "and the symbol for zinc", "what is fluorine's chemical symbol"]
+
+  [[intent.slot]]
+  name = "subject"
+  type = "term"
+  required = true
+
+  [[intent.slot]]
+  name = "property"
+  type = "term"
+  internal = true
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:cual\s+es\s+)?(?:el\s+)?simbolo\s+(?:quimico\s+)?(?:de|del|de\s+la|de\s+los|de\s+las)\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "symbol" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?que\s+simbolo\s+(?:quimico\s+)?tiene\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "symbol" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:what(?:\s+is|\x27s|s)\s+)?(?:the\s+)?(?:chemical\s+)?symbol\s+(?:for|of)\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "symbol" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?what\s+is\s+(?<subject>.+?)(?:\x27s|s)\s+(?:chemical\s+)?symbol[\s?.!]*$'''
+  slots = { property = "symbol" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:(?:que|cual\s+es\s+el)\s+numero\s+atomico\s+(?:tiene\s+|(?:de|del|de\s+la|de\s+los|de\s+las)\s+)|(?:el\s+)?numero\s+atomico\s+(?:de|del|de\s+la|de\s+los|de\s+las)\s+)(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "atomic_number" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:what(?:\s+is|\x27s|s)\s+)?(?:the\s+)?atomic\s+number\s+of\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "atomic_number" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?what\s+atomic\s+number\s+(?:does|has)\s+(?<subject>.+?)(?:\s+have)?[\s?.!]*$'''
+  slots = { property = "atomic_number" }
+
 [reply.director]
 es = ["{work}{year} es una película de {people}."]
 en = ["{work}{year} was directed by {people}."]
@@ -148,8 +655,8 @@ es = ["{work}{year} es obra de {people}."]
 en = ["{work}{year} was written by {people}."]
 
 [reply.no_pack]
-es = ["No tengo datos de películas ni libros: el paquete de obras no está instalado."]
-en = ["I have no films or books to look in: the works pack is not installed."]
+es = ["No tengo datos de lugares, personas ni obras: el paquete de entidades no está instalado."]
+en = ["I have no places, people or works to look in: the entities pack is not installed."]
 
 [reply.unknown_director]
 es = ["No sé quién dirigió «{work}»."]
@@ -174,3 +681,123 @@ en = [" ({year})"]
 [reply.word_and]
 es = ["y"]
 en = ["and"]
+
+[reply.capital]
+es = ["La capital {of_subject} es {value}."]
+en = ["The capital of {of_subject} is {value}."]
+
+[reply.capital_many]
+es = ["Las capitales {of_subject} son {value}."]
+en = ["The capitals of {of_subject} are {value}."]
+
+[reply.country]
+es = ["{Subject} está en {value}."]
+en = ["{Subject} is in {value}."]
+
+[reply.located_in]
+es = ["{Subject} está en {value}."]
+en = ["{Subject} is in {value}."]
+
+[reply.continent]
+es = ["{Subject} está en {value}."]
+en = ["{Subject} is in {value}."]
+
+[reply.mouth]
+es = ["{Subject} desemboca en {value}."]
+en = ["{Subject} flows into {value}."]
+
+[reply.body_of_water]
+es = ["{Subject} está en {value}."]
+en = ["{Subject} is in {value}."]
+
+[reply.population]
+es = ["{Subject}{where} tiene {value} habitantes, según Wikidata ({year})."]
+en = ["{Subject}{where} has {value} inhabitants, according to Wikidata ({year})."]
+
+[reply.area]
+es = ["{Subject}{where} tiene una superficie de {value} km²."]
+en = ["{Subject}{where} has an area of {value} km²."]
+
+[reply.elevation]
+es = ["{Subject}{where} está a {value} m de altitud."]
+en = ["{Subject}{where} is {value} m above sea level."]
+
+[reply.length]
+es = ["{Subject} mide {value} km."]
+en = ["{Subject} is {value} km long."]
+
+[reply.speakers]
+es = ["{Subject} tiene {value} hablantes, según Wikidata ({year})."]
+en = ["{Subject} has {value} speakers, according to Wikidata ({year})."]
+
+[reply.born_on]
+es = ["{Subject} nació {value}."]
+en = ["{Subject} was born {value}."]
+
+[reply.died_on]
+es = ["{Subject} murió {value}."]
+en = ["{Subject} died {value}."]
+
+[reply.born_in]
+es = ["{Subject} nació en {value}."]
+en = ["{Subject} was born in {value}."]
+
+[reply.died_in]
+es = ["{Subject} murió en {value}."]
+en = ["{Subject} died in {value}."]
+
+[reply.nationality]
+es = ["Nacionalidad {of_subject}: {value}."]
+en = ["Nationality of {of_subject}: {value}."]
+
+[reply.occupation]
+es = ["Ocupación {of_subject}: {value}."]
+en = ["Occupation of {of_subject}: {value}."]
+
+[reply.currency]
+es = ["La moneda {of_subject} es {value}."]
+en = ["The currency of {of_subject} is {value}."]
+
+[reply.currency_many]
+es = ["Las monedas {of_subject} son {value}."]
+en = ["The currencies of {of_subject} are {value}."]
+
+[reply.official_language]
+es = ["La lengua oficial {of_subject} es {value}."]
+en = ["The official language of {of_subject} is {value}."]
+
+[reply.official_language_many]
+es = ["Las lenguas oficiales {of_subject} son {value}."]
+en = ["The official languages of {of_subject} are {value}."]
+
+[reply.symbol]
+es = ["El símbolo {of_subject} es {value}."]
+en = ["The symbol for {of_subject} is {value}."]
+
+[reply.atomic_number]
+es = ["El número atómico {of_subject} es {value}."]
+en = ["The atomic number of {of_subject} is {value}."]
+
+[reply.unknown_fact]
+es = ["No tengo ese dato de «{subject}»."]
+en = ["I don't have that for {subject}."]
+
+[reply.ask_subject]
+es = ["¿Sobre qué lugar, persona o cosa?"]
+en = ["About which place, person or thing?"]
+
+[reply.p_where]
+es = [" ({country})"]
+en = [" ({country})"]
+
+[reply.p_day]
+es = ["el {day} de {month} de {year}"]
+en = ["on {day} {month} {year}"]
+
+[reply.p_year_only]
+es = ["en {year}"]
+en = ["in {year}"]
+
+[reply.p_bc]
+es = ["en el {year} a. C."]
+en = ["in {year} BC"]

@@ -1,14 +1,15 @@
 //! `entities`: facts about named things from an entities pack (ADR 0019,
-//! docs/spec/entities.md). First cut: who directed a film, who wrote a
-//! book.
+//! docs/spec/entities.md): who directed a film or wrote a book, where a
+//! place is, a figure of a place or a language, someone's birth and death,
+//! a country's currency and languages, a chemical element's symbol.
 //!
-//! The title is looked up among the entities packs only (never as a word:
-//! a film called "Alien" is not a sense of "alien"), most popular first;
-//! the first thing that has the asked property (a director, an author)
-//! answers, with its year. A title the pack does not hold, or holds only
-//! as something without that property, is said to be unknown; without an
-//! entities pack the reply says so. Both are `Unable`: unhandled, the
-//! intent kept, as `define` does without a dictionary.
+//! A name is looked up among the entities packs only (never as a word: a
+//! film called "Alien" is not a sense of "alien"), most popular first; the
+//! first thing that has the asked property answers. A name the pack does
+//! not hold, or holds without that property, is said to be unknown;
+//! without an entities pack the reply says so. Both are `Unable`:
+//! unhandled, the intent kept, as `define` does without a dictionary.
+//! "Who is X" is never this skill's (`wikipedia`).
 
 use talos_core::{Call, Context, Skill, SkillResult};
 
@@ -21,12 +22,42 @@ const SKILL: &str = "entities";
 const REPLIES: &[&str] = &[
     "director",
     "author",
+    "capital",
+    "capital_many",
+    "country",
+    "located_in",
+    "continent",
+    "mouth",
+    "body_of_water",
+    "population",
+    "area",
+    "elevation",
+    "length",
+    "speakers",
+    "born_on",
+    "died_on",
+    "born_in",
+    "died_in",
+    "nationality",
+    "occupation",
+    "currency",
+    "currency_many",
+    "official_language",
+    "official_language_many",
+    "symbol",
+    "atomic_number",
     "no_pack",
     "unknown_director",
     "unknown_author",
     "unknown_work",
+    "unknown_fact",
     "ask_work",
+    "ask_subject",
     "p_year",
+    "p_where",
+    "p_day",
+    "p_year_only",
+    "p_bc",
     "word_and",
 ];
 
@@ -42,6 +73,8 @@ impl Skill for Entities {
     fn handle(&self, cx: &mut Context<'_>, call: &Call<'_>) -> SkillResult {
         match call.intent.as_str() {
             "entities.work" => work(cx, call),
+            "entities.place" | "entities.figure" | "entities.life" | "entities.country"
+            | "entities.element" => fact(cx, call),
             _ => SkillResult::Decline,
         }
     }
@@ -49,6 +82,11 @@ impl Skill for Entities {
 
 #[cfg(not(feature = "knowledge"))]
 fn work(_cx: &mut Context<'_>, _call: &Call<'_>) -> SkillResult {
+    SkillResult::Unable(talos_core::Message::new("no_pack"))
+}
+
+#[cfg(not(feature = "knowledge"))]
+fn fact(_cx: &mut Context<'_>, _call: &Call<'_>) -> SkillResult {
     SkillResult::Unable(talos_core::Message::new("no_pack"))
 }
 
@@ -67,45 +105,153 @@ fn work(cx: &mut Context<'_>, call: &Call<'_>) -> SkillResult {
         Some("director") => &[false],
         _ => &[false, true],
     };
-    imp::answer(cx, call.lang, &title, wanted)
+    imp::answer_work(cx, call.lang, &title, wanted)
+        .unwrap_or_else(|e| SkillResult::Fail(talos_core::SkillError(e.to_string())))
+}
+
+#[cfg(feature = "knowledge")]
+fn fact(cx: &mut Context<'_>, call: &Call<'_>) -> SkillResult {
+    use talos_core::{Expectation, Message};
+
+    use crate::dict::text;
+
+    let Some(subject) = text(call.slots, "subject").map(crate::dict::unquote) else {
+        return SkillResult::Ask(Expectation::slot("subject"), Message::new("ask_subject"));
+    };
+    let wanted: Vec<&imp::Property> = match text(call.slots, "property") {
+        Some(name) => imp::PROPERTIES.iter().filter(|p| p.name == name).collect(),
+        // A guess has no property: any of the intent's, in table order.
+        None => imp::PROPERTIES
+            .iter()
+            .filter(|p| p.intent == call.intent.as_str())
+            .collect(),
+    };
+    imp::answer_fact(cx, call.lang, &subject, &wanted)
         .unwrap_or_else(|e| SkillResult::Fail(talos_core::SkillError(e.to_string())))
 }
 
 #[cfg(feature = "knowledge")]
 mod imp {
-    use talos_core::knowledge::Knowledge;
+    use talos_core::knowledge::{ConceptId, Knowledge};
     use talos_core::{Context, Error, Lang, Message, SkillResult, Value};
 
     use super::SKILL;
-    use crate::dict::{join, piece};
+    use crate::dict::{capitalise, join, piece};
 
-    /// Leading articles a title may be typed with or without.
-    const ARTICLES: &[&str] = &["el ", "la ", "los ", "las ", "the ", "a ", "an "];
+    /// What a value is, and so how it is written.
+    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+    pub(super) enum Shape {
+        /// Other things, by name.
+        Items,
+        /// A date (`1907-07-06T00:00:00Z`).
+        Date,
+        /// A count (people, speakers), dated by the snapshot.
+        Count,
+        /// An area in m², written in km².
+        Area,
+        /// A length in m, written in km.
+        Length,
+        /// An elevation in m.
+        Elevation,
+        /// As written (a symbol, an atomic number).
+        Text,
+    }
 
-    /// The ways to look a typed title up: as typed; with "el" when the
-    /// question swallowed it ("el autor del Quijote"); without a leading
-    /// article.
-    fn readings(title: &str) -> Vec<String> {
-        let mut out = vec![title.to_owned()];
-        let lower = title.to_lowercase();
-        if !ARTICLES.iter().any(|a| lower.starts_with(a)) {
-            out.push(format!("el {title}"));
+    /// One property the skill answers.
+    #[derive(Debug)]
+    pub(super) struct Property {
+        /// The `property` slot's value, set by the patterns.
+        pub(super) name: &'static str,
+        /// The intent it belongs to.
+        pub(super) intent: &'static str,
+        /// The pack's predicate.
+        predicate: &'static str,
+        shape: Shape,
+        /// Whether the place's country is named beside it (a figure of a
+        /// place whose name others share).
+        qualified: bool,
+    }
+
+    const fn prop(
+        name: &'static str,
+        intent: &'static str,
+        predicate: &'static str,
+        shape: Shape,
+        qualified: bool,
+    ) -> Property {
+        Property {
+            name,
+            intent,
+            predicate,
+            shape,
+            qualified,
         }
-        for article in ARTICLES {
-            if lower.starts_with(article) && title.len() > article.len() {
-                out.push(title[article.len()..].to_owned());
+    }
+
+    pub(super) const PROPERTIES: &[Property] = &[
+        prop("capital", "entities.place", "capital", Shape::Items, false),
+        prop("country", "entities.place", "country", Shape::Items, false),
+        prop("located_in", "entities.place", "located_in", Shape::Items, false),
+        prop("continent", "entities.place", "continent", Shape::Items, false),
+        prop("mouth", "entities.place", "mouth", Shape::Items, false),
+        prop("body_of_water", "entities.place", "body_of_water", Shape::Items, false),
+        prop("population", "entities.figure", "population", Shape::Count, true),
+        prop("area", "entities.figure", "area", Shape::Area, true),
+        prop("elevation", "entities.figure", "elevation", Shape::Elevation, true),
+        prop("length", "entities.figure", "length", Shape::Length, false),
+        prop("speakers", "entities.figure", "speakers", Shape::Count, false),
+        prop("born_on", "entities.life", "born_on", Shape::Date, false),
+        prop("born_in", "entities.life", "born_in", Shape::Items, false),
+        prop("died_on", "entities.life", "died_on", Shape::Date, false),
+        prop("died_in", "entities.life", "died_in", Shape::Items, false),
+        prop("nationality", "entities.life", "nationality", Shape::Items, false),
+        prop("occupation", "entities.life", "occupation", Shape::Items, false),
+        prop("currency", "entities.country", "currency", Shape::Items, false),
+        prop("official_language", "entities.country", "official_language", Shape::Items, false),
+        prop("symbol", "entities.element", "symbol", Shape::Text, false),
+        prop("atomic_number", "entities.element", "atomic_number", Shape::Text, false),
+    ];
+
+    /// Leading words a name may be typed with or without.
+    const LEADS: &[&str] = &[
+        "el ", "la ", "los ", "las ", "the ", "a ", "an ", "rio ", "río ", "river ", "isla de ",
+        "isla ",
+    ];
+
+    /// The ways to look a typed name up: as typed; with "el" when the
+    /// question swallowed it ("el autor del Quijote"); without a leading
+    /// article or common noun ("el río Ebro", "the Thames").
+    fn readings(name: &str) -> Vec<String> {
+        let mut out = vec![name.to_owned()];
+        let lower = name.to_lowercase();
+        if !LEADS.iter().any(|a| lower.starts_with(a)) {
+            out.push(format!("el {name}"));
+        }
+        let mut rest = name;
+        loop {
+            let l = rest.to_lowercase();
+            let Some(lead) = LEADS.iter().find(|a| l.starts_with(*a)) else {
+                break;
+            };
+            rest = &rest[lead.len()..];
+            if !rest.is_empty() {
+                out.push(rest.to_owned());
             }
         }
         out
     }
 
-    pub(super) fn answer(
+    fn store<'k>(cx: &Context<'k>) -> Option<&'k Knowledge> {
+        cx.knowledge().filter(|k| k.has_entities())
+    }
+
+    pub(super) fn answer_work(
         cx: &mut Context<'_>,
         lang: Lang,
         title: &str,
         wanted: &[bool],
     ) -> Result<SkillResult, Error> {
-        let Some(k) = cx.knowledge().filter(|k| k.has_entities()) else {
+        let Some(k) = store(cx) else {
             return Ok(SkillResult::Unable(Message::new("no_pack")));
         };
         for reading in readings(title) {
@@ -114,7 +260,7 @@ mod imp {
                     let predicate = if author { "written_by" } else { "directed_by" };
                     let people = k.entity_objects(&thing, predicate)?;
                     if !people.is_empty() {
-                        return reply(cx, k, lang, &thing, &people, author);
+                        return work_reply(cx, k, lang, &thing, &people, author);
                     }
                 }
             }
@@ -128,48 +274,362 @@ mod imp {
         Ok(SkillResult::Unable(Message::new(id).var("work", title)))
     }
 
-    fn reply(
+    fn names(k: &Knowledge, things: &[ConceptId], lang: Lang) -> Result<Vec<String>, Error> {
+        let mut out = Vec::new();
+        for thing in things {
+            if let Some(name) = k.entity_name(thing, lang)? {
+                out.push(name);
+            }
+        }
+        Ok(out)
+    }
+
+    fn work_reply(
         cx: &mut Context<'_>,
         k: &Knowledge,
         lang: Lang,
-        thing: &talos_core::knowledge::ConceptId,
-        people: &[talos_core::knowledge::ConceptId],
+        thing: &ConceptId,
+        people: &[ConceptId],
         author: bool,
     ) -> Result<SkillResult, Error> {
-        let mut names = Vec::new();
-        for person in people {
-            if let Some(name) = k.entity_name(person, lang)? {
-                names.push(name);
-            }
-        }
+        let people = names(k, people, lang)?;
         let Some(work) = k.entity_name(thing, lang)? else {
             return Ok(SkillResult::Decline);
         };
-        if names.is_empty() {
+        if people.is_empty() {
             return Ok(SkillResult::Decline);
         }
         let year = k
             .entity_literals(thing, "published")?
             .first()
-            .map_or_default(|y| piece(cx, SKILL, lang, "p_year", &[("year", y)]));
+            .and_then(|d| year_of(d))
+            .map_or_default(|y| piece(cx, SKILL, lang, "p_year", &[("year", &y)]));
         let and = piece(cx, SKILL, lang, "word_and", &[]);
         cx.report("work", Value::Text(work.clone()));
         Ok(SkillResult::Answer(
             Message::new(if author { "author" } else { "director" })
                 .var("work", work)
                 .var("year", year)
-                .var("people", join(&names, &and)),
+                .var("people", join(&people, &and)),
+        ))
+    }
+
+    pub(super) fn answer_fact(
+        cx: &mut Context<'_>,
+        lang: Lang,
+        subject: &str,
+        wanted: &[&Property],
+    ) -> Result<SkillResult, Error> {
+        let Some(k) = store(cx) else {
+            return Ok(SkillResult::Unable(Message::new("no_pack")));
+        };
+        for reading in readings(subject) {
+            for thing in k.entities_named(&reading)? {
+                for property in wanted {
+                    if let Some(result) = fact_reply(cx, k, lang, &thing, property)? {
+                        return Ok(result);
+                    }
+                }
+            }
+        }
+        Ok(SkillResult::Unable(
+            Message::new("unknown_fact").var("subject", subject),
+        ))
+    }
+
+    /// The reply for one property of one thing, when the thing has it.
+    fn fact_reply(
+        cx: &mut Context<'_>,
+        k: &Knowledge,
+        lang: Lang,
+        thing: &ConceptId,
+        property: &Property,
+    ) -> Result<Option<SkillResult>, Error> {
+        let (value, many) = if property.shape == Shape::Items {
+            let things = k.entity_objects(thing, property.predicate)?;
+            let found = names(k, &things, lang)?;
+            if found.is_empty() {
+                return Ok(None);
+            }
+            // Occupations and nationalities are listed bare ("arquitecto,
+            // diseñador"); places and things take their article.
+            let bare = matches!(property.name, "occupation" | "nationality");
+            let found: Vec<String> = found
+                .iter()
+                .map(|n| {
+                    if bare {
+                        n.clone()
+                    } else if lang == Lang::En && matches!(property.name, "mouth" | "body_of_water")
+                    {
+                        the(n)
+                    } else {
+                        with_article(n, lang)
+                    }
+                })
+                .collect();
+            let and = piece(cx, SKILL, lang, "word_and", &[]);
+            (join(&found, &and), found.len() > 1)
+        } else {
+            let Some(raw) = k
+                .entity_literals(thing, property.predicate)?
+                .into_iter()
+                .next()
+            else {
+                return Ok(None);
+            };
+            let Some(text) = written(cx, &raw, property.shape, lang) else {
+                return Ok(None);
+            };
+            // The template ends the sentence: "a. C." keeps one point.
+            (text.trim_end_matches('.').to_owned(), false)
+        };
+        let Some(name) = k.entity_name(thing, lang)? else {
+            return Ok(None);
+        };
+        let place = if property.qualified {
+            country_of(k, thing, &name, lang)?
+                .map_or_default(|c| piece(cx, SKILL, lang, "p_where", &[("country", &c)]))
+        } else {
+            String::new()
+        };
+        let year: String = k
+            .entities_version()
+            .map_or_default(|v| v.chars().take(4).collect());
+        let id: &'static str = match (property.name, many) {
+            ("capital", true) => "capital_many",
+            ("currency", true) => "currency_many",
+            ("official_language", true) => "official_language_many",
+            (name, _) => name,
+        };
+        // A river's name takes an article in Spanish even as a proper name
+        // ("el Nilo"), which the questions about rivers need.
+        let river = matches!(property.name, "length" | "mouth");
+        let subject = match lang {
+            Lang::Es if river && !name.chars().next().is_some_and(char::is_lowercase) => {
+                format!("el {name}")
+            }
+            Lang::En if river => the(&name),
+            _ => with_article(&name, lang),
+        };
+        let of_subject = of(&subject, lang);
+        cx.report("subject", Value::Text(name.clone()));
+        Ok(Some(SkillResult::Answer(
+            Message::new(id)
+                .var("subject", subject.clone())
+                .var("Subject", capitalise(&subject))
+                .var("of_subject", of_subject)
+                .var("where", place)
+                .var("value", value)
+                .var("year", year),
+        )))
+    }
+
+    /// The country of a place, to tell apart places that share a name; not
+    /// for a country itself.
+    fn country_of(
+        k: &Knowledge,
+        thing: &ConceptId,
+        name: &str,
+        lang: Lang,
+    ) -> Result<Option<String>, Error> {
+        let Some(country) = k.entity_objects(thing, "country")?.into_iter().next() else {
+            return Ok(None);
+        };
+        if country == *thing {
+            return Ok(None);
+        }
+        Ok(k.entity_name(&country, lang)?.filter(|c| c != name))
+    }
+
+    /// Spanish names that start with a common noun take an article
+    /// ("el mar Mediterráneo", "la provincia de Málaga", "el catalán");
+    /// proper names and every English name are left as they are.
+    pub(super) fn with_article(name: &str, lang: Lang) -> String {
+        const FEMININE: &[&str] = &[
+            "bahía", "laguna", "ría", "isla", "cordillera", "sierra", "península", "ciudad",
+            "provincia", "comunidad", "región", "plata", "república", "mancomunidad", "costa",
+            "libra", "rupia", "corona", "lira", "peseta", "lengua",
+        ];
+        let starts_lower = name.chars().next().is_some_and(char::is_lowercase);
+        if lang != Lang::Es || !starts_lower {
+            return name.to_owned();
+        }
+        let first = name.split_whitespace().next().unwrap_or("");
+        let article = if FEMININE.contains(&first) { "la" } else { "el" };
+        format!("{article} {name}")
+    }
+
+    /// "the" before an English river or sea ("the Danube", "the Black Sea"),
+    /// unless it has one.
+    fn the(name: &str) -> String {
+        if name.to_lowercase().starts_with("the ") {
+            name.to_owned()
+        } else {
+            format!("the {name}")
+        }
+    }
+
+    /// "de" before a Spanish name, contracted with "el": "del oro", "de la
+    /// plata", "de Francia"; English "of" is in the templates.
+    fn of(subject: &str, lang: Lang) -> String {
+        match lang {
+            Lang::Es => subject
+                .strip_prefix("el ")
+                .map_or_else(|| format!("de {subject}"), |rest| format!("del {rest}")),
+            Lang::En => subject.to_owned(),
+        }
+    }
+
+    /// The year of a date, before year 1 as negative.
+    fn year_of(date: &str) -> Option<String> {
+        let (minus, rest) = date.strip_prefix('-').map_or((false, date), |r| (true, r));
+        let year: i64 = rest.split('-').next()?.parse().ok()?;
+        Some(if minus {
+            format!("-{year}")
+        } else {
+            year.to_string()
+        })
+    }
+
+    /// A value as the conversation's language writes it.
+    fn written(cx: &Context<'_>, raw: &str, shape: Shape, lang: Lang) -> Option<String> {
+        let number = || raw.parse::<f64>().ok();
+        match shape {
+            // "47.0" is 47: a whole number is written whole.
+            Shape::Text => Some(
+                raw.parse::<f64>()
+                    .ok()
+                    .filter(|n| n.fract() == 0.0 && raw.contains('.'))
+                    .map_or_else(|| raw.to_owned(), |n| format!("{n:.0}")),
+            ),
+            Shape::Count => number().map(|n| grouped(n, 0, lang)),
+            Shape::Area => number().map(|m2| {
+                let km2 = m2 / 1e6;
+                grouped(km2, if km2 >= 100.0 { 0 } else { 2 }, lang)
+            }),
+            Shape::Length => number().map(|m| {
+                let km = m / 1e3;
+                grouped(km, usize::from(km < 100.0), lang)
+            }),
+            Shape::Elevation => number().map(|m| grouped(m, 0, lang)),
+            Shape::Date => date(cx, raw, lang),
+            Shape::Items => None,
+        }
+    }
+
+    /// A number with the language's separators, at most `decimals`
+    /// decimals, trailing zeros dropped.
+    pub(super) fn grouped(n: f64, decimals: usize, lang: Lang) -> String {
+        let (thousands, point) = match lang {
+            Lang::Es => ('.', ','),
+            Lang::En => (',', '.'),
+        };
+        let text = format!("{:.*}", decimals, n.abs());
+        let (int, frac) = text.split_once('.').unwrap_or((&text, ""));
+        let frac = frac.trim_end_matches('0');
+        let mut out = String::new();
+        for (i, c) in int.chars().enumerate() {
+            if i > 0 && (int.len() - i) % 3 == 0 && int.len() > 4 {
+                out.push(thousands);
+            }
+            out.push(c);
+        }
+        if !frac.is_empty() {
+            out.push(point);
+            out.push_str(frac);
+        }
+        if n < 0.0 {
+            out.insert(0, '-');
+        }
+        out
+    }
+
+    /// A date: the whole of it, or the year alone when the day is 1
+    /// January (how Wikidata stores a year); "a. C." / "BC" before year 1.
+    fn date(cx: &Context<'_>, raw: &str, lang: Lang) -> Option<String> {
+        const ES: [&str; 12] = [
+            "enero",
+            "febrero",
+            "marzo",
+            "abril",
+            "mayo",
+            "junio",
+            "julio",
+            "agosto",
+            "septiembre",
+            "octubre",
+            "noviembre",
+            "diciembre",
+        ];
+        const EN: [&str; 12] = [
+            "January",
+            "February",
+            "March",
+            "April",
+            "May",
+            "June",
+            "July",
+            "August",
+            "September",
+            "October",
+            "November",
+            "December",
+        ];
+        let (bc, rest) = raw.strip_prefix('-').map_or((false, raw), |r| (true, r));
+        let mut parts = rest.get(..10)?.split('-');
+        let year: i64 = parts.next()?.parse().ok()?;
+        let month: usize = parts.next()?.parse().ok()?;
+        let day: u32 = parts.next()?.parse().ok()?;
+        // Wikidata's RDF numbers years as astronomers do: year 0 is 1 BC,
+        // so -0383 is 384 BC.
+        if bc {
+            let y = (year + 1).to_string();
+            return Some(piece(cx, SKILL, lang, "p_bc", &[("year", &y)]));
+        }
+        let y = year.to_string();
+        if (month, day) == (1, 1) || !(1..=12).contains(&month) {
+            return Some(piece(cx, SKILL, lang, "p_year_only", &[("year", &y)]));
+        }
+        let months = if lang == Lang::Es { ES } else { EN };
+        Some(piece(
+            cx,
+            SKILL,
+            lang,
+            "p_day",
+            &[
+                ("day", &day.to_string()),
+                ("month", months[month - 1]),
+                ("year", &y),
+            ],
         ))
     }
 
     #[cfg(test)]
     mod tests {
-        use super::readings;
+        use super::*;
 
         #[test]
-        fn titles_are_read_with_and_without_their_article() {
+        fn names_are_read_with_and_without_what_leads_them() {
             assert_eq!(readings("Quijote"), ["Quijote", "el Quijote"]);
             assert_eq!(readings("The Hobbit"), ["The Hobbit", "Hobbit"]);
+            assert_eq!(readings("el río Ebro"), ["el río Ebro", "río Ebro", "Ebro"]);
+        }
+
+        #[test]
+        fn numbers_and_articles() {
+            assert_eq!(grouped(14_264_798.0, 0, Lang::Es), "14.264.798");
+            assert_eq!(grouped(14_264_798.0, 0, Lang::En), "14,264,798");
+            assert_eq!(grouped(1234.0, 0, Lang::Es), "1234");
+            assert_eq!(grouped(468.4, 2, Lang::Es), "468,4");
+            assert_eq!(with_article("mar Mediterráneo", Lang::Es), "el mar Mediterráneo");
+            assert_eq!(
+                with_article("provincia de Málaga", Lang::Es),
+                "la provincia de Málaga"
+            );
+            assert_eq!(with_article("Francia", Lang::Es), "Francia");
+            assert_eq!(of("el oro", Lang::Es), "del oro");
+            assert_eq!(of("la plata", Lang::Es), "de la plata");
+            assert_eq!(year_of("-0384-01-01T00:00:00Z").as_deref(), Some("-384"));
         }
     }
 }

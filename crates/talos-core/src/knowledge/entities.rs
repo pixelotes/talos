@@ -20,6 +20,17 @@ impl Knowledge {
         !self.entities.is_empty()
     }
 
+    /// The version of the first attached entities pack: its snapshot date
+    /// (`2026-12-01`), which a reply about a changing figure names.
+    #[must_use]
+    pub fn entities_version(&self) -> Option<&str> {
+        let db = self.entities.first()?;
+        self.packs()
+            .iter()
+            .find(|p| p.id == db.name)
+            .map(|p| p.version.as_str())
+    }
+
     /// The things a typed name names, in either language, as a name or as
     /// another name, most popular first; one per thing.
     ///
@@ -121,26 +132,33 @@ impl Knowledge {
         })
     }
 
-    /// A thing's name in `lang` (its name before its other names), or in
-    /// the other language when `lang` has none.
+    /// A thing's name: its name in `lang`, else its name in the other
+    /// language (a pack keeps a spelling both languages share once), else
+    /// another name, in `lang` first.
     ///
     /// # Errors
     ///
     /// [`Error::Knowledge`] when a database cannot be read.
     pub fn entity_name(&self, concept: &ConceptId, lang: Lang) -> Result<Option<String>, Error> {
         self.with(|conn| {
-            for l in [lang, lang.other()] {
+            let order = [
+                (lang, "name"),
+                (lang.other(), "name"),
+                (lang, "alias"),
+                (lang.other(), "alias"),
+            ];
+            for (l, pos) in order {
                 for db in &self.entities {
                     let mut statement = conn
                         .prepare_cached(&format!(
                             "SELECT l.lemma FROM {s}.sense s JOIN {s}.lexeme l ON l.id = s.lexeme_id \
-                             WHERE s.concept_id = ?1 AND l.lang = ?2 \
-                             ORDER BY l.pos = 'alias', s.rank, s.id LIMIT 1",
+                             WHERE s.concept_id = ?1 AND l.lang = ?2 AND l.pos = ?3 \
+                             ORDER BY s.rank, s.id LIMIT 1",
                             s = db.schema
                         ))
                         .map_err(|e| sql_error(&e))?;
                     let mut rows = statement
-                        .query(params![concept.as_str(), l.code()])
+                        .query(params![concept.as_str(), l.code(), pos])
                         .map_err(|e| sql_error(&e))?;
                     if let Some(row) = rows.next().map_err(|e| sql_error(&e))? {
                         return Ok(Some(row.get(0).map_err(|e| sql_error(&e))?));
