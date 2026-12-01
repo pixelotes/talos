@@ -102,8 +102,11 @@ engine) trains both models and writes them to `models/`. A few seconds.
 
 ## 4. Acceptance
 
-The engine runs the intent model only when no rule matched (stage 4). It
-ranks every class by probability and accepts the first only if:
+The engine runs the intent model when no rule matched (stage 4), and also
+when every rule that matched was declined by its skill (a rule broader than
+its skill: an expression capture that swallowed "mil gracias"); the declined
+intents are then skipped. It ranks every class by probability and accepts
+the first only if:
 
 1. it is an intent, not `out-of-scope`;
 2. its probability is at least the **threshold** (0.55), or the
@@ -117,7 +120,11 @@ ranks every class by probability and accepts the first only if:
    (DESIGN.md §11): a guess of one that passes 1–3 is offered to its handler
    with `Context::guessed` set, only to ask a yes/no that restates the
    change, and the engine applies no change made on a guess without that
-   yes. When manifests can declare effects, the list moves there.
+   yes. A guess that names no value (or no preference) is asked for it
+   first, and the answer is then confirmed the same way; that question is
+   held back while the reflector has a shape of its own for the message
+   (a plan, a past event…), as for a doubtful guess. When manifests can
+   declare effects, the list moves there.
 
 When the top class is an intent that falls short of direct acceptance (2–3)
 but reaches the gray-zone confirmation band (`>= 0.45`, lead `>= 0.20`, and at

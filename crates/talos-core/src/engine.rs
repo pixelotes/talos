@@ -613,6 +613,7 @@ impl Engine {
         };
         let mut confidence = 1.0;
         let mut doubtful_offer: Option<Candidate> = None;
+        let mut tentative: Option<Handled> = None;
         let answered = if message.is_empty() || alarm.is_some() {
             None
         } else if let Some(line) = &command {
@@ -633,6 +634,7 @@ impl Engine {
                     open.take(),
                     &mut confidence,
                     &mut doubtful_offer,
+                    &mut tentative,
                     &mut trace,
                 ),
             }
@@ -643,6 +645,7 @@ impl Engine {
                 open.take(),
                 &mut confidence,
                 &mut doubtful_offer,
+                &mut tentative,
                 &mut trace,
             )
         };
@@ -668,14 +671,35 @@ impl Engine {
             // bare catch-all (known shapes like `opinion`, `long-text` or
             // `presence` take precedence over a doubtful guess).
             let mut offered = None;
-            if let Some(candidate) = doubtful_offer {
+            let quiet = || {
                 let mut probe = state.clone();
                 let probe_reply =
                     self.reflector
                         .respond(lang, &message, &turn.conversation, number, &mut probe);
-                if probe_reply.reason == Reason::CATCH_ALL
-                    || probe_reply.reason.as_str() == "unknown-fact"
-                {
+                let quiet = probe_reply.reason == Reason::CATCH_ALL
+                    || probe_reply.reason.as_str() == "unknown-fact";
+                (quiet, probe_reply)
+            };
+            if let Some(asked) = tentative {
+                // A guessed change that only asks for its value: the
+                // reflector's shapes go first, as for a doubtful guess.
+                let (quiet, probe_reply) = quiet();
+                if quiet {
+                    trace.note("dialog", || {
+                        "the reflector has no shape; asking for the guessed change".to_owned()
+                    });
+                    offered = Some(asked);
+                } else {
+                    trace.note("dialog", || {
+                        format!(
+                            "reflector shape `{}` takes precedence over the guessed change",
+                            probe_reply.reason
+                        )
+                    });
+                }
+            } else if let Some(candidate) = doubtful_offer {
+                let (quiet, probe_reply) = quiet();
+                if quiet {
                     offered = self.offer_doubtful(at, candidate, &mut trace);
                 } else {
                     trace.note("dialog", || {
@@ -879,6 +903,10 @@ impl Engine {
     }
 
     /// Stages 2–6: pending dialog, rules, classifier, dispatch and render.
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "the pipeline passes each stage what it reads, explicitly (ADR 0004)"
+    )]
     fn route_turn(
         &self,
         cx: &mut Context<'_>,
@@ -886,6 +914,7 @@ impl Engine {
         open: Option<Open>,
         confidence: &mut f32,
         doubtful_offer: &mut Option<Candidate>,
+        tentative: &mut Option<Handled>,
         trace: &mut Tracer,
     ) -> Option<Handled> {
         // 2. Pending dialog.
@@ -935,6 +964,7 @@ impl Engine {
                 }
                 if guessed {
                     handled = Self::unless_failed(handled, trace);
+                    handled = Self::unless_tentative(handled, tentative, trace);
                 } else if handled.is_none() && from_rules {
                     // Every rule's skill declined: the rule was too broad
                     // for this message, so the classifier gets its say
@@ -955,6 +985,7 @@ impl Engine {
                                 }
                             }
                             handled = Self::unless_failed(handled, trace);
+                            handled = Self::unless_tentative(handled, tentative, trace);
                         }
                         Classified::Doubtful(candidate) => {
                             if !declined.contains(&&candidate.intent) {
@@ -1190,6 +1221,32 @@ impl Engine {
 
     /// A skill that fails on a classifier's guess needed what only a rule
     /// extracts: no answer, so the turn goes on to the reflector.
+    /// A guess of an intent with side effects whose skill only asks for
+    /// what to change (no value yet) is held back: the reflector answers
+    /// first when it has a shape for the message, and the question is
+    /// asked only when it has none (as for a doubtful guess).
+    fn unless_tentative(
+        handled: Option<Handled>,
+        tentative: &mut Option<Handled>,
+        trace: &mut Tracer,
+    ) -> Option<Handled> {
+        let asks_value = handled.as_ref().is_some_and(|h| {
+            h.asks.as_deref().is_some_and(|slot| slot != "confirm")
+                && h.intent
+                    .as_ref()
+                    .is_some_and(|i| crate::classifier::SIDE_EFFECTS.contains(&i.as_str()))
+        });
+        if asks_value {
+            trace.note("classifier", || {
+                "the guessed change asks for its value; held until the reflector has had its say"
+                    .to_owned()
+            });
+            *tentative = handled;
+            return None;
+        }
+        handled
+    }
+
     fn unless_failed(handled: Option<Handled>, trace: &mut Tracer) -> Option<Handled> {
         if handled.as_ref()?.reason == Some(Reason::FAILED) {
             trace.note("classifier", || {

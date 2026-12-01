@@ -194,3 +194,24 @@ Given: hint = none
 [es] U: recuerda que mi color favorito es el rojo
      T: Solo recuerdo tu nombre, tu lugar y tus unidades.
                                                   → unhandled · preferences.set · key=other
+
+# "llámame de otra manera" names no name: it is asked for.
+Given: hint = none
+[es] U: quiero que me llames de otra manera
+     T: ¿Cómo te llamas?                          → asks · preferences.set · value
+[es] U: Rulo
+     T: Hecho, te llamaré Rulo.                   → answered · preferences.set · key=name value=Rulo
+
+# A guessed change that names no value asks for it, then confirms before
+# storing (DESIGN.md §11).
+Given: hint = en
+[en] U: please start using a new name for me
+     T: Do you mean remember your name, where you live and your units?
+                                                  → asks · preferences.set · confirm
+[en] U: yes
+     T: What's your name?                         → asks · preferences.set · value
+[en] U: Max
+     T: Do you want me to call you Max?           → asks · preferences.set · confirm
+[en] U: yes
+     T: Nice to meet you, Max. I'll remember that.
+                                                  → answered · preferences.set · confirm=yes key=name value=Max

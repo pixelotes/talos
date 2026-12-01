@@ -814,6 +814,10 @@ en = ["I don't know that place, so I haven't stored it."]
 es = ["¿{name} de {a} o de {b}?"]
 en = ["{name} in {a} or in {b}?"]
 
+[reply.set_what]
+es = ["¿Qué quieres que recuerde: tu nombre, tu lugar o tus unidades?"]
+en = ["What should I remember: your name, your location or your units?"]
+
 [reply.set_which3]
 es = ["¿{name} de {a}, de {b} o de {c}?"]
 en = ["{name} in {a}, in {b} or in {c}?"]

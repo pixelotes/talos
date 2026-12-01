@@ -137,3 +137,15 @@ Given: stored name = Raúl, place = Sevilla
      T: Hecho, ya no recuerdo dónde vives.        → answered · preferences.forget · key=place
 [es] U: ¿qué sabes de mí?
      T: Solo sé que te llamas Raúl.               → answered · preferences.get · key=all
+
+# A guessed forget that names nothing asks which, then confirms.
+Given: hint = none
+[es] U: me llamo Ana
+     T: Mucho gusto, Ana. Lo recordaré.           → answered · preferences.set · key=name value=Ana
+[es] U: quiero que olvides un dato mío
+     T: ¿Qué olvido: tu nombre, tu lugar o tus unidades?
+                                                  → asks · preferences.forget · key
+[es] U: el nombre
+     T: ¿Quieres que olvide tu nombre?            → asks · preferences.forget · confirm
+[es] U: sí
+     T: Hecho, ya no recuerdo tu nombre.          → answered · preferences.forget · confirm=yes key=name

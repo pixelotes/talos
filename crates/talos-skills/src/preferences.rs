@@ -42,6 +42,7 @@ const REPLIES: &[&str] = &[
     "set_unknown_place",
     "set_which",
     "set_which3",
+    "set_what",
     "get_name",
     "get_name_yes",
     "get_name_know",
@@ -314,6 +315,34 @@ const NOT_CALLED: &[&str] = &[
 ];
 
 /// Whether what follows "llámame"/"call me" can be a name.
+/// Whether a name given after "llámame"/"call me" only asks for another
+/// name without saying it: "de otra manera", "something else".
+fn another_name(raw: &str) -> bool {
+    let f = folded(raw);
+    let f = f.trim_matches(|c: char| !c.is_alphanumeric());
+    [
+        "de otra manera",
+        "de otra forma",
+        "de otro modo",
+        "de otro nombre",
+        "con otro nombre",
+        "otro nombre",
+        "otra cosa",
+        "distinto",
+        "diferente",
+        "de forma distinta",
+        "de forma diferente",
+        "something else",
+        "something different",
+        "another name",
+        "a different name",
+        "by another name",
+        "by a different name",
+        "differently",
+    ]
+    .contains(&f)
+}
+
 fn called(raw: &str) -> bool {
     let first = raw.split_whitespace().next().map_or_else(String::new, folded);
     let first = first.trim_matches(|c: char| !c.is_alphanumeric());
@@ -463,7 +492,16 @@ impl Memory {
             return SkillResult::Answer(Message::new("set_kept"));
         }
         let Some(key) = key(call) else {
-            return SkillResult::Decline;
+            // A guess that names no preference: ask which one. Asking
+            // changes nothing, and the answer is still confirmed.
+            return if guessed {
+                SkillResult::Ask(
+                    Expectation::choice("key", key_choice()),
+                    Message::new("set_what"),
+                )
+            } else {
+                SkillResult::Decline
+            };
         };
         cx.report("key", Value::Text(key.id().to_owned()));
         match key {
@@ -478,11 +516,9 @@ impl Memory {
     fn set_name(cx: &mut Context<'_>, call: &Call<'_>, guessed: bool) -> SkillResult {
         let form = text(call, "form");
         let Some(raw) = text(call, "value") else {
-            return if guessed {
-                SkillResult::Decline
-            } else {
-                SkillResult::Ask(Expectation::slot("value"), Message::new("set_ask_name"))
-            };
+            // Asked on a guess too: the answer is confirmed before it is
+            // stored (DESIGN.md §11).
+            return SkillResult::Ask(Expectation::slot("value"), Message::new("set_ask_name"));
         };
         if form == Some("call") && !called(raw) {
             // "llámame mañana", "call me a taxi": not a name.
@@ -493,7 +529,7 @@ impl Memory {
             return SkillResult::Decline;
         }
         let name = with_capitals(&name_of(raw));
-        if name.is_empty() {
+        if name.is_empty() || another_name(raw) {
             return SkillResult::Ask(Expectation::slot("value"), Message::new("set_ask_name"));
         }
         cx.report("value", Value::Text(name.clone()));
@@ -512,9 +548,6 @@ impl Memory {
     fn set_place(cx: &mut Context<'_>, call: &Call<'_>, guessed: bool) -> SkillResult {
         let form = text(call, "form");
         let Some(raw) = text(call, "value") else {
-            if guessed {
-                return SkillResult::Decline;
-            }
             let id = if form == Some("city") {
                 "set_ask_city"
             } else {
@@ -577,14 +610,10 @@ impl Memory {
 
     fn set_units(cx: &mut Context<'_>, call: &Call<'_>, guessed: bool) -> SkillResult {
         let Some(raw) = text(call, "value") else {
-            return if guessed {
-                SkillResult::Decline
-            } else {
-                SkillResult::Ask(
-                    Expectation::choice("value", units_choice()),
-                    Message::new("set_ask_units"),
-                )
-            };
+            return SkillResult::Ask(
+                Expectation::choice("value", units_choice()),
+                Message::new("set_ask_units"),
+            );
         };
         let Some(units) = Units::parse(&folded(raw)).or_else(|| units_of(raw)) else {
             return SkillResult::Decline;
@@ -681,14 +710,11 @@ impl Memory {
     fn forget(cx: &mut Context<'_>, call: &Call<'_>) -> SkillResult {
         let guessed = cx.guessed();
         let Some(key) = key(call) else {
-            return if guessed {
-                SkillResult::Decline
-            } else {
-                SkillResult::Ask(
-                    Expectation::choice("key", key_choice()),
-                    Message::new("forget_which"),
-                )
-            };
+            // On a guess too: the answer is confirmed before anything goes.
+            return SkillResult::Ask(
+                Expectation::choice("key", key_choice()),
+                Message::new("forget_which"),
+            );
         };
         cx.report("key", Value::Text(key.id().to_owned()));
         if confirm(call) == Some(false) {
@@ -864,8 +890,12 @@ mod tests {
         let mut no = slots.to_vec();
         no.push(("confirm", Value::Confirm(false)));
         assert_eq!(id(&call("preferences.set", &no, &none, true)), "set_kept");
-        // Without a value, a guess is not the skill's.
-        assert_eq!(id(&call("preferences.set", &[("key", t("name"))], &none, true)), "decline");
+        // Without a value, a guess asks for it (and confirms the answer).
+        assert_eq!(id(&call("preferences.set", &[("key", t("name"))], &none, true)), "set_ask_name");
+        assert_eq!(id(&call("preferences.set", &[], &none, true)), "set_what");
+        let another = [("key", t("name")), ("value", t("de otra manera")), ("form", t("call"))];
+        assert_eq!(id(&call("preferences.set", &another, &none, false)), "set_ask_name");
+        assert_eq!(id(&call("preferences.forget", &[], &none, true)), "forget_which");
         assert_eq!(id(&call("preferences.set", &[("key", t("name"))], &none, false)), "set_ask_name");
     }
 
