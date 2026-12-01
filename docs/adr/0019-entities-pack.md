@@ -69,7 +69,8 @@ full JSON dump is the fallback if QLever stops serving.
 **Selection by popularity, with the class closure.** Per group, entities
 whose `P31/P279*` reaches the group's class (so films typed as a kind of
 film count), with at least a group's threshold of sitelinks. Target: 50 000
-to 100 000 entities, **at most 40 MB** on disk. Thresholds are recorded in
+to 120 000 entities, **at most 60 MB** on disk (raised from 40 MB by the
+owner on 2026-12-01; see the amendment). Thresholds are recorded in
 the manifest.
 
 **A short, hand-picked list of properties.** About sixteen, each with
@@ -110,15 +111,15 @@ At the owner's request the selection also takes chemical elements,
 languages, rivers, islands, first- and second-level administrative
 divisions and municipalities (the latter two with an article in the Spanish
 Wikipedia, every municipality of Spain included). Measured in the spike's
-second pass: 112 800 entities, a 56.7 MB pack (18.8 MB compressed). That is
-over the 40 MB budget above; the budget, or the thresholds, are for the
-owner to settle before the builder is written.
+second pass: 112 800 entities, a 56.7 MB pack (18.8 MB compressed). The
+owner raised the budget from 40 MB to 60 MB to keep that selection whole;
+the cost is disk only (memory stays at a 256 KB page cache per pack).
 
 ## Consequences
 
 - Talos answers a large class of factual questions offline, with no change
   to the binary when the data is refreshed: a new pack replaces the old.
-- Disk grows by up to 40 MB for those who install the pack; memory by a few
+- Disk grows by up to 60 MB for those who install the pack; memory by a few
   hundred kilobytes (a 256 KB page cache per pack); the binary not at all
   beyond the skill's code and manifest.
 - The pack occupies one of the ten attachable databases.

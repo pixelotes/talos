@@ -127,8 +127,8 @@ reading: "Lugo" and "Albacete" give the city, with the province second
 Mediterranean, which no group holds: the label-only tier is needed for seas
 too.
 
-The divisions and municipalities double the pack. 56.7 MB is above the
-40 MB budget of ADR 0019; its cost is disk (memory stays at a 256 KB page
+The divisions and municipalities double the pack. 56.7 MB was above the
+40 MB budget of ADR 0019, which the owner raised to 60 MB; its cost is disk (memory stays at a 256 KB page
 cache per pack). Ways back under it, if wanted: second-level divisions at
 ≥ 30 sitelinks, municipalities at ≥ 60 outside Spain, Spanish and English
 names only (no other aliases), or two packs (entities and places) so that
