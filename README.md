@@ -4,13 +4,15 @@ A deterministic assistant that answers without a language model.
 
 Talos understands a bounded set of requests, answers them the same way every
 time, and says so when a message is outside what it knows. It is built to run
-on small hardware: one static binary of a few megabytes, a SQLite file, and
-under 10 MB of memory.
+on small hardware: one static binary of a few megabytes, optional SQLite
+knowledge packs, and about 12 MB of memory.
 
-> **Status: early, working.** Thirteen skills, a command line and an
-> OpenAI-compatible server run today, in Spanish and English. Recognition is
-> at about 84 % on its evaluation batteries, short of its target; the dictionary
-> works but its Spanish side is rough. See [Where it stands](#where-it-stands).
+> **Status: early, working.** Fourteen skills, a command line and an
+> OpenAI-compatible server run today, in Spanish and English. With its
+> knowledge packs it defines and translates words and answers factual
+> questions about films, books, places, people, languages and chemical
+> elements, offline. Recognition is at 93 % (Spanish) and 91 % (English) on
+> its evaluation batteries. See [Where it stands](#where-it-stands).
 
 ## What it does today
 
@@ -22,16 +24,52 @@ under 10 MB of memory.
 | `random` | "tira dos dados de 8 caras", "flip a coin", "elige entre pizza y sushi" | `/dado` `/roll`, `/moneda` `/coin` |
 | `define` | "qué significa guitarra", "what does bank mean" | `/definir` `/define` |
 | `translate` | "cómo se dice perro en inglés", "translate good morning to Spanish" | `/traduce` `/translate` |
+| `entities` | "quién dirigió Interstellar", "capital de Australia", "¿cuántos habitantes tiene Lyon?", "when was Frida Kahlo born?", "símbolo del oro" | |
 | `wikipedia` | "háblame de Valencia", "quién fue Ramón y Cajal", "tell me about Lisbon" | `/wiki` |
 | `teach` | "cuando digo peli quiero decir dime un refrán" | |
 | `preferences` | "me llamo Ana", "I live in Lisbon", "olvida mi nombre" | |
 | `fortune` | "dime un refrán", "tell me a saying" | `/refran` `/fortune` |
 | `help`, `identity`, `smalltalk` | "qué sabes hacer", "who are you", "hola" | `/ayuda` `/help` |
 
+`define`, `translate` and `entities` answer from knowledge packs, installed
+apart from the binary ([below](#knowledge-packs)); without them they say what
+is missing. `wikipedia` needs the network.
+
 When a request lacks something, Talos asks for it ("¿Para cuándo?") and takes
-the next message as the answer. When nothing matches, a small ELIZA-style
-reflector hands the conversation back, and the outcome says the message was
-not handled.
+the next message as the answer. A request it is not sure of is confirmed
+first ("¿Te refieres a…?"), and a change it guessed (a name, a city) is
+asked about before it is stored. When nothing matches, a small ELIZA-style
+reflector hands the conversation back: it recognises the shape of a sentence
+(an opinion, a plan, a complaint), avoids repeating itself, and brings back
+something you mentioned earlier ("Volviendo a tu perro: ¿qué más?"); the
+outcome says the message was not handled.
+
+### What it answers about the world, and what not
+
+With the entities pack, Talos answers questions that name what they ask for:
+
+- **Works**: who directed a film, who wrote a book ("Interstellar (2014) es
+  una película de Christopher Nolan").
+- **Places**: capital, country, region, continent, where a river flows,
+  which sea an island is in.
+- **Figures**: population, area, elevation, a river's length, a language's
+  speakers. Changing figures are dated ("según Wikidata (2026)").
+- **People**: when and where they were born or died, nationality,
+  occupation.
+- **Countries**: currency and official languages.
+- **Chemical elements**: symbol and atomic number.
+
+It does not answer:
+
+- **"Who is / was X?"** That is Wikipedia's, with the network; offline Talos
+  says it cannot look it up.
+- **Anything after the snapshot** (2026-12-01), plots, casts, ratings,
+  office holders (presidents, mayors), sports results, prices.
+- **Inverse questions** ("which films did Nolan direct?"), comparisons
+  ("which is bigger?"), and reasoning over relations ("is a whale a
+  mammal?"): planned, not built.
+- **When two things share a name**, the most popular one answers and the
+  reply names its year or country; Talos does not yet ask which one.
 
 ## What it is
 
@@ -42,14 +80,18 @@ not handled.
 - **Bilingual.** Spanish and English, each written natively.
 - **Standalone.** Every skill is built in. Nothing else has to be running,
   and nothing leaves the machine unless the network is allowed (`--net`),
-  which only `wikipedia` uses.
+  which only `wikipedia` uses. Other tools (weather, search…) can be plugged
+  in at run time as external MCP skills, outside the binary
+  ([docs/EXTERNAL_SKILLS.md](docs/EXTERNAL_SKILLS.md)).
 - **Honest.** Every answer carries a status — `answered`, `deflected` or
   `unhandled` — so a host can pass the turn on to something else.
 
 ## What it is not
 
 - Not a language model, and not a wrapper around one. It does not write,
-  summarise or translate free text.
+  summarise or translate free text, and it does not hold an open
+  conversation: its small talk keeps a chat going without understanding it.
+- Not an alarm clock: no timers or reminders (Talos never speaks first).
 - Not a companion: no mood tracking, no personality engine, no unsolicited
   messages.
 - Not multi-tenant: one owner, many conversations.
@@ -86,7 +128,23 @@ Talos keeps what it remembers in `user.db` under its data directory:
 `$TALOS_DATA_DIR`, else `$XDG_DATA_HOME/talos`, else `~/.local/share/talos`.
 Knowledge packs are `*.talospack` files in `packs/` inside it.
 
-### The dictionary
+## Knowledge packs
+
+Packs are SQLite files installed apart from the binary, in `packs/` under the
+data directory. None is in the repository; each is built from its sources by
+`talos-pack`, and each carries its sources' licences in a `.NOTICE` file. A
+pack costs disk, not memory: Talos reads it page by page with a 256 KB cache.
+
+| Pack | For | Size | Licence |
+|---|---|---|---|
+| `vocabulary` | `define`, `translate` | 78 MB | CC BY 4.0, CC BY 3.0, WordNet, CC0 |
+| `dictionary-es` (optional) | better Spanish definitions | 80 MB | the dictionary's own |
+| `entities` | `entities` | 127 MB | CC0 (Wikidata) |
+
+Measured peak memory of a process answering a mixed conversation: 10.5 MB with
+no pack, 12.0 MB with all three.
+
+### The vocabulary pack
 
 `define` and `translate` need a vocabulary pack, which is not in this
 repository. It is built from four downloaded inputs (Open English WordNet,
@@ -107,7 +165,9 @@ cp target/packs/vocabulary.talospack ~/.local/share/talos/packs/
 
 The pack holds about 120,000 concepts, 162,000 English and 94,000 Spanish
 words, in 78 MB. It carries its sources' licences, which are not this
-project's: see the `vocabulary.NOTICE` written beside it.
+project's: see the `vocabulary.NOTICE` written beside it. Concepts whose
+definition calls them a slur or an obscenity are left out, so that no
+translation offers one.
 
 `define` answers better from a real dictionary. Talos ships none, but it
 converts one in the format e-readers use (Kobo's `dicthtml`) into a pack:
@@ -123,6 +183,23 @@ its part of speech, its first definitions and the dictionary's name. The
 dictionary is yours to choose, and its licence is its own. Details in
 [docs/KNOWLEDGE.md](docs/KNOWLEDGE.md#dictionary-packs).
 
+### The entities pack
+
+Built from a Wikidata snapshot (CC0) taken with a script in the repository:
+about 121,000 popular films, books, countries, cities, regions,
+municipalities (every one in Spain), people, languages, rivers, islands and
+chemical elements, named in Spanish and English
+([ADR 0019](docs/adr/0019-entities-pack.md)).
+
+```sh
+python3 -I knowledge/sources/export-entities.py DIR     # the snapshot, ~4 min
+cargo run --release -p talos-pack -- entities DIR       # → target/packs/entities.talospack
+cp target/packs/entities.talospack ~/.local/share/talos/packs/
+```
+
+Building needs several GB of memory; the pack does not. The snapshot's date
+and checksums are in [knowledge/sources/README.md](knowledge/sources/README.md).
+
 ## Where it stands
 
 Measured on the development machine; the figures and how they were taken are
@@ -131,11 +208,15 @@ in [evals/BASELINE.md](evals/BASELINE.md) and
 
 | | Now | Target |
 |---|---|---|
-| Intents recognised, on the evaluation batteries | 92 % (es), 89 % (en) | 92 %, 95 % |
+| Intents recognised, on the evaluation batteries (359 phrases each) | 93 % (es), 91 % (en) | 92 %, 95 % |
 | Wrongly accepted, of 99 messages that should not be | 2 (es), 2 (en) | at most 3 |
-| Binary, stripped | 4.5 MB (3.7 MB without the network client) | 6 MB |
-| Memory, a conversation with the dictionary attached | about 9 to 10 MB | 20 MB |
+| Small talk ending in "I didn't understand that" (90 turns) | 23 % (es), 20 % (en) | 15 % |
+| Binary | 4.5 MB (3.7 MB without the network client) | 6 MB |
+| Memory, a mixed conversation with every pack attached | about 12 MB | 20 MB |
 | A dictionary lookup, p99 | 1.3 ms | 10 ms |
+
+The batteries are small: retraining alone moves them by about a point, so
+compare changes by the mean of several seeds ([docs/MODEL.md](docs/MODEL.md)).
 
 Known to be rough:
 
@@ -144,7 +225,12 @@ Known to be rough:
   irregular Spanish verb forms are not found. A dictionary pack (above)
   answers `define` instead and has none of the three problems; translation
   still reads the vocabulary pack.
-- **Recognition of the newest skills** (`define`, `teach`) is the weakest.
+- **English recognition** is behind Spanish and short of its target; long
+  and indirect requests are the hardest for both.
+- **Recognition of `define` and `teach`** is the weakest.
+- **Entities**: names shared by several things are answered by popularity,
+  not asked about; figures age with the snapshot; the pack's names follow
+  Wikidata's labels, so some come out long ("Alien, el octavo pasajero").
 - **Wikipedia's limits.** A dozen requests in a few minutes got 429 for
   a while; questions asked at a person's pace pass. Its policy asks
   automated clients to name a contact: set `TALOS_CONTACT`. Not yet tried
@@ -152,7 +238,8 @@ Known to be rough:
 - **Platforms.** Developed on macOS; the Linux builds are produced by CI and
   have had little use.
 
-Next: the other tools that need the network (weather, news, search). The plan is in
+Next: version 1.0, measured on a Raspberry Pi (memory, latency, a cold read
+from an SD card) and released for small hardware. The plan is in
 [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Documentation
