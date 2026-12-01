@@ -210,6 +210,23 @@ def main():
                 err(f"{name}: no rows of kind {k}")
         summary.append((name, len(rows), ", ".join(f"{k}={kinds[k]}" for k in sorted(KINDS))))
 
+        # chit-chat: stand-alone conversations, user turns only
+        name = f"chitchat.{lang}.jsonl"
+        if (HERE / name).exists():
+            rows = load(name)
+            nturns = 0
+            for r in rows:
+                reg_id(r)
+                if not need(r, ["id", "lang", "turns"]):
+                    continue
+                if r["lang"] != lang:
+                    err(f"{r['_src']}: lang {r['lang']!r} != {lang!r}")
+                if not isinstance(r["turns"], list) or not all(isinstance(t, str) and t.strip() for t in r["turns"]):
+                    err(f"{r['_src']}: turns must be non-empty strings")
+                    continue
+                nturns += len(r["turns"])
+            summary.append((name, len(rows), f"{nturns} turns"))
+
         # conversations
         name = f"conversations.{lang}.jsonl"
         rows = load(name)

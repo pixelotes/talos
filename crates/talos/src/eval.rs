@@ -122,6 +122,84 @@ pub(crate) struct ConversationScore {
     pub(crate) status_correct: usize,
 }
 
+/// The chit-chat battery of one language: how the reflector keeps a
+/// conversation going (counts only).
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct ChitchatScore {
+    pub(crate) turns: usize,
+    /// Turns ending in the bare catch-all.
+    pub(crate) catch_all: usize,
+    /// Turns the reflector deflected (a recognised shape).
+    pub(crate) deflected: usize,
+    /// Replies identical to one of the conversation's last three.
+    pub(crate) repeats: usize,
+    /// Deflections that echo the user's words (two words in a row).
+    pub(crate) echoes: usize,
+}
+
+/// Runs the chit-chat battery: each line `{"id", "lang", "turns": [...]}`,
+/// one conversation.
+///
+/// # Errors
+///
+/// A line that is not a conversation.
+pub(crate) fn score_chitchat(
+    engine: &Engine,
+    text: &str,
+    lang: Lang,
+) -> Result<ChitchatScore, String> {
+    let mut score = ChitchatScore::default();
+    for (n, line) in text.lines().filter(|l| !l.trim().is_empty()).enumerate() {
+        let value: Json = serde_json::from_str(line)
+            .map_err(|e| format!("chitchat.{lang}.jsonl:{}: {e}", n + 1))?;
+        let turns = value
+            .get("turns")
+            .and_then(Json::as_array)
+            .ok_or_else(|| format!("chitchat.{lang}.jsonl:{}: no `turns`", n + 1))?;
+        let id = ConvId::new(format!("chitchat-{lang}-{n}"));
+        let mut recent: Vec<String> = Vec::new();
+        for t in turns {
+            let user = t.as_str().unwrap_or_default();
+            let outcome =
+                engine.respond(Turn::new(user, id.clone(), fixed_now()).with_lang(Some(lang)));
+            score.turns += 1;
+            if outcome.intent.is_none() && outcome.reason == Some(Reason::CATCH_ALL) {
+                score.catch_all += 1;
+            }
+            if outcome.status == Status::Deflected {
+                score.deflected += 1;
+                if echoes(user, &outcome.reply) {
+                    score.echoes += 1;
+                }
+            }
+            if recent.contains(&outcome.reply) {
+                score.repeats += 1;
+            }
+            recent.push(outcome.reply);
+            if recent.len() > 3 {
+                recent.remove(0);
+            }
+        }
+        engine.end(&id);
+    }
+    Ok(score)
+}
+
+/// Whether `reply` repeats two words in a row of `user` (match forms).
+fn echoes(user: &str, reply: &str) -> bool {
+    let fold = |t: &str| -> Vec<String> {
+        talos_core::normalise::normalise(t)
+            .folded
+            .split(|c: char| !c.is_alphanumeric())
+            .filter(|w| !w.is_empty())
+            .map(str::to_owned)
+            .collect()
+    };
+    let (u, r) = (fold(user), fold(reply));
+    u.windows(2)
+        .any(|pair| r.windows(2).any(|other| other == pair))
+}
+
 /// What one engine scored on one language.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub(crate) struct Scores {
@@ -129,6 +207,8 @@ pub(crate) struct Scores {
     pub(crate) reject: RejectScore,
     /// `None` when the language has no conversation battery.
     pub(crate) conversations: Option<ConversationScore>,
+    /// `None` when the language has no chit-chat battery.
+    pub(crate) chitchat: Option<ChitchatScore>,
 }
 
 /// One language: rules only, and rules with the classifier.
@@ -394,7 +474,12 @@ fn read(dir: &Path, name: &str, lang: Lang) -> Result<Option<String>, String> {
     let path = dir.join(format!("{name}.{lang}.jsonl"));
     match std::fs::read_to_string(&path) {
         Ok(text) => Ok(Some(text)),
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound && name == "conversations" => Ok(None),
+        Err(e)
+            if e.kind() == std::io::ErrorKind::NotFound
+                && (name == "conversations" || name == "chitchat") =>
+        {
+            Ok(None)
+        }
         Err(e) => Err(format!("{}: {e}", path.display())),
     }
 }
@@ -403,10 +488,13 @@ fn scores(
     engine: &Engine,
     intents: &[Row],
     reject: &[Row],
-    conversations: Option<&str>,
+    (conversations, chitchat): (Option<&str>, Option<&str>),
     lang: Lang,
 ) -> Result<Scores, String> {
     Ok(Scores {
+        chitchat: chitchat
+            .map(|text| score_chitchat(engine, text, lang))
+            .transpose()?,
         intents: score_intents(intents, |r| observe(engine, r)),
         reject: score_reject(reject, |r| observe(engine, r)),
         conversations: conversations
@@ -436,17 +524,13 @@ pub(crate) fn run(classified: &Engine, rules: &Engine, dir: &Path) -> Result<Rep
             };
             let (intents, reject) = (parse("intents")?, parse("reject")?);
             let conversations = read(dir, "conversations", lang)?;
+            let chitchat = read(dir, "chitchat", lang)?;
+            let extra = (conversations.as_deref(), chitchat.as_deref());
             Ok(LangReport {
                 diagnosis: diagnose(classified, &intents, &built),
                 lang,
-                rules: scores(rules, &intents, &reject, conversations.as_deref(), lang)?,
-                classifier: scores(
-                    classified,
-                    &intents,
-                    &reject,
-                    conversations.as_deref(),
-                    lang,
-                )?,
+                rules: scores(rules, &intents, &reject, extra, lang)?,
+                classifier: scores(classified, &intents, &reject, extra, lang)?,
             })
         })
         .collect::<Result<Vec<_>, String>>()?;
@@ -608,6 +692,9 @@ pub(crate) fn render_text(report: &Report) -> String {
         if let (Some(ca), Some(cb)) = (a.conversations, b.conversations) {
             render_conversations(&mut out, l, ca, cb);
         }
+        if let (Some(ka), Some(kb)) = (a.chitchat, b.chitchat) {
+            render_chitchat(&mut out, l, ka, kb);
+        }
         render_per_intent(&mut out, l, a, b);
         render_diagnosis(&mut out, l, &r.diagnosis);
     }
@@ -637,6 +724,38 @@ fn render_per_intent(out: &mut String, l: Lang, a: &Scores, b: &Scores) {
             );
         }
     }
+}
+
+fn render_chitchat(out: &mut String, l: Lang, ka: ChitchatScore, kb: ChitchatScore) {
+    let count = |hits| Count {
+        rows: ka.turns,
+        hits,
+    };
+    let _ = writeln!(
+        out,
+        "[{l}] chit-chat ({} turns): catch-all      {} {}",
+        ka.turns,
+        ratio(count(ka.catch_all)),
+        ratio(count(kb.catch_all))
+    );
+    let _ = writeln!(
+        out,
+        "[{l}]   deflected                         {} {}",
+        ratio(count(ka.deflected)),
+        ratio(count(kb.deflected))
+    );
+    let _ = writeln!(
+        out,
+        "[{l}]   repeats one of the last three     {} {}",
+        ratio(count(ka.repeats)),
+        ratio(count(kb.repeats))
+    );
+    let _ = writeln!(
+        out,
+        "[{l}]   echoes the user                   {} {}",
+        ratio(count(ka.echoes)),
+        ratio(count(kb.echoes))
+    );
 }
 
 fn render_diagnosis(out: &mut String, l: Lang, d: &Diagnosis) {
@@ -871,6 +990,7 @@ mod tests {
             intents: score_intents(&rows, |_| seen(Status::Answered, hit.then_some("x.one"))),
             reject: score_reject(&[], |_| seen(Status::Unhandled, None)),
             conversations: None,
+            chitchat: None,
         };
         let report = Report {
             skills: ["x".to_owned()].into(),

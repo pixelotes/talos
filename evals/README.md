@@ -25,6 +25,7 @@ and are not parallel: counts and phrasing differ on purpose.
 | `intents.{es,en}.jsonl` | Phrases with the intent they must be recognised as (at least 8 per catalogue intent per language). |
 | `reject.{es,en}.jsonl` | Messages that must be recognised as **no** intent, with the status Talos must give them. |
 | `conversations.{es,en}.jsonl` | Multi-turn stand-alone conversations: pending dialog, cancellation, reflector, unhandled. |
+| `chitchat.{es,en}.jsonl` | Stand-alone small-talk conversations, user turns only (`{"id", "lang", "turns": [...]}`), for the reflector: `talos eval` counts catch-alls, deflections, replies repeated from the last three, and echoes. No expected replies. |
 | `check.py` | Dependency-free validator. `python3 evals/check.py` prints a summary and exits non-zero on any problem. |
 | `CHANGELOG.md` | What was aligned with the specification, and how many rows each change touched. |
 
