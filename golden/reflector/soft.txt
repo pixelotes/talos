@@ -1,0 +1,13 @@
+# A small-talk guess below the classifier's thresholds (docs/MODEL.md 4):
+# harmless, so it is given instead of the bare catch-all, but never over a
+# shape of the reflector's.
+
+Given: hint = es
+[es] U: venga, me piro
+     T: Hasta luego.                              → answered · smalltalk.bye
+[es] U: bueno, me voy a cenar
+     T: Vas a cenar, entonces.                    → deflected · plan
+
+Given: hint = en
+[en] U: anyway, gotta run
+     T: Goodbye.                                  → answered · smalltalk.bye

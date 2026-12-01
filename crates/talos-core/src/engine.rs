@@ -136,6 +136,9 @@ enum Classified {
     Candidates(Vec<Candidate>),
     /// A doubtful guess in the gray zone, to confirm with the user first.
     Doubtful(Candidate),
+    /// A small-talk guess not accepted: given only if the reflector would
+    /// fall into the bare catch-all.
+    Soft(Candidate),
 }
 
 impl std::fmt::Debug for Engine {
@@ -686,13 +689,13 @@ impl Engine {
                 let (quiet, probe_reply) = quiet();
                 if quiet {
                     trace.note("dialog", || {
-                        "the reflector has no shape; asking for the guessed change".to_owned()
+                        "the reflector has no shape; giving the held guess".to_owned()
                     });
                     offered = Some(asked);
                 } else {
                     trace.note("dialog", || {
                         format!(
-                            "reflector shape `{}` takes precedence over the guessed change",
+                            "reflector shape `{}` takes precedence over the held guess",
                             probe_reply.reason
                         )
                     });
@@ -948,6 +951,15 @@ impl Engine {
                             *doubtful_offer = Some(candidate);
                             return None;
                         }
+                        Classified::Soft(candidate) => {
+                            if let Some(ext) = self.try_external(at, confidence, trace) {
+                                return Some(ext);
+                            }
+                            let handled =
+                                self.dispatch(cx, at, &candidate, trace, previous.as_ref());
+                            *tentative = Self::unless_failed(handled, trace);
+                            return None;
+                        }
                     }
                 } else {
                     candidates
@@ -990,6 +1002,14 @@ impl Engine {
                         Classified::Doubtful(candidate) => {
                             if !declined.contains(&&candidate.intent) {
                                 *doubtful_offer = Some(candidate);
+                            }
+                            return None;
+                        }
+                        Classified::Soft(candidate) => {
+                            if !declined.contains(&&candidate.intent) {
+                                let handled =
+                                    self.dispatch(cx, at, &candidate, trace, previous.as_ref());
+                                *tentative = Self::unless_failed(handled, trace);
                             }
                             return None;
                         }
@@ -1212,6 +1232,15 @@ impl Engine {
             *confidence = verdict.top_probability();
             return Classified::Candidates(confirm);
         }
+        if let Some(soft) = verdict.soft() {
+            trace.note("classifier", || {
+                format!(
+                    "small talk {} held until the reflector has had its say",
+                    soft.intent
+                )
+            });
+            return Classified::Soft(soft);
+        }
         if let Some(doubtful) = verdict.doubtful() {
             *confidence = verdict.top_probability();
             return Classified::Doubtful(doubtful);
@@ -1219,8 +1248,6 @@ impl Engine {
         Classified::Candidates(verdict.candidates())
     }
 
-    /// A skill that fails on a classifier's guess needed what only a rule
-    /// extracts: no answer, so the turn goes on to the reflector.
     /// A guess of an intent with side effects whose skill only asks for
     /// what to change (no value yet) is held back: the reflector answers
     /// first when it has a shape for the message, and the question is
@@ -1247,6 +1274,8 @@ impl Engine {
         handled
     }
 
+    /// A skill that fails on a classifier's guess needed what only a rule
+    /// extracts: no answer, so the turn goes on to the reflector.
     fn unless_failed(handled: Option<Handled>, trace: &mut Tracer) -> Option<Handled> {
         if handled.as_ref()?.reason == Some(Reason::FAILED) {
             trace.note("classifier", || {

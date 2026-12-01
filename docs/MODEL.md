@@ -134,6 +134,13 @@ least `short_words` words), and the reflector would otherwise fall back to
 candidate on the original message and—for teachable intents without required
 slots—records the phrase in the user's correction table.
 
+A small-talk intent (`smalltalk.*`) ranked first that is neither accepted
+nor in that confirmation band, with at least 0.30 and a lead of 0.10
+(`SOFT_THRESHOLD`, `SOFT_MARGIN`), is dispatched but held: its answer is
+given only when the reflector would otherwise fall back to `catch-all` or
+`unknown-fact` ("venga, me piro" says goodbye; "me voy a cenar" stays a
+plan). Its answers are harmless, so a wrong one costs little.
+
 An accepted intent is dispatched like a rule's, with no captures. It carries
 the slots its rules fix most often on its own examples, which the trainer
 records per class (today `topic=intro` for `identity.who`, `topic=kind` for

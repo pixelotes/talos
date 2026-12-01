@@ -43,6 +43,12 @@ pub use model::{Entry, Kind, Model, ModelData, ModelError, Scored};
 /// have a dot.
 pub const OUT_OF_SCOPE: &str = "out-of-scope";
 
+/// The least probability of a small-talk guess given in place of the bare
+/// catch-all ([`Verdict::soft`]).
+pub const SOFT_THRESHOLD: f64 = 0.30;
+/// Its least lead over the runner-up.
+pub const SOFT_MARGIN: f64 = 0.10;
+
 /// Gray-zone confirmation band: when the top class is an intent that falls
 /// short of direct acceptance, offer it for yes/no confirmation if it meets
 /// this probability and lead over the runner-up (and the message is not
@@ -460,6 +466,25 @@ impl Verdict {
         self.ranked
             .first()
             .map(|(top, _)| self.candidate(IntentId(top.clone())))
+    }
+
+    /// A small-talk intent (`smalltalk.*`) ranked first but neither accepted
+    /// nor in the gray zone,
+    /// with at least [`SOFT_THRESHOLD`] and a lead of [`SOFT_MARGIN`]: its
+    /// answer is harmless, so the engine gives it when the reflector would
+    /// otherwise fall into the bare catch-all.
+    #[must_use]
+    pub fn soft(&self) -> Option<Candidate> {
+        if matches!(
+            self.decision,
+            Decision::Accepted | Decision::SideEffects | Decision::Doubtful
+        ) {
+            return None;
+        }
+        let (top, p) = self.ranked.first()?;
+        let runner_up = self.ranked.get(1).map_or(0.0, |(_, p)| *p);
+        (top.starts_with("smalltalk.") && *p >= SOFT_THRESHOLD && p - runner_up >= SOFT_MARGIN)
+            .then(|| self.candidate(IntentId(top.clone())))
     }
 
     /// The probability of the top class, accepted or not.
