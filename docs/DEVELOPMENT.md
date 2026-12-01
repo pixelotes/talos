@@ -453,24 +453,28 @@ Spanish descriptions (§2.3.2) by `talos-pack wordnet`
 the built pack are not committed; the Wikidata snapshot, a CC0 export,
 is (`knowledge/sources/`).
 
-### The works pack
+### The entities pack
 
-The first entities pack (ADR 0019, docs/spec/entities.md): films with their
-directors, literary works with their authors, from a Wikidata snapshot.
+Works, places, people, chemical elements, languages, rivers and islands
+from a Wikidata snapshot (ADR 0019, docs/spec/entities.md).
 
 ```sh
-python3 -I knowledge/sources/export-works.py DIR        # the snapshot (~20 s, ~5 MB, QLever)
-cargo run --release -p talos-pack -- works DIR          # → target/packs/works.talospack (~27 MB, ~2 s)
-cargo run -p talos -- packs check target/packs/works.talospack
+python3 -I knowledge/sources/export-entities.py DIR    # the snapshot (~4 min, ~40 MB, QLever)
+cargo run --release -p talos-pack -- entities DIR      # → target/packs/entities.talospack (~11 s)
+cargo run -p talos -- packs check target/packs/entities.talospack
 ```
 
-`talos-pack works` reads the three files strictly, writes a pack source
+`talos-pack entities` reads the four files strictly, writes a pack source
 (`role = "entities"`, parts of speech `name` and `alias`) and builds it with
-`build_file`, so the same snapshot gives the same bytes. To install it, copy
-`works.talospack` and `works.NOTICE` into the data directory's `packs/`. An
-entities pack is attached apart from the concept stores: only the entity
-queries (`knowledge/entities.rs`) read it, so a title is never a sense of a
-word. The golden files use the fixture `knowledge/test-works.toml`.
+`build_file`, so the same snapshot gives the same bytes. It keeps what a
+reply uses: one date per item (the earliest), at most three occupations
+and two regions or nationalities, a spelling once across both languages,
+three other names per language; it writes no kinds. Building takes several
+GB of memory (the source is held whole). To install the pack, copy
+`entities.talospack` and `entities.NOTICE` into the data directory's
+`packs/`. An entities pack is attached apart from the concept stores: only
+the entity queries (`knowledge/entities.rs`) read it, so a title is never a
+sense of a word. The golden files use the fixture `knowledge/test-works.toml`.
 
 ### The vocabulary pack
 

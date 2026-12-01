@@ -29,31 +29,38 @@ it to give a Spanish gloss to the Spanish senses the MCR wordnet has none for
   slices. The builder refuses a file with any line that is not a row, so a
   damaged export is never read as data.
 
-## The works snapshot (not committed)
+## The entities snapshot (not committed)
 
-The input of the works entities pack (ADR 0019, first cut): films with
-their directors and literary works with their authors, names in Spanish and
-English. `export-works.py` (here, Python standard library only) writes three
-tab-separated files into a directory of your choice; `talos-pack works DIR`
-builds the pack from them. At about 5 MB they are kept outside the
-repository, recorded here by date and checksum.
+The input of the entities pack (ADR 0019): works, places, people, chemical
+elements, languages, rivers and islands, with the properties the `entities`
+skill answers, names in Spanish and English. `export-entities.py` (here,
+Python standard library only) writes four tab-separated files into a
+directory of your choice; `talos-pack entities DIR` builds the pack from
+them. At about 40 MB they are kept outside the repository, recorded here by
+date and checksum.
 
 - **Taken:** 2026-12-01, from QLever (`https://qlever.dev/api/wikidata`),
-  which answers the bulk queries the Wikidata Query Service times out on.
-  The queries are in the files' comment lines.
-- **Selection:** films (`P31/P279*` `Q11424`) with a director and ≥ 15
-  sitelinks; literary works (`Q7725634`) with an author and ≥ 10 sitelinks;
-  "unknown value" directors and authors left out. 15 554 films, 7 309 books,
-  25 120 claims, 9 850 people.
+  which answers the bulk queries the Wikidata Query Service times out on;
+  about 4 minutes. The selections are in the files' comment lines.
+- **Selection:** films (≥ 15 sitelinks, with a director) and literary works
+  (≥ 10, with an author), class closure; sovereign states; places of
+  100 000 people or more (≥ 15); people (≥ 40); chemical elements;
+  languages (≥ 30); rivers and islands (≥ 20); first-level divisions,
+  second-level divisions (≥ 20) and municipalities (≥ 40) with an article
+  in the Spanish Wikipedia; every municipality of Spain. 120 993 items.
+- **Values:** claims to items; dates and symbols as written; counts and
+  quantities from the best-ranked statement, quantities normalised to SI
+  (area in m², length and elevation in m).
 - **Names:** labels and aliases in `es` and `en`. Wikidata keeps a name that
   is the same in every language once, as `mul`, and drops the per-language
   copies (Christopher Nolan has only a `mul` label): a `mul` name stands for
   a language that has none of its own.
 - **Licence:** CC0 1.0.
 - **SHA-256:**
-  - `works.tsv` `73955c027e87587ffc30b0aac6fd5e80e2f2a9368624ecd263c307d9bae1c070`
-  - `names.tsv` `a7fced63707bf0ab4b60a34e93ddd863ed6a406b520ff0e82607790dcc3d0d03`
-  - `claims.tsv` `4e1d09966d3684d72fecbb162a156e4e11f6cf5da98b40c50876de7e07dd07b2`
+  - `entities.tsv` `ee5b1ad532008672bcfb55ae2e5448ce2a6f4bc0f06003f617c49a7807cea5b5`
+  - `names.tsv` `850363f79dd90ab6067693248765fe74aefa21946c6b9e115cc2abd21077cbeb`
+  - `claims.tsv` `d5a9bdc74183b0375c425b8171fb69cec6f9b330699e57625220b5214ccd399d`
+  - `literals.tsv` `afdd13fc657903399435e77dfaa2e5a7c02d3a692d301d7b8483cbab01eee535`
 
 ### Refreshing it
 

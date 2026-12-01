@@ -13,9 +13,9 @@
 //! talos-pack kobo FILE --lang es|en --name NAME --license LICENSE [--url URL] [OUT]
 //!                                     a dictionary pack from an e-reader dictionary (kobo.rs),
 //!                                     by default into target/packs/dictionary-LANG.talospack
-//! talos-pack works DIR [OUT]          the works entities pack from the Wikidata snapshot in DIR
-//!                                     (entities.rs; knowledge/sources/export-works.py), by
-//!                                     default into target/packs/works.talospack
+//! talos-pack entities DIR [OUT]       the entities pack from the Wikidata snapshot in DIR
+//!                                     (entities.rs; knowledge/sources/export-entities.py), by
+//!                                     default into target/packs/entities.talospack
 //! ```
 //!
 //! The same source always gives the same bytes (`build_file`, `wordnet::build`).
@@ -41,7 +41,7 @@ mod wordnet;
 const USAGE: &str = "usage: talos-pack [build SOURCE OUT | synthetic N OUT | \
                      wordnet DIR [OUT] [--unverified] [--wikidata FILE | --no-wikidata] | \
                      kobo FILE --lang es|en --name NAME --license LICENSE [--url URL] [OUT] | \
-                     works DIR [OUT]]";
+                     entities DIR [OUT]]";
 
 /// `talos-pack wordnet`: builds the vocabulary pack, prints what it counted
 /// and dropped, and writes that report beside the pack (`*.report.txt`),
@@ -336,7 +336,7 @@ fn packs_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/packs")
 }
 
-fn works(dir: &Path, out: &Path) -> Result<(), String> {
+fn entities_pack(dir: &Path, out: &Path) -> Result<(), String> {
     if let Some(parent) = out.parent() {
         std::fs::create_dir_all(parent).map_err(|e| format!("{}: {e}", parent.display()))?;
     }
@@ -369,8 +369,8 @@ fn main() -> ExitCode {
         },
         ["wordnet", dir, rest @ ..] => wordnet_command(dir, rest),
         ["kobo", file, rest @ ..] => kobo_command(file, rest),
-        ["works", dir] => works(Path::new(dir), &packs_dir().join("works.talospack")),
-        ["works", dir, out] => works(Path::new(dir), Path::new(out)),
+        ["entities", dir] => entities_pack(Path::new(dir), &packs_dir().join("entities.talospack")),
+        ["entities", dir, out] => entities_pack(Path::new(dir), Path::new(out)),
         _ => Err(USAGE.to_owned()),
     };
     match result {
