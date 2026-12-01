@@ -1,0 +1,174 @@
+# 0019. An entities pack from Wikidata, in the knowledge schema
+
+- Status: Accepted
+- Date: 2026-12-01
+
+## Context
+
+People ask an assistant short factual questions about named things: the
+capital of a country, who wrote a book, when or where someone was born, how
+many people live in a city, who directed a film. Talos answers none of them
+offline today; `wikipedia` quotes an article's opening, and only with the
+network.
+
+Wikidata holds these facts as structured, bilingual data under CC0. The
+ROADMAP notes "an entities pack from Wikidata — places, people, works" after
+1.0, "a pack to build, not a redesign". Three constraints shape it:
+
+- **No run-time dependency on a service.** An API that changes or disappears
+  must not force a new binary (the reason weather and timers stay out of the
+  engine). Data that ages is replaced by installing a newer pack.
+- **Small hardware** (DESIGN.md §8): a Raspberry Pi 3 with an SD card.
+- **No language model** (ADR 0012): answers are templates over stored
+  values, never generated text.
+
+The spike of 2026-12-01 ([research](../research/wikidata-entities.md))
+pulled 50 692 popular entities (countries, cities, people, books, films) with
+18 properties and Spanish and English names: a 27.6 MB stand-in SQLite pack
+(9.1 MB under zstd), 2.7 % of names shared by several entities (nearly all
+places), 6 µs per name-to-property lookup warm. An 80 MB pack had already
+been measured at +0.3 MB of resident memory (KNOWLEDGE.md). Size and speed
+are not the problem; naming is: an entity of several kinds, partial names
+("Cervantes", "Alien"), values that point at entities outside the selection,
+and facts that change.
+
+## Decision
+
+**An optional pack, in the existing schema.** `entities.talospack`, built and
+distributed like the other packs (ADR 0006), licence CC0 recorded in its
+manifest. No schema change:
+
+- Each entity is a `concept` with id `wd:Q…` and kind `entity`; every
+  class it belongs to (country, city, human, literary work, film…) is an
+  `instance_of` claim, so an entity keeps all its kinds.
+- Its names are `lexeme`s of part of speech `name` with their `form`s
+  (the match form), linked by `sense`s whose `rank` is the entity's
+  Wikipedia sitelink count: the most linked entity is the default reading of
+  a shared name.
+- Facts are `claim`s: an entity object (`capital` → `wd:Q3114`) or a
+  `literal` (a population, a date). A dated fact (population, area) carries
+  `valid_from` from its Wikidata "point in time"; the snapshot date is in the
+  manifest.
+- Entities that the selected facts point at but that are not selected
+  themselves (a small town of birth, a director, an occupation) are a
+  **label-only tier**: a concept and its names, no claims, so an answer can
+  name them.
+
+**Built from a dated SPARQL snapshot, read strictly.** As for the Spanish
+descriptions already in the vocabulary pack (`tools/pack/src/wikidata.rs`):
+SPARQL exports from QLever (`qlever.dev/api/wikidata`, which answers the
+bulk queries the Wikidata Query Service times out on), one plain query per
+group and per property, no aggregation (the spike lost labels to it),
+written as TSV with the query and its date in a header. `tools/pack` reads
+them strictly (a truncated export is an error, never data) and builds the
+pack deterministically (`VACUUM INTO`, sorted input). The exports are kept
+outside the repository with their checksums recorded in
+`knowledge/sources/README.md`; at tens of MB they do not belong in git. The
+full JSON dump is the fallback if QLever stops serving.
+
+**Selection by popularity, with the class closure.** Per group, entities
+whose `P31/P279*` reaches the group's class (so films typed as a kind of
+film count), with at least a group's threshold of sitelinks. Target: 50 000
+to 120 000 entities, **at most 60 MB** on disk (raised from 40 MB by the
+owner on 2026-12-01; see the amendment). Thresholds are recorded in
+the manifest.
+
+**A short, hand-picked list of properties.** About sixteen, each with
+question patterns in both languages: capital, country, population, area,
+continent, currency, official language, located in; born on, died on, born
+in, died in, nationality, occupation; author, director, publication date.
+**Volatile properties are left out**: office holders (heads of state and of
+government, mayors), current team or employer. Every answer whose value can
+change names the source and the date ("Lyon tiene 519 127 habitantes, según
+Wikidata (2026)").
+
+**Names beyond the label.** Labels and aliases in both languages, plus forms
+generated at build time and ranked below them: a person's family name
+(`P734`) and the last word of a multi-word name; a work's title before a
+subtitle (`Alien` for *Alien, el octavo pasajero*); a city without its
+country qualifier. When the two most linked readings of a name are within a
+factor of three of each other, Talos asks which one (as `timezones` does for
+"Córdoba"); otherwise it takes the most linked and says which it took.
+
+**One skill, one intent per question family.** An `entities` skill with
+intents grouped by what is asked: `entities.place` (capital, country,
+located in, continent), `entities.figure` (population, area), `entities.life`
+(born, died, nationality, occupation), `entities.work` (author, director,
+date), `entities.money_language` (currency, official language). Rules carry
+the property as a fixed slot; the subject is a `term` capture resolved
+against the pack. A question about an entity the pack does not hold goes on
+as today (`wikipedia` with the network, the reflector without it). Its own
+held-out battery, `evals/entities.{es,en}.jsonl`, written before the
+manifests, as the independence rule asks.
+
+**Not in this decision**: reasoning over these facts (the `relations`
+skill), teaching or correcting them, prose descriptions, updating a pack
+from the network at run time.
+
+## Amendment (2026-12-01)
+
+At the owner's request the selection also takes chemical elements,
+languages, rivers, islands, first- and second-level administrative
+divisions and municipalities (the latter two with an article in the Spanish
+Wikipedia, every municipality of Spain included). Measured in the spike's
+second pass: 112 800 entities, a 56.7 MB pack (18.8 MB compressed). The
+owner raised the budget from 40 MB to 60 MB to keep that selection whole;
+the cost is disk only (memory stays at a 256 KB page cache per pack).
+
+## Consequences
+
+- Talos answers a large class of factual questions offline, with no change
+  to the binary when the data is refreshed: a new pack replaces the old.
+- Disk grows by up to 60 MB for those who install the pack; memory by a few
+  hundred kilobytes (a 256 KB page cache per pack); the binary not at all
+  beyond the skill's code and manifest.
+- The pack occupies one of the ten attachable databases.
+- Answers about changing facts are dated and can be stale; the date says so.
+- We owe: the builder and its strict reader in `tools/pack`, the name
+  generation, the skill, the battery, and a measurement on the Raspberry Pi
+  of a cold lookup from the SD card (ROADMAP v1.0) before the budget is
+  claimed.
+- `timezones`' hand-written gazetteer could later be generated from the same
+  snapshot; that is a separate decision.
+
+## Implementation notes (first cut, 2026-12-01)
+
+- **Films and books only**, one intent, `entities.work` (director, author),
+  in the skill `entities`; the other families come as their own intents.
+- **The store**: a pack whose manifest says `role = entities` is attached
+  apart from the concept stores (as a dictionary pack is), and read only by
+  the entity queries: a name to things (most popular first), a thing's
+  claims and literals, its name in a language. "alien" stays a word.
+- **The snapshot** is three TSV files from QLever, one plain query per
+  question, no aggregation. Wikidata now keeps a name common to every
+  language once, as `mul`, and drops the `es`/`en` copies: the export maps
+  `mul` to both languages where a language has none, without which most
+  people had no name.
+- **The builder** (`talos-pack works`) writes a pack source and builds it
+  with the hand-written-source builder; 32 707 concepts, 27.4 MB.
+- **Answers** name the work and its year; an unknown title, or no entities
+  pack, is said (unhandled, intent kept), as `define` does without a
+  dictionary. Asking "which one?" on close ties is not in this cut.
+- **Battery**: 12 rows per language, written before the manifest: 12/12 in
+  both, by rules alone too.
+
+## Alternatives considered
+
+- **Query Wikidata at run time** (like `wikipedia`). Always fresh, no disk;
+  but needs the network and a stable service, which is exactly the
+  dependency this decision avoids.
+- **Build from the full JSON dump.** Complete and exact, no third-party
+  endpoint; but more than 100 GB to stream for every build. Kept as the
+  fallback.
+- **Ship the data in the binary.** Rejected for anything of this size
+  (ADR 0006); refreshing would mean a release.
+- **A separate store or format** (a key-value file, a custom index). The
+  knowledge schema already has entities, names ranked by sense and dated
+  claims; a second store would duplicate the query layer.
+- **Everything in Wikidata above a low threshold.** Millions of entities,
+  hundreds of megabytes, more ambiguous names; the popular tail answers the
+  questions people actually ask. The threshold can be lowered later with
+  the same builder.
+- **One intent per property.** Sixteen small intents would weaken the
+  classifier (few examples each, many near neighbours); grouping by question
+  family keeps classes distinct and the property in a rule's fixed slot.

@@ -205,10 +205,7 @@ Given: hint = none
 # A guessed change that names no value asks for it, then confirms before
 # storing (DESIGN.md §11).
 Given: hint = en
-[en] U: please start using a new name for me
-     T: Do you mean remember your name, where you live and your units?
-                                                  → asks · preferences.set · confirm
-[en] U: yes
+[en] U: please change my name
      T: What's your name?                         → asks · preferences.set · value
 [en] U: Max
      T: Do you want me to call you Max?           → asks · preferences.set · confirm

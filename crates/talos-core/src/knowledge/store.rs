@@ -55,6 +55,10 @@ pub struct Knowledge {
     /// [`Knowledge::entries`]. They are not among `dbs`, so no concept
     /// query, sense choice or translation sees their rows.
     pub(crate) dictionaries: Vec<Db>,
+    /// The attached entities packs (`role = entities`, ADR 0019): named
+    /// things, asked only by the entity queries (`entities.rs`), never by
+    /// sense choice, definitions or translation.
+    pub(crate) entities: Vec<Db>,
     packs: Vec<PackInfo>,
     refused: Vec<Refusal>,
     next_alias: usize,
@@ -75,6 +79,7 @@ impl Knowledge {
             conn: Mutex::new(conn),
             dbs,
             dictionaries: Vec::new(),
+            entities: Vec::new(),
             packs: Vec::new(),
             refused: Vec::new(),
             next_alias: 1,
@@ -172,27 +177,26 @@ impl Knowledge {
             }
             conn.execute_batch(&format!("PRAGMA {alias}.cache_size = -{PACK_CACHE_KIB}"))
                 .map_err(|e| sql_error(&e))?;
-            let dictionary = conn
+            let role = conn
                 .query_row(
-                    &format!("SELECT value = 'dictionary' FROM {alias}.meta WHERE key = 'role'"),
+                    &format!("SELECT value FROM {alias}.meta WHERE key = 'role'"),
                     [],
-                    |row| row.get::<_, bool>(0),
+                    |row| row.get::<_, String>(0),
                 )
                 .optional()
-                .map_err(|e| sql_error(&e))?
-                .unwrap_or(false);
-            Ok((info, dictionary))
+                .map_err(|e| sql_error(&e))?;
+            Ok((info, role))
         });
         match checked {
-            Ok((info, dictionary)) => {
+            Ok((info, role)) => {
                 let db = Db {
                     schema: alias,
                     name: info.id.clone(),
                 };
-                if dictionary {
-                    self.dictionaries.push(db);
-                } else {
-                    self.dbs.push(db);
+                match role.as_deref() {
+                    Some("dictionary") => self.dictionaries.push(db),
+                    Some("entities") => self.entities.push(db),
+                    _ => self.dbs.push(db),
                 }
                 self.packs.push(info);
                 Ok(())

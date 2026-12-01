@@ -48,7 +48,9 @@ struct RawPack {
     source: String,
     /// `dictionary` for a dictionary pack: whole entries of one language's
     /// words, asked only by `Knowledge::entries`. Its parts of speech are
-    /// the dictionary's own names.
+    /// the dictionary's own names. `entities` for an entities pack (ADR
+    /// 0019): named things, asked only by the entity queries; its parts of
+    /// speech are `name` and `alias`.
     role: Option<String>,
 }
 
@@ -168,6 +170,8 @@ struct RawPair {
 
 /// The parts of speech a source may name.
 const POS: &[&str] = &["n", "v", "adj", "adv"];
+/// The parts of speech of an entities pack: a name, or another name.
+const ENTITY_POS: &[&str] = &["name", "alias"];
 
 fn invalid(message: impl Into<String>) -> Error {
     Error::Knowledge(message.into())
@@ -238,15 +242,16 @@ pub fn build_into(conn: &mut Connection, schema: &str, source: &str) -> Result<(
         ("license", pack.license.as_str()),
         ("notice", pack.notice.as_str()),
     ];
-    let dictionary = match pack.role.as_deref() {
-        None => false,
-        Some("dictionary") => true,
+    let (dictionary, entities) = match pack.role.as_deref() {
+        None => (false, false),
+        Some("dictionary") => (true, false),
+        Some("entities") => (false, true),
         Some(other) => return Err(invalid(format!("[pack] unknown role `{other}`"))),
     };
-    if dictionary {
+    if let Some(role) = pack.role.as_deref() {
         tx.execute(
-            &format!("INSERT INTO {s}.meta (key, value) VALUES ('role', 'dictionary')"),
-            [],
+            &format!("INSERT INTO {s}.meta (key, value) VALUES ('role', ?1)"),
+            [role],
         )
         .map_err(|e| sql_error(&e))?;
     }
@@ -341,7 +346,8 @@ pub fn build_into(conn: &mut Connection, schema: &str, source: &str) -> Result<(
                 if lemma.trim().is_empty() || key(&lemma).is_empty() {
                     return Err(invalid(format!("an empty word in `{}`", c.id)));
                 }
-                if !dictionary && !POS.contains(&pos.as_str()) {
+                let allowed = if entities { ENTITY_POS } else { POS };
+                if !dictionary && !allowed.contains(&pos.as_str()) {
                     return Err(invalid(format!("unknown part of speech `{pos}`")));
                 }
                 let next =

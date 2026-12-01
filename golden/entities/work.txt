@@ -1,0 +1,50 @@
+# entities.work (docs/spec/entities.md): who directed a film, who wrote a
+# book, from an entities pack (here the fixture knowledge/test-works.toml).
+
+Given: pack = knowledge/test-works.toml
+Given: hint = none
+
+[es] U: ¿quién dirigió Interstellar?
+     T: Interstellar (2014) es una película de Christopher Nolan.
+                                                  → answered · entities.work · work=Interstellar
+[en] U: who wrote One Hundred Years of Solitude
+     T: One Hundred Years of Solitude (1967) was written by Gabriel García Márquez.
+                                                  → answered · entities.work · work=One Hundred Years of Solitude
+[es] U: quién dirigió Matrix
+     T: The Matrix (1999) es una película de Lana Wachowski y Lilly Wachowski.
+                                                  → answered · entities.work · work=The Matrix
+
+# Another name, and the title before its subtitle.
+[es] U: quién es el director de Interestelar
+     T: Interstellar (2014) es una película de Christopher Nolan.
+                                                  → answered · entities.work · work=Interstellar
+[es] U: director de Alien
+     T: Alien, el octavo pasajero (1979) es una película de Ridley Scott.
+                                                  → answered · entities.work · work=Alien, el octavo pasajero
+
+# The kind decides: the novel for an author, the film for a director.
+[en] U: who wrote Dracula?
+     T: Dracula (1897) was written by Bram Stoker.
+                                                  → answered · entities.work · work=Dracula
+[es] U: ¿quién dirigió Drácula?
+     T: Drácula de Bram Stoker (1992) es una película de Francis Ford Coppola.
+                                                  → answered · entities.work · work=Drácula de Bram Stoker
+
+# "del" swallowed the article.
+[es] U: el autor del Quijote
+     T: Don Quijote de la Mancha (1605) es obra de Miguel de Cervantes.
+                                                  → answered · entities.work · work=Don Quijote de la Mancha
+
+# No title: asked for.
+[es] U: quién escribió
+     T: ¿De qué película o libro?                 → asks · entities.work · work
+[es] U: Cien años de soledad
+     T: Cien años de soledad (1967) es obra de Gabriel García Márquez.
+                                                  → answered · entities.work · work=Cien años de soledad
+
+# A title the pack does not hold, or holds without what was asked: said.
+[en] U: who wrote Bohemian Rhapsody
+     T: I don't know who wrote Bohemian Rhapsody.
+                                                  → unhandled · entities.work · work=Bohemian Rhapsody
+[es] U: quién escribió Interstellar
+     T: No sé quién escribió «Interstellar».      → unhandled · entities.work · work=Interstellar

@@ -303,7 +303,9 @@ Not planned, only noted so they have somewhere to live:
     lower-confidence source.
   - A semantic evaluation battery (questions with expected answers and paths).
 - **An entities pack from Wikidata** — places, people, works. The model
-  already accommodates it; it is a pack to build, not a redesign.
+  already accommodates it; it is a pack to build, not a redesign. Measured
+  in [the spike](research/wikidata-entities.md); design in
+  [ADR 0019](adr/0019-entities-pack.md).
 - **Speaking first** — timers, alarms and reminders ("avísame en diez
   minutos", "recuérdame mañana que llame a Ana"). Moved here by the owner on
   2026-11-25. Talos would say something nobody just asked for, which needs a

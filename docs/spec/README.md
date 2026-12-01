@@ -16,6 +16,7 @@ does not say how: no regular expressions, no code, no data structures.
 | [basics.md](basics.md) | `smalltalk`, `identity`, `help`, `clock`, `calc`, `random`, `fortune` |
 | [state.md](state.md) | `timezones`, `preferences` |
 | [knowledge.md](knowledge.md) | `define`, `relations`, `teach`, `translate` |
+| [entities.md](entities.md) | `entities` |
 | [reflector.md](reflector.md) | the fallback, and what is `Deflected` vs `Unhandled` |
 | [decisions.md](decisions.md) | decisions the specifications took that the design had not settled |
 
@@ -64,6 +65,7 @@ batteries all use them. Adding or renaming one is a change to this file first.
 | `preferences.set` | to have something remembered (name, place, units) |
 | `preferences.get` | to ask what Talos remembers about them |
 | `preferences.forget` | to have a preference forgotten |
+| `entities.work` | who directed a film or wrote a book |
 
 Skills planned for later milestones (`weather`, `search`, `games`) are not
 specified yet.

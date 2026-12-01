@@ -378,3 +378,15 @@
 {"id": "es-0382", "text": "apúntate que el mercurio es un metal", "lang": "es", "intent": "teach.assert"}
 {"id": "es-0383", "text": "toma nota: los cuadrados son un tipo de polígono", "lang": "es", "intent": "teach.assert"}
 {"id": "es-0384", "text": "estoy en Gijón desde hoy", "lang": "es", "intent": "preferences.set", "slots": {"key": "place", "value": "Gijón"}}
+{"id": "es-0385", "text": "¿quién dirigió Titanic?", "lang": "es", "intent": "entities.work", "slots": {"work": "Titanic", "property": "director"}}
+{"id": "es-0386", "text": "quién es el director de El laberinto del fauno", "lang": "es", "intent": "entities.work", "slots": {"work": "El laberinto del fauno", "property": "director"}}
+{"id": "es-0387", "text": "¿sabes quién dirigió Volver?", "lang": "es", "intent": "entities.work", "slots": {"work": "Volver", "property": "director"}, "tags": ["indirect"]}
+{"id": "es-0388", "text": "quien dirigio parasitos", "lang": "es", "intent": "entities.work", "slots": {"work": "parasitos", "property": "director"}, "tags": ["informal", "no-accents"]}
+{"id": "es-0389", "text": "me puedes decir quién rodó Casablanca", "lang": "es", "intent": "entities.work", "slots": {"work": "Casablanca", "property": "director"}, "tags": ["indirect"]}
+{"id": "es-0390", "text": "¿quién fue el director de Lo que el viento se llevó?", "lang": "es", "intent": "entities.work", "slots": {"work": "Lo que el viento se llevó", "property": "director"}, "tags": ["long"]}
+{"id": "es-0391", "text": "¿quién escribió La sombra del viento?", "lang": "es", "intent": "entities.work", "slots": {"work": "La sombra del viento", "property": "author"}}
+{"id": "es-0392", "text": "dime quién escribió Rayuela", "lang": "es", "intent": "entities.work", "slots": {"work": "Rayuela", "property": "author"}}
+{"id": "es-0393", "text": "quién fue el autor de La Regenta", "lang": "es", "intent": "entities.work", "slots": {"work": "La Regenta", "property": "author"}}
+{"id": "es-0394", "text": "¿quién es la autora de Nada?", "lang": "es", "intent": "entities.work", "slots": {"work": "Nada", "property": "author"}}
+{"id": "es-0395", "text": "autor de El principito", "lang": "es", "intent": "entities.work", "slots": {"work": "El principito", "property": "author"}, "tags": ["short"]}
+{"id": "es-0396", "text": "quien escribio el lazarillo de tormes", "lang": "es", "intent": "entities.work", "slots": {"work": "el lazarillo de tormes", "property": "author"}, "tags": ["no-accents"]}

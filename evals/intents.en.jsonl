@@ -378,3 +378,15 @@
 {"id": "en-0382", "text": "learn: squares are a kind of polygon", "lang": "en", "intent": "teach.assert"}
 {"id": "en-0383", "text": "take note that a wheel is part of a bicycle", "lang": "en", "intent": "teach.assert"}
 {"id": "en-0384", "text": "I've just moved to Norwich, remember that", "lang": "en", "intent": "preferences.set", "slots": {"key": "place", "value": "Norwich"}, "tags": ["indirect"]}
+{"id": "en-0385", "text": "who directed Jaws?", "lang": "en", "intent": "entities.work", "slots": {"work": "Jaws", "property": "director"}}
+{"id": "en-0386", "text": "who's the director of Pulp Fiction", "lang": "en", "intent": "entities.work", "slots": {"work": "Pulp Fiction", "property": "director"}}
+{"id": "en-0387", "text": "do you know who directed Spirited Away", "lang": "en", "intent": "entities.work", "slots": {"work": "Spirited Away", "property": "director"}, "tags": ["indirect"]}
+{"id": "en-0388", "text": "who made the movie Inception", "lang": "en", "intent": "entities.work", "slots": {"work": "Inception", "property": "director"}, "tags": ["indirect"]}
+{"id": "en-0389", "text": "director of The Godfather?", "lang": "en", "intent": "entities.work", "slots": {"work": "The Godfather", "property": "director"}, "tags": ["short"]}
+{"id": "en-0390", "text": "whos the director of jurassic park", "lang": "en", "intent": "entities.work", "slots": {"work": "jurassic park", "property": "director"}, "tags": ["informal"]}
+{"id": "en-0391", "text": "who wrote Pride and Prejudice", "lang": "en", "intent": "entities.work", "slots": {"work": "Pride and Prejudice", "property": "author"}}
+{"id": "en-0392", "text": "who is the author of The Hobbit", "lang": "en", "intent": "entities.work", "slots": {"work": "The Hobbit", "property": "author"}}
+{"id": "en-0393", "text": "tell me who wrote Moby-Dick", "lang": "en", "intent": "entities.work", "slots": {"work": "Moby-Dick", "property": "author"}, "tags": ["indirect"]}
+{"id": "en-0394", "text": "who penned War and Peace?", "lang": "en", "intent": "entities.work", "slots": {"work": "War and Peace", "property": "author"}, "tags": ["informal"]}
+{"id": "en-0395", "text": "author of Nineteen Eighty-Four", "lang": "en", "intent": "entities.work", "slots": {"work": "Nineteen Eighty-Four", "property": "author"}, "tags": ["short"]}
+{"id": "en-0396", "text": "which writer wrote Frankenstein", "lang": "en", "intent": "entities.work", "slots": {"work": "Frankenstein", "property": "author"}}
