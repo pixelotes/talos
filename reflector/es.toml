@@ -758,6 +758,57 @@ replies = [
 # Tablas de persona (reflector.md 3.2). Un verbo fuera de estas tablas deja
 # su fragmento sin eco.
 
+
+# ---------------------------------------------------------------------------
+# Más formas frecuentes de charla: el sujeto delante del verbo de gusto
+# («la música clásica me relaja»), frases sin verbo («día duro»), estados
+# con verbo reflexivo («me aburro»), lo recién hecho («vengo del súper»),
+# citas y obligaciones («tengo un examen el lunes») y lo que le pasa a lo
+# de uno («mi equipo ha perdido»). Solo respuestas neutras: no hay eco que
+# hacer bien con estas formas.
+
+[[rule]]
+shape = "taste"
+patterns = ['^(?:el|la|los|las|lo|este|esta|estos|estas|ese|esa|esos|esas) .+? me (?:relaja|relajan|deprime|deprimen|aburre|aburren|agobia|agobian|cansa|cansan|molesta|molestan|encanta|encantan|gusta|gustan|flipa|flipan|mola|molan|chifla|chiflan|alegra|alegran|calma|calman|estresa|estresan|raya|rayan|da asco|dan asco|da igual|dan igual|da pereza|dan pereza|da grima|dan grima|pone de los nervios|ponen de los nervios|pone de buen humor|pone de mal humor)(?: (?:mucho|muchisimo|un monton|bastante|tela|cantidad|un poco|fatal))?$']
+replies = ["Cada cual con lo suyo.", "Hay gustos para todo.", "¿Y eso?"]
+
+[[rule]]
+shape = "taste"
+patterns = ['^(?:a mi )?me (?:da|dan) (?:igual|lo mismo|asco|grima|pereza|mal rollo|repelus) .+$']
+replies = ["Cada cual con lo suyo.", "Hay gustos para todo.", "Queda dicho."]
+
+[[rule]]
+shape = "complaint"
+patterns = [
+    '^(?:(?:vaya|menudo|menuda|que) )?(?:un |una )?(?:dia|semana|mes|ano|tarde|noche|manana|finde|lunes|jornada|temporada|racha) (?:mas |muy |tan )?(?:duro|dura|largo|larga|complicado|complicada|horrible|malo|mala|movido|movida|de locos|de perros|eterno|eterna|pesado|pesada|intenso|intensa|agotador|agotadora|chungo|chunga|nefasto|nefasta)(?: (?:hoy|llevo|que llevo|he tenido|en el curro|en el trabajo))?$',
+    '^(?:vaya|menudo|menuda) (?:dia|semana|tarde|noche|manana|finde|lio|follon|marron|rollo|panorama|racha|lunes|jornada)(?: (?:llevo|que llevo|tengo|he tenido|hoy))?$',
+]
+replies = ["Vaya tela.", "Vaya. ¿Tan malo está siendo?", "Vaya."]
+
+[[rule]]
+shape = "self"
+patterns = ['^(?:yo )?me (?:aburro|agobio|estreso|rayo|canso|enfado|mosqueo|siento sol[oa])\b.*$']
+replies = ["Vaya. Poco puedo hacer yo con eso, pero aquí sigo.", "Vaya. Eso no está en mi mano, pero aquí sigo.", "Vaya. Ahí no puedo hacer nada, pero sigo aquí."]
+
+[[rule]]
+shape = "past"
+patterns = ['^(?:ahora )?(?:vengo|vuelvo|salgo) (?:de|del) .+$']
+replies = ["¿Y luego?", "¿Y después?", "¿Y qué tal?"]
+
+[[rule]]
+shape = "plan"
+patterns = [
+    '^tengo (?:un|una) (?:examen|entrevista|reunion|cita|boda|viaje|partido|cena|comida|presentacion|concierto|vuelo|turno|operacion)\b.*$',
+    '^tengo que \w+.*$',
+]
+unless = ['^tengo que (?:irme|dejarte|colgar|marcharme|salir pitando)\b']
+replies = ["Así que ese es el plan.", "Queda dicho.", "¿Y eso?"]
+
+[[rule]]
+shape = "third-party"
+patterns = ['^mis? \w+(?: \w+)? (?:ha|han|habia|habian) \w+.*$']
+replies = ["¿Y qué más?", "Ajá. ¿Y luego?", "¿Y eso?"]
+
 [reflect]
 # Primera persona → segunda. «mi»/«mí» se decide en el código: «tu» ante un
 # nombre, «ti» tras preposición.

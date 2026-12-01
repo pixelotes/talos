@@ -778,6 +778,52 @@ replies = [
 # ---------------------------------------------------------------------------
 # Person tables (reflector.md 3.3).
 
+
+# ---------------------------------------------------------------------------
+# More common small-talk forms: a liking with its subject first ("classical
+# music relaxes me"), "I might…", verbless fragments ("rough day"), "just
+# got home", the weather. Neutral replies only: these forms have no echo
+# that comes out right.
+
+[[rule]]
+shape = "taste"
+patterns = [
+    '^.+? (?:relaxes|relax|bores|bore|annoys|annoy|calms|calm|depresses|depress|stresses|stress) me(?: out| down)?(?: so much| a lot| to death)?$',
+    '^.+? (?:makes|make) me (?:sick|happy|sad|nervous|tired|anxious|sleepy|hungry)$',
+    '^.+? (?:drives|drive) me (?:crazy|mad|nuts|up the wall)$',
+    "^.+? (?:is|are|isn't|aren't|is not|are not) (?:really )?my (?:thing|cup of tea|jam)$",
+    "^i (?:don'?t|do not) (?:really )?(?:care|mind) (?:about|for) .+$",
+]
+replies = ["Each to their own.", "Fair enough.", "Oh?"]
+
+[[rule]]
+shape = "uncertain"
+patterns = ['^i (?:might|may|could)(?: just| well)? \w+.*$']
+replies = ["Fair enough.", "No rush.", "We'll see, then."]
+
+[[rule]]
+shape = "complaint"
+patterns = ["^(?:(?:such|what) an? |an? )?(?:rough|tough|long|bad|crazy|busy|hard|awful|terrible|horrible|exhausting|stressful|hectic|mad) (?:day|week|night|morning|afternoon|evening|month|year|shift|weekend)(?: (?:at work|today|so far))?$"]
+replies = ["That bad?", "That bad, eh.", "Ugh."]
+
+[[rule]]
+shape = "self"
+patterns = ["^i (?:can'?t|cannot) be bothered\\b.*$"]
+replies = ["Ah. Not much I can do about that, but I'm still here.", "Ah. That's out of my hands, but I'm still here.", "Ah. I can't do much there, but I'm here."]
+
+[[rule]]
+shape = "past"
+patterns = ["^(?:i(?:'ve| have) )?just (?:got|came|arrived|finished|woke|left|walked|popped) .+$", "^i overslept\\b.*$"]
+replies = ["And then?", "Go on.", "And how was it?"]
+
+[[rule]]
+shape = "assertion"
+patterns = [
+    "^(?:it'?s |it is )?(?:so |really |very |super )?(?:hot|cold|warm|humid|windy|chilly|freezing|boiling|grim|miserable)(?: (?:today|out|outside|in here|out there))?$",
+    "^it'?s (?:raining|snowing|pouring)(?: .*)?$",
+]
+replies = ["Could be. I can't vouch for it either way.", "Maybe. I've no way of knowing.", "Is that so?"]
+
 [reflect]
 words = { me = "you", my = "your", mine = "yours", myself = "yourself", "i'm" = "you're", im = "you're", "i've" = "you've", ive = "you've", "i'll" = "you'll", "i'd" = "you'd" }
 block = [
