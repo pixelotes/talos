@@ -20,7 +20,7 @@ knowledge packs, and about 12 MB of memory.
 |---|---|---|
 | `clock` | "qué hora es", "what day is it", "cuánto falta para navidad" | `/hora` `/time`, `/fecha` `/date` |
 | `timezones` | "qué hora es en Tokio", "time difference between Madrid and Lima" | `/horaen` `/timein` |
-| `calc` | "cuánto es 12 por 12", "15% of 80", "5 km a millas" | `/calc` |
+| `calc` | "cuánto es 12 por 12", "15% of 80", "100 km/h a millas por hora", "5 l/100km a mpg" | `/calc` |
 | `random` | "tira dos dados de 8 caras", "flip a coin", "elige entre pizza y sushi" | `/dado` `/roll`, `/moneda` `/coin` |
 | `define` | "qué significa guitarra", "what does bank mean" | `/definir` `/define` |
 | `translate` | "cómo se dice perro en inglés", "translate good morning to Spanish" | `/traduce` `/translate` |
@@ -43,6 +43,31 @@ reflector hands the conversation back: it recognises the shape of a sentence
 (an opinion, a plan, a complaint), avoids repeating itself, and brings back
 something you mentioned earlier ("Volviendo a tu perro: ¿qué más?"); the
 outcome says the message was not handled.
+
+### Unit conversion
+
+`calc` converts between units of the same kind, with exact factors (shown
+exactly when the conversion is exact, rounded with `≈` otherwise):
+
+- **Length, mass, volume, time, speed**: mm to miles, g to pounds, ml to US
+  gallons, seconds to years, m/s, km/h, mph, knots.
+- **Temperature**: °C, °F, K; a bare "grados" is read from the other unit,
+  or asked.
+- **Data size**: bytes to TB, with the binary sizes (GiB) named alongside.
+- **Area**: cm² to mi², hectares, acres.
+- **Energy**: J, kJ, cal, kcal, Wh, kWh, BTU.
+- **Pressure**: Pa, hPa, bar, atm, psi, mmHg.
+- **Power**: W, kW, hp, CV.
+- **Angles**: degrees, radians, gradians, arc minutes and seconds, turns.
+- **Fuel economy**: l/100 km, km/l and US mpg (l/100 km is the inverse).
+- **Kitchen**: US cups, pints and quarts, tablespoons, teaspoons.
+
+Units are typed as symbols or names in either language, up to three words
+("millas por hora", "pounds per square inch"). With no target unit, Talos
+uses the remembered metric or imperial preference ("convierte 10 millas" →
+km), or asks. Currencies are not converted: their value changes, and Talos
+holds no exchange rates. Force, frequency and data rates are not supported
+either; it says so.
 
 ### What it answers about the world, and what not
 
