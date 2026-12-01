@@ -1,22 +1,25 @@
-//! The works entities pack (ADR 0019, first cut): films with their
-//! directors and literary works with their authors, from the Wikidata
-//! snapshot that `knowledge/sources/export-works.py` writes.
+//! The entities pack (ADR 0019): works, places, people, chemical elements,
+//! languages, rivers and islands, from the Wikidata snapshot that
+//! `knowledge/sources/export-entities.py` writes.
 //!
-//! The three files are read strictly (a line that is not a row is an error
+//! The four files are read strictly (a line that is not a row is an error
 //! naming the file and line: a truncated export is never data), turned into
 //! a pack source and built by `build_file`, so the pack passes every check
 //! a hand-written source does and the same snapshot gives the same bytes.
 //!
-//! - A work is a concept `wd:Q…` of kind `entity`, `instance_of` its class
-//!   (`wd:Q11424` film, `wd:Q7725634` literary work), with its year as a
-//!   `published` literal and its director or authors as `directed_by` /
-//!   `written_by` claims.
-//! - A person a work points at is a concept with names only.
-//! - Names are `name` (the label) and `alias` lexemes. A title with a
+//! - A selected item is a concept `wd:Q…` of kind `entity`, `instance_of`
+//!   each class of the kinds it was selected as (Australia: country and
+//!   city), with its claims to other items (`capital`, `directed_by`…) and
+//!   its literals (`population`, `born_on`, `symbol`…; quantities in SI
+//!   units).
+//! - An item a claim points at but not selected (a small town, a sea, an
+//!   occupation) is a concept with names only.
+//! - Names are `name` (the label) and `alias` lexemes. A work's title with a
 //!   subtitle also gets the part before it as an alias ("Alien" for
-//!   "Alien, el octavo pasajero"). A sense's rank is the work's place in
+//!   "Alien, el octavo pasajero"). A sense's rank is the item's place in
 //!   the popularity order (sitelinks, most first), so a shared name reads
-//!   as the most popular work; people rank after every work.
+//!   as the most popular thing; names-only items rank after every selected
+//!   one.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -25,18 +28,81 @@ use std::path::Path;
 use talos_core::knowledge::build::build_file;
 use talos_core::knowledge::key;
 
-/// Where a person ranks among names: after every work.
-const PERSON_RANK: usize = 1_000_000;
+/// Where a names-only item ranks: after every selected one.
+const NAMES_ONLY_RANK: usize = 10_000_000;
+
+/// The kinds of the snapshot: (kind, class concept, Spanish, English).
+const KINDS: &[(&str, &str, &str, &str)] = &[
+    ("film", "wd:Q11424", "película", "film"),
+    ("book", "wd:Q7725634", "obra literaria", "literary work"),
+    (
+        "country",
+        "wd:Q3624078",
+        "estado soberano",
+        "sovereign state",
+    ),
+    ("city", "wd:Q515", "ciudad", "city"),
+    ("person", "wd:Q5", "ser humano", "human"),
+    (
+        "element",
+        "wd:Q11344",
+        "elemento químico",
+        "chemical element",
+    ),
+    ("language", "wd:Q34770", "lengua", "language"),
+    ("river", "wd:Q4022", "río", "river"),
+    ("island", "wd:Q23442", "isla", "island"),
+    (
+        "admin1",
+        "wd:Q10864048",
+        "división administrativa de primer nivel",
+        "first-level administrative division",
+    ),
+    (
+        "admin2",
+        "wd:Q12357832",
+        "división administrativa de segundo nivel",
+        "second-level administrative division",
+    ),
+    ("municipality", "wd:Q15284", "municipio", "municipality"),
+    ("municipality_es", "wd:Q15284", "municipio", "municipality"),
+];
+
+/// Claims to items.
+const ITEM_PREDICATES: &[&str] = &[
+    "directed_by",
+    "written_by",
+    "capital",
+    "country",
+    "located_in",
+    "continent",
+    "currency",
+    "official_language",
+    "born_in",
+    "died_in",
+    "nationality",
+    "occupation",
+    "mouth",
+    "body_of_water",
+];
+
+/// Literal claims.
+const LITERAL_PREDICATES: &[&str] = &[
+    "published",
+    "born_on",
+    "died_on",
+    "symbol",
+    "atomic_number",
+    "population",
+    "speakers",
+    "area",
+    "length",
+    "elevation",
+];
 
 /// What a build did, for the report.
 pub(crate) struct Report {
     pub(crate) lines: Vec<String>,
-}
-
-struct Work {
-    kind: String,
-    sitelinks: u32,
-    year: Option<String>,
 }
 
 fn rows<'a>(text: &'a str, file: &str, columns: usize) -> Result<Vec<Vec<&'a str>>, String> {
@@ -98,41 +164,39 @@ fn short_title(title: &str) -> Option<&str> {
 /// Names by item, then language: (part of speech, text).
 type Names<'a> = BTreeMap<&'a str, BTreeMap<&'a str, Vec<(&'a str, String)>>>;
 
-/// The three files of a snapshot, read.
+/// The four files of a snapshot, read.
 struct Snapshot<'a> {
     date: String,
-    works: BTreeMap<&'a str, Work>,
+    /// item → (sitelinks, kinds)
+    items: BTreeMap<&'a str, (u32, Vec<&'a str>)>,
     names: Names<'a>,
     claims: Vec<(&'a str, &'a str, &'a str)>,
+    literals: Vec<(&'a str, &'a str, &'a str)>,
 }
 
-fn read_snapshot<'a>(
-    works_text: &'a str,
-    names_text: &'a str,
-    claims_text: &'a str,
-) -> Result<Snapshot<'a>, String> {
-    let date = snapshot_date(works_text).ok_or("works.tsv: no snapshot date on its first line")?;
-    let mut works = BTreeMap::new();
-    for f in rows(works_text, "works.tsv", 4)? {
-        let kind = match f[1] {
-            "film" | "book" => f[1].to_owned(),
-            other => return Err(format!("works.tsv: unknown kind `{other}`")),
-        };
+struct Texts {
+    entities: String,
+    names: String,
+    claims: String,
+    literals: String,
+}
+
+fn read_snapshot(t: &Texts) -> Result<Snapshot<'_>, String> {
+    let date =
+        snapshot_date(&t.entities).ok_or("entities.tsv: no snapshot date on its first line")?;
+    let mut items: BTreeMap<&str, (u32, Vec<&str>)> = BTreeMap::new();
+    for f in rows(&t.entities, "entities.tsv", 3)? {
+        if !KINDS.iter().any(|k| k.0 == f[1]) {
+            return Err(format!("entities.tsv: unknown kind `{}`", f[1]));
+        }
         let sitelinks = f[2]
             .parse()
-            .map_err(|_| format!("works.tsv: bad sitelinks `{}`", f[2]))?;
-        let year = (!f[3].is_empty()).then(|| f[3].to_owned());
-        works.insert(
-            f[0],
-            Work {
-                kind,
-                sitelinks,
-                year,
-            },
-        );
+            .map_err(|_| format!("entities.tsv: bad sitelinks `{}`", f[2]))?;
+        let entry = items.entry(f[0]).or_insert((sitelinks, Vec::new()));
+        entry.1.push(f[1]);
     }
-    let mut names: Names<'a> = BTreeMap::new();
-    for f in rows(names_text, "names.tsv", 4)? {
+    let mut names: Names<'_> = BTreeMap::new();
+    for f in rows(&t.names, "names.tsv", 4)? {
         let pos = match f[2] {
             "label" => "name",
             "alias" => "alias",
@@ -149,90 +213,155 @@ fn read_snapshot<'a>(
             .push((pos, f[3].to_owned()));
     }
     let mut claims = Vec::new();
-    for f in rows(claims_text, "claims.tsv", 3)? {
-        if !matches!(f[1], "directed_by" | "written_by") || !is_item(f[2]) {
+    for f in rows(&t.claims, "claims.tsv", 3)? {
+        if !ITEM_PREDICATES.contains(&f[1]) || !is_item(f[2]) {
             return Err(format!("claims.tsv: bad claim `{}`", f.join(" ")));
         }
         claims.push((f[0], f[1], f[2]));
     }
+    let mut literals = Vec::new();
+    for f in rows(&t.literals, "literals.tsv", 3)? {
+        if !LITERAL_PREDICATES.contains(&f[1]) || f[2].is_empty() {
+            return Err(format!("literals.tsv: bad literal `{}`", f.join(" ")));
+        }
+        literals.push((f[0], f[1], f[2]));
+    }
     Ok(Snapshot {
         date,
-        works,
+        items,
         names,
         claims,
+        literals,
     })
 }
 
-/// The pack's head: manifest, source, predicates, the two classes.
+/// The pack's head: manifest, source, predicates, the classes.
 fn head(date: &str) -> String {
     let mut source = String::new();
     let _ = write!(
         source,
-        "[pack]\nid = \"works\"\nversion = {quoted}\ntitle = \"Films and books (Wikidata)\"\n\
+        "[pack]\nid = \"entities\"\nversion = {quoted}\ntitle = \"Entities (Wikidata)\"\n\
          languages = [\"es\", \"en\"]\nlicense = \"CC0-1.0\"\n\
-         notice = \"Films, literary works, their directors and authors from Wikidata \
-         (https://www.wikidata.org), CC0 1.0; snapshot of {date}.\"\n\
+         notice = \"Works, places, people, chemical elements, languages, rivers and islands \
+         from Wikidata (https://www.wikidata.org), CC0 1.0; snapshot of {date}.\"\n\
          date = {quoted}\nsource = \"wikidata\"\nrole = \"entities\"\n\n\
          [[source]]\nname = \"wikidata\"\nkind = \"pack\"\nlicense = \"CC0-1.0\"\n\
          url = \"https://www.wikidata.org\"\n\n",
         quoted = quoted(date),
     );
-    for (name, inverse) in [
-        ("instance_of", None),
-        ("directed_by", Some("directed")),
-        ("written_by", Some("wrote")),
-        ("published", None),
-    ] {
-        let _ = write!(source, "[[predicate]]\nname = {}\n", quoted(name));
-        if let Some(inverse) = inverse {
-            let _ = writeln!(source, "inverse = {}", quoted(inverse));
-        }
-        source.push('\n');
+    for name in std::iter::once("instance_of")
+        .chain(ITEM_PREDICATES.iter().copied())
+        .chain(LITERAL_PREDICATES.iter().copied())
+    {
+        let _ = write!(source, "[[predicate]]\nname = {}\n\n", quoted(name));
     }
-    for (id, es, en) in [
-        ("wd:Q11424", "película", "film"),
-        ("wd:Q7725634", "obra literaria", "literary work"),
-    ] {
-        let _ = write!(
-            source,
-            "[[concept]]\nid = {}\nkind = \"class\"\nes = [{{ lemma = {}, pos = \"name\" }}]\n\
-             en = [{{ lemma = {}, pos = \"name\" }}]\n\n",
-            quoted(id),
-            quoted(es),
-            quoted(en)
-        );
+    let mut classes = BTreeSet::new();
+    for (_, id, es, en) in KINDS {
+        if classes.insert(*id) {
+            let _ = write!(
+                source,
+                "[[concept]]\nid = {}\nkind = \"class\"\nes = [{{ lemma = {}, pos = \"name\" }}]\n\
+                 en = [{{ lemma = {}, pos = \"name\" }}]\n\n",
+                quoted(id),
+                quoted(es),
+                quoted(en)
+            );
+        }
     }
     source
 }
 
+/// Other names kept per concept and language, beyond its name.
+const ALIASES: usize = 3;
+
 /// One concept's lexeme lists, Spanish then English: names before other
-/// names, then the short titles of a work; one per spelling.
+/// names, then the short titles of a work; one per spelling, a spelling
+/// kept once across both languages (the entity queries read both, and a
+/// name falls back to the other language), at most [`ALIASES`] other names.
 fn lexemes(
     by_lang: &BTreeMap<&str, Vec<(&str, String)>>,
     rank: usize,
     work: bool,
 ) -> [Vec<String>; 2] {
-    ["es", "en"].map(|lang| {
-        let mut seen: BTreeSet<String> = BTreeSet::new();
-        let mut entries: Vec<(&str, String)> = by_lang.get(lang).cloned().unwrap_or_default();
-        entries.sort_by_key(|(pos, _)| *pos != "name");
+    // Names of both languages first, so that another name never takes the
+    // place of a name ("Alien" is the English name and a Spanish alias).
+    let langs = ["es", "en"];
+    let mut seen: BTreeSet<String> = BTreeSet::new();
+    let mut lists: [Vec<String>; 2] = [Vec::new(), Vec::new()];
+    let lexeme = |pos: &str, text: &str| {
+        format!(
+            "{{ lemma = {}, pos = \"{pos}\", rank = {rank} }}",
+            quoted(text)
+        )
+    };
+    for (list, lang) in lists.iter_mut().zip(langs) {
+        for (pos, text) in by_lang.get(lang).into_iter().flatten() {
+            if *pos == "name" && !key(text).is_empty() && seen.insert(text.to_lowercase()) {
+                list.push(lexeme("name", text));
+            }
+        }
+    }
+    for (list, lang) in lists.iter_mut().zip(langs) {
+        let entries = by_lang.get(lang).cloned().unwrap_or_default();
         let shorts: Vec<String> = entries
             .iter()
             .filter(|_| work)
             .filter_map(|(_, t)| short_title(t).map(str::to_owned))
             .collect();
-        entries.extend(shorts.into_iter().map(|t| ("alias", t)));
-        entries
+        let others = entries
             .into_iter()
-            .filter(|(_, text)| !key(text).is_empty() && seen.insert(text.to_lowercase()))
-            .map(|(pos, text)| {
-                format!(
-                    "{{ lemma = {}, pos = \"{pos}\", rank = {rank} }}",
-                    quoted(&text)
-                )
-            })
-            .collect()
-    })
+            .filter(|(pos, _)| *pos == "alias")
+            .map(|(_, t)| t)
+            .chain(shorts);
+        let mut aliases = 0;
+        for text in others {
+            if aliases == ALIASES {
+                break;
+            }
+            if !key(&text).is_empty() && seen.insert(text.to_lowercase()) {
+                list.push(lexeme("alias", &text));
+                aliases += 1;
+            }
+        }
+    }
+    lists
+}
+
+/// Adds a person's family name (the last word of their Spanish or English
+/// name, four letters or more) as another name, once.
+fn add_surname(
+    lists: &mut [Vec<String>; 2],
+    by_lang: Option<&BTreeMap<&str, Vec<(&str, String)>>>,
+    rank: usize,
+) {
+    let Some(by_lang) = by_lang else { return };
+    let label = ["es", "en"]
+        .iter()
+        .filter_map(|l| by_lang.get(l))
+        .flat_map(|v| v.iter())
+        .find(|(pos, _)| *pos == "name")
+        .map(|(_, t)| t.as_str());
+    let Some(label) = label else { return };
+    let Some(last) = label.split_whitespace().last() else {
+        return;
+    };
+    if last == label
+        || last.chars().count() < 4
+        || !last.chars().next().is_some_and(char::is_uppercase)
+    {
+        return;
+    }
+    let entry = format!(
+        "{{ lemma = {}, pos = \"alias\", rank = {rank} }}",
+        quoted(last)
+    );
+    let taken = lists
+        .iter()
+        .flatten()
+        .any(|w| w.contains(&format!("lemma = {},", quoted(last))));
+    if !taken {
+        lists[0].push(entry);
+    }
 }
 
 /// The notice beside the pack, as its licence and sources ask.
@@ -241,49 +370,54 @@ fn write_notice(out: &Path, date: &str) -> Result<(), String> {
     std::fs::write(
         &path,
         format!(
-            "Films, literary works, their directors and authors from Wikidata \
-             (https://www.wikidata.org), CC0 1.0; snapshot of {date}.\n"
+            "Works, places, people, chemical elements, languages, rivers and islands from \
+             Wikidata (https://www.wikidata.org), CC0 1.0; snapshot of {date}.\n"
         ),
     )
     .map_err(|e| format!("{}: {e}", path.display()))
 }
 
-/// Builds the pack from the snapshot in `dir` into `out`.
-pub(crate) fn build(dir: &Path, out: &Path) -> Result<Report, String> {
-    let read = |name: &str| {
-        std::fs::read_to_string(dir.join(name))
-            .map_err(|e| format!("{}: {e}", dir.join(name).display()))
-    };
-    let (works_text, names_text, claims_text) =
-        (read("works.tsv")?, read("names.tsv")?, read("claims.tsv")?);
-    let snap = read_snapshot(&works_text, &names_text, &claims_text)?;
-
-    // Popularity order: sitelinks, most first, then item number.
-    let mut order: Vec<&str> = snap.works.keys().copied().collect();
+/// The concepts of the pack: every selected item, most popular first, then
+/// every item a claim points at; those with no usable name are left out.
+fn concepts<'a>(snap: &Snapshot<'a>, source: &mut String) -> (BTreeSet<&'a str>, usize) {
+    let mut order: Vec<&str> = snap.items.keys().copied().collect();
     order.sort_by_key(|q| {
         (
-            std::cmp::Reverse(snap.works[q].sitelinks),
+            std::cmp::Reverse(snap.items[q].0),
             q[1..].parse::<u64>().unwrap_or(0),
         )
     });
-    let rank: BTreeMap<&str, usize> = order.iter().enumerate().map(|(i, q)| (*q, i)).collect();
-
-    // A concept for every work and every person with a usable name.
-    let mut source = head(&snap.date);
-    let mut written: BTreeSet<&str> = BTreeSet::new();
+    let pointed: BTreeSet<&str> = snap
+        .claims
+        .iter()
+        .map(|c| c.2)
+        .filter(|q| !snap.items.contains_key(q))
+        .collect();
+    let mut written = BTreeSet::new();
     let mut nameless = 0;
-    let people: BTreeSet<&str> = snap.claims.iter().map(|c| c.2).collect();
-    let concepts = order.iter().copied().chain(
-        people
-            .iter()
-            .copied()
-            .filter(|p| !snap.works.contains_key(p)),
-    );
-    for item in concepts {
-        let r = rank.get(item).copied().unwrap_or(PERSON_RANK);
-        let lists = snap.names.get(item).map_or_else(Default::default, |n| {
-            lexemes(n, r, snap.works.contains_key(item))
-        });
+    let all = order
+        .iter()
+        .copied()
+        .enumerate()
+        .chain(pointed.iter().map(|q| (NAMES_ONLY_RANK, *q)));
+    for (rank, item) in all {
+        let work = snap
+            .items
+            .get(item)
+            .is_some_and(|(_, kinds)| kinds.iter().any(|k| matches!(*k, "film" | "book")));
+        let person = snap
+            .items
+            .get(item)
+            .is_some_and(|(_, kinds)| kinds.contains(&"person"));
+        let mut lists = snap
+            .names
+            .get(item)
+            .map_or_else(Default::default, |n| lexemes(n, rank, work));
+        // A person is also asked about by family name ("Gaudí" for Antoni
+        // Gaudí): the last word of the name, beside the others.
+        if person {
+            add_surname(&mut lists, snap.names.get(item), rank);
+        }
         if lists.iter().all(Vec::is_empty) {
             nameless += 1;
             continue;
@@ -300,8 +434,62 @@ pub(crate) fn build(dir: &Path, out: &Path) -> Result<Report, String> {
         }
         source.push('\n');
     }
+    (written, nameless)
+}
 
-    // Claims between written concepts only.
+/// How many claims of a predicate an item keeps: the ones a reply lists.
+fn most(predicate: &str) -> usize {
+    match predicate {
+        "occupation" => 3,
+        "located_in" | "nationality" | "born_in" | "died_in" => 2,
+        _ => usize::MAX,
+    }
+}
+
+/// One literal per item and predicate: the earliest date (a first release,
+/// a birth), else the first value.
+fn earliest<'a>(literals: &[(&'a str, &'a str, &'a str)]) -> Vec<(&'a str, &'a str, &'a str)> {
+    let mut best: BTreeMap<(&str, &str), &str> = BTreeMap::new();
+    for &(s, p, v) in literals {
+        best.entry((s, p))
+            .and_modify(|old| {
+                if matches!(p, "published" | "born_on" | "died_on") && date_key(v) < date_key(old) {
+                    *old = v;
+                }
+            })
+            .or_insert(v);
+    }
+    best.into_iter().map(|((s, p), v)| (s, p, v)).collect()
+}
+
+/// A date's order: years before 1 are negative.
+fn date_key(date: &str) -> (i64, String) {
+    let (sign, rest) = date.strip_prefix('-').map_or((1, date), |r| (-1, r));
+    let year: i64 = rest
+        .split('-')
+        .next()
+        .and_then(|y| y.parse().ok())
+        .unwrap_or(0);
+    (sign * year, rest.to_owned())
+}
+
+/// Builds the pack from the snapshot in `dir` into `out`.
+pub(crate) fn build(dir: &Path, out: &Path) -> Result<Report, String> {
+    let read = |name: &str| {
+        std::fs::read_to_string(dir.join(name))
+            .map_err(|e| format!("{}: {e}", dir.join(name).display()))
+    };
+    let texts = Texts {
+        entities: read("entities.tsv")?,
+        names: read("names.tsv")?,
+        claims: read("claims.tsv")?,
+        literals: read("literals.tsv")?,
+    };
+    let snap = read_snapshot(&texts)?;
+    let mut source = head(&snap.date);
+    let (written, nameless) = concepts(&snap, &mut source);
+
+    // Claims between written concepts only; literals of written items.
     let mut lines: Vec<String> = Vec::new();
     let mut claim = |s: &str, p: &str, value: String| {
         let id = lines.len() + 1;
@@ -309,24 +497,24 @@ pub(crate) fn build(dir: &Path, out: &Path) -> Result<Report, String> {
             "  {{ id = {id}, s = \"wd:{s}\", p = \"{p}\", {value} }},"
         ));
     };
-    for item in order.iter().filter(|i| written.contains(*i)) {
-        let work = &snap.works[item];
-        let class = if work.kind == "film" {
-            "wd:Q11424"
-        } else {
-            "wd:Q7725634"
-        };
-        claim(item, "instance_of", format!("o = \"{class}\""));
-        if let Some(year) = &work.year {
-            claim(item, "published", format!("literal = {}", quoted(year)));
-        }
-    }
-    let mut dropped_claims = 0;
+    // An item's kinds are not written: no question asks for them, and the
+    // property asked for decides what a name may be.
+    let mut dropped = 0;
+    let mut per: BTreeMap<(&str, &str), usize> = BTreeMap::new();
     for (s, p, o) in &snap.claims {
-        if written.contains(s) && written.contains(o) {
-            claim(s, p, format!("o = \"wd:{o}\""));
+        let n = per.entry((s, p)).or_default();
+        if !written.contains(s) || !written.contains(o) || *n >= most(p) {
+            dropped += 1;
+            continue;
+        }
+        *n += 1;
+        claim(s, p, format!("o = \"wd:{o}\""));
+    }
+    for (s, p, v) in earliest(&snap.literals) {
+        if written.contains(s) {
+            claim(s, p, format!("literal = {}", quoted(v)));
         } else {
-            dropped_claims += 1;
+            dropped += 1;
         }
     }
     source.push_str("[relations]\nclaims = [\n");
@@ -335,19 +523,21 @@ pub(crate) fn build(dir: &Path, out: &Path) -> Result<Report, String> {
 
     build_file(&source, out).map_err(|e| e.to_string())?;
     write_notice(out, &snap.date)?;
-    let films = snap.works.values().filter(|w| w.kind == "film").count();
     Ok(Report {
         lines: vec![
             format!(
-                "snapshot {}: {} works ({films} films, {} books), {} claims",
+                "snapshot {}: {} items, {} claims, {} literals",
                 snap.date,
-                snap.works.len(),
-                snap.works.len() - films,
-                snap.claims.len()
+                snap.items.len(),
+                snap.claims.len(),
+                snap.literals.len()
             ),
-            format!("concepts written: {} (works and people)", written.len()),
+            format!(
+                "concepts written: {} (selected and pointed at)",
+                written.len()
+            ),
             format!("DROPPED items with no Spanish or English name: {nameless}"),
-            format!("DROPPED claims to or from an item left out: {dropped_claims}"),
+            format!("DROPPED claims and literals to or from an item left out: {dropped}"),
         ],
     })
 }
@@ -369,9 +559,9 @@ mod tests {
             None,
             "too short to be a name"
         );
-        assert!(rows("# c\nQ1\tfilm\t3\t2000\n", "w", 4).is_ok());
-        assert!(rows("Q1\tfilm\t3\n", "w", 4).is_err());
-        assert!(rows("x1\tfilm\t3\t2000\n", "w", 4).is_err());
+        assert!(rows("# c\nQ1\tfilm\t3\n", "e", 3).is_ok());
+        assert!(rows("Q1\tfilm\n", "e", 3).is_err());
+        assert!(rows("x1\tfilm\t3\n", "e", 3).is_err());
         assert_eq!(quoted("a \"b\" \\ c"), r#""a \"b\" \\ c""#);
     }
 }

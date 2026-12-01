@@ -69,8 +69,8 @@ full JSON dump is the fallback if QLever stops serving.
 **Selection by popularity, with the class closure.** Per group, entities
 whose `P31/P279*` reaches the group's class (so films typed as a kind of
 film count), with at least a group's threshold of sitelinks. Target: 50 000
-to 120 000 entities, **at most 60 MB** on disk (raised from 40 MB by the
-owner on 2026-12-01; see the amendment). Thresholds are recorded in
+to 150 000 entities, **at most 150 MB** on disk (raised from 40 MB, then
+60 MB, by the owner on 2026-12-01; see the amendments). Thresholds are recorded in
 the manifest.
 
 **A short, hand-picked list of properties.** About sixteen, each with
@@ -119,8 +119,9 @@ the cost is disk only (memory stays at a 256 KB page cache per pack).
 
 - Talos answers a large class of factual questions offline, with no change
   to the binary when the data is refreshed: a new pack replaces the old.
-- Disk grows by up to 60 MB for those who install the pack; memory by a few
-  hundred kilobytes (a 256 KB page cache per pack); the binary not at all
+- Disk grows by up to 150 MB for those who install the pack; memory by
+  about one megabyte (measured: 10.5 MB without packs, 11.6 MB with the
+  entities pack, 12.0 MB with every pack) (a 256 KB page cache per pack); the binary not at all
   beyond the skill's code and manifest.
 - The pack occupies one of the ten attachable databases.
 - Answers about changing facts are dated and can be stale; the date says so.
@@ -151,6 +152,48 @@ the cost is disk only (memory stays at a 256 KB page cache per pack).
   dictionary. Asking "which one?" on close ties is not in this cut.
 - **Battery**: 12 rows per language, written before the manifest: 12/12 in
   both, by rules alone too.
+
+## Implementation notes (every kind, 2026-12-01)
+
+- **One pack, `entities`**, built by `talos-pack entities` from
+  `export-entities.py`'s snapshot: every kind of the spike, 120 993
+  selected items and 30 000 more named only. `talos-pack works` is gone.
+- **Five more intents**: `entities.place`, `entities.figure`,
+  `entities.life`, `entities.country`, `entities.element`, answered by one
+  handler from a table of properties (predicate, shape of the value,
+  reply). Figures and lives sit at priority 61, above `calc.convert` and
+  `clock.date`, which took "how many people live in X" and "date of birth
+  of X".
+- **Names**: a spelling both languages share is kept once, names before
+  other names (the English name is never lost to a Spanish alias); a
+  person also gets their family name; at most three other names. A name
+  reads in `lang`, else the other language's name, else another name.
+- **Values**: counts and quantities from the best-ranked statement,
+  normalised to SI; years from Wikidata's RDF, which numbers them as
+  astronomers do (-0383 is 384 BC); one date per item, the earliest.
+- **Size**: 127 MB, over the 60 MB budget at the time; the owner raised
+  it to 150 MB (amendment below). Measured: 560 000 claims (49 MB
+  with their two indexes) and 350 000 lexemes (60 MB with forms, senses
+  and indexes); the spike's 57 MB was a two-table stand-in with integer
+  ids. Memory is unchanged (a 256 KB page cache). Ways back under the
+  budget, for the owner: fewer municipalities outside Spain and no
+  municipal area or elevation (about -35 MB), or a compact schema for
+  entities packs (integer ids, no reverse index), which would be a new
+  decision.
+- **Battery**: 58 rows per language for the new intents, written before
+  the manifest: 58/58 in both. "Who is / was X" stays `wikipedia.about`
+  (golden turns).
+
+## Amendment: budget 150 MB (2026-12-01)
+
+Measured with the pack attached, one process answering fourteen varied
+questions (macOS, mean of three runs): peak resident memory 10.5 MB with
+no pack, 11.6 MB with the entities pack, 12.0 MB with the vocabulary,
+dictionary and entities packs. A pack costs disk, not memory. The owner
+accepted the 127 MB pack for the general knowledge it gives and set the
+budget at 150 MB; the compact schema and the cuts above stay noted, not
+planned. A cold read from an SD card on the board is still to be measured
+(ROADMAP v1.0).
 
 ## Alternatives considered
 

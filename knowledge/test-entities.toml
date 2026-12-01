@@ -1,0 +1,399 @@
+# A tiny entities pack for the golden files of `entities` (ADR 0019,
+# docs/spec/entities.md): the shape of the pack that `talos-pack entities`
+# builds from the Wikidata snapshot, with a handful of real works, places,
+# people, languages and elements. Ranks are places in the popularity order (0 the most linked);
+# people rank after every work.
+
+[pack]
+id = "entities-test"
+version = "2026-12-01"
+title = "Entities (test fixture)"
+languages = ["es", "en"]
+license = "CC0-1.0"
+notice = "A few films, books, places, people, languages and elements from Wikidata (CC0 1.0), for tests."
+date = "2026-12-01"
+source = "wikidata"
+role = "entities"
+
+[[source]]
+name = "wikidata"
+kind = "pack"
+license = "CC0-1.0"
+url = "https://www.wikidata.org"
+
+[[predicate]]
+name = "instance_of"
+
+[[predicate]]
+name = "directed_by"
+inverse = "directed"
+
+[[predicate]]
+name = "written_by"
+inverse = "wrote"
+
+[[predicate]]
+name = "published"
+
+[[predicate]]
+name = "capital"
+
+[[predicate]]
+name = "country"
+
+[[predicate]]
+name = "located_in"
+
+[[predicate]]
+name = "continent"
+
+[[predicate]]
+name = "currency"
+
+[[predicate]]
+name = "official_language"
+
+[[predicate]]
+name = "born_in"
+
+[[predicate]]
+name = "died_in"
+
+[[predicate]]
+name = "nationality"
+
+[[predicate]]
+name = "occupation"
+
+[[predicate]]
+name = "mouth"
+
+[[predicate]]
+name = "body_of_water"
+
+[[predicate]]
+name = "born_on"
+
+[[predicate]]
+name = "died_on"
+
+[[predicate]]
+name = "symbol"
+
+[[predicate]]
+name = "atomic_number"
+
+[[predicate]]
+name = "population"
+
+[[predicate]]
+name = "speakers"
+
+[[predicate]]
+name = "area"
+
+[[predicate]]
+name = "length"
+
+[[predicate]]
+name = "elevation"
+
+[[concept]]
+id = "wd:Q11424"
+kind = "class"
+es = [{ lemma = "película", pos = "name" }]
+en = [{ lemma = "film", pos = "name" }]
+
+[[concept]]
+id = "wd:Q7725634"
+kind = "class"
+es = [{ lemma = "obra literaria", pos = "name" }]
+en = [{ lemma = "literary work", pos = "name" }]
+
+[[concept]]
+id = "wd:Q13417189"
+kind = "entity"
+es = [{ lemma = "Interstellar", pos = "name", rank = 10 }, { lemma = "Interestelar", pos = "alias", rank = 10 }]
+en = [{ lemma = "Interstellar", pos = "name", rank = 10 }]
+
+[[concept]]
+id = "wd:Q83495"
+kind = "entity"
+es = [{ lemma = "The Matrix", pos = "name", rank = 20 }, { lemma = "Matrix", pos = "alias", rank = 20 }]
+en = [{ lemma = "The Matrix", pos = "name", rank = 20 }]
+
+[[concept]]
+id = "wd:Q103569"
+kind = "entity"
+es = [{ lemma = "Alien, el octavo pasajero", pos = "name", rank = 30 }, { lemma = "Alien", pos = "alias", rank = 30 }]
+en = [{ lemma = "Alien", pos = "name", rank = 30 }]
+
+[[concept]]
+id = "wd:Q209533"
+kind = "entity"
+es = [{ lemma = "Drácula de Bram Stoker", pos = "name", rank = 40 }, { lemma = "Drácula", pos = "alias", rank = 40 }]
+en = [{ lemma = "Bram Stoker's Dracula", pos = "name", rank = 40 }, { lemma = "Dracula", pos = "alias", rank = 40 }]
+
+[[concept]]
+id = "wd:Q41542"
+kind = "entity"
+es = [{ lemma = "Drácula", pos = "name", rank = 50 }]
+en = [{ lemma = "Dracula", pos = "name", rank = 50 }]
+
+[[concept]]
+id = "wd:Q178869"
+kind = "entity"
+es = [{ lemma = "Cien años de soledad", pos = "name", rank = 60 }]
+en = [{ lemma = "One Hundred Years of Solitude", pos = "name", rank = 60 }]
+
+[[concept]]
+id = "wd:Q480"
+kind = "entity"
+es = [{ lemma = "Don Quijote de la Mancha", pos = "name", rank = 70 }, { lemma = "El Quijote", pos = "alias", rank = 70 }]
+en = [{ lemma = "Don Quixote", pos = "name", rank = 70 }]
+
+[[concept]]
+id = "wd:Q25191"
+kind = "entity"
+es = [{ lemma = "Christopher Nolan", pos = "name", rank = 1000000 }]
+en = [{ lemma = "Christopher Nolan", pos = "name", rank = 1000000 }]
+
+[[concept]]
+id = "wd:Q9545711"
+kind = "entity"
+es = [{ lemma = "Lana Wachowski", pos = "name", rank = 1000000 }]
+en = [{ lemma = "Lana Wachowski", pos = "name", rank = 1000000 }]
+
+[[concept]]
+id = "wd:Q501874"
+kind = "entity"
+es = [{ lemma = "Lilly Wachowski", pos = "name", rank = 1000000 }]
+en = [{ lemma = "Lilly Wachowski", pos = "name", rank = 1000000 }]
+
+[[concept]]
+id = "wd:Q56005"
+kind = "entity"
+es = [{ lemma = "Ridley Scott", pos = "name", rank = 1000000 }]
+en = [{ lemma = "Ridley Scott", pos = "name", rank = 1000000 }]
+
+[[concept]]
+id = "wd:Q56094"
+kind = "entity"
+es = [{ lemma = "Francis Ford Coppola", pos = "name", rank = 1000000 }]
+en = [{ lemma = "Francis Ford Coppola", pos = "name", rank = 1000000 }]
+
+[[concept]]
+id = "wd:Q36184"
+kind = "entity"
+es = [{ lemma = "Bram Stoker", pos = "name", rank = 1000000 }]
+en = [{ lemma = "Bram Stoker", pos = "name", rank = 1000000 }]
+
+[[concept]]
+id = "wd:Q5878"
+kind = "entity"
+es = [{ lemma = "Gabriel García Márquez", pos = "name", rank = 1000000 }]
+en = [{ lemma = "Gabriel García Márquez", pos = "name", rank = 1000000 }]
+
+[[concept]]
+id = "wd:Q5682"
+kind = "entity"
+es = [{ lemma = "Miguel de Cervantes", pos = "name", rank = 1000000 }]
+en = [{ lemma = "Miguel de Cervantes", pos = "name", rank = 1000000 }]
+
+[[concept]]
+id = "wd:Q408"
+kind = "entity"
+es = [{ lemma = "Australia", pos = "name", rank = 100 }]
+
+[[concept]]
+id = "wd:Q3114"
+kind = "entity"
+es = [{ lemma = "Canberra", pos = "name", rank = 1000000 }]
+
+[[concept]]
+id = "wd:Q55643"
+kind = "entity"
+es = [{ lemma = "Oceanía", pos = "name", rank = 1000000 }]
+en = [{ lemma = "Oceania", pos = "name", rank = 1000000 }]
+
+[[concept]]
+id = "wd:Q259502"
+kind = "entity"
+es = [{ lemma = "dólar australiano", pos = "name", rank = 1000000 }]
+en = [{ lemma = "Australian dollar", pos = "name", rank = 1000000 }]
+
+[[concept]]
+id = "wd:Q1860"
+kind = "entity"
+es = [{ lemma = "inglés", pos = "name", rank = 1000000 }]
+en = [{ lemma = "English", pos = "name", rank = 1000000 }]
+
+[[concept]]
+id = "wd:Q456"
+kind = "entity"
+es = [{ lemma = "Lyon", pos = "name", rank = 120 }]
+
+[[concept]]
+id = "wd:Q142"
+kind = "entity"
+es = [{ lemma = "Francia", pos = "name", rank = 1000000 }]
+en = [{ lemma = "France", pos = "name", rank = 1000000 }]
+
+[[concept]]
+id = "wd:Q14303"
+kind = "entity"
+es = [{ lemma = "río Ebro", pos = "name", rank = 130 }, { lemma = "Ebro", pos = "alias", rank = 130 }]
+en = [{ lemma = "Ebro", pos = "name", rank = 130 }]
+
+[[concept]]
+id = "wd:Q4918"
+kind = "entity"
+es = [{ lemma = "mar Mediterráneo", pos = "name", rank = 1000000 }]
+en = [{ lemma = "Mediterranean Sea", pos = "name", rank = 1000000 }]
+
+[[concept]]
+id = "wd:Q5588"
+kind = "entity"
+es = [{ lemma = "Frida Kahlo", pos = "name", rank = 140 }, { lemma = "Kahlo", pos = "alias", rank = 140 }]
+
+[[concept]]
+id = "wd:Q1003"
+kind = "entity"
+es = [{ lemma = "Coyoacán", pos = "name", rank = 1000000 }]
+
+[[concept]]
+id = "wd:Q96"
+kind = "entity"
+es = [{ lemma = "México", pos = "name", rank = 1000000 }]
+en = [{ lemma = "Mexico", pos = "name", rank = 1000000 }]
+
+[[concept]]
+id = "wd:Q1028181"
+kind = "entity"
+es = [{ lemma = "pintor", pos = "name", rank = 1000000 }]
+en = [{ lemma = "painter", pos = "name", rank = 1000000 }]
+
+[[concept]]
+id = "wd:Q868"
+kind = "entity"
+es = [{ lemma = "Aristóteles", pos = "name", rank = 150 }]
+en = [{ lemma = "Aristotle", pos = "name", rank = 150 }]
+
+[[concept]]
+id = "wd:Q897"
+kind = "entity"
+es = [{ lemma = "oro", pos = "name", rank = 160 }]
+en = [{ lemma = "gold", pos = "name", rank = 160 }]
+
+[[concept]]
+id = "wd:Q1090"
+kind = "entity"
+es = [{ lemma = "plata", pos = "name", rank = 170 }]
+en = [{ lemma = "silver", pos = "name", rank = 170 }]
+
+[[concept]]
+id = "wd:Q7026"
+kind = "entity"
+es = [{ lemma = "catalán", pos = "name", rank = 180 }]
+en = [{ lemma = "Catalan", pos = "name", rank = 180 }]
+
+[[concept]]
+id = "wd:Q17"
+kind = "entity"
+es = [{ lemma = "Japón", pos = "name", rank = 190 }]
+en = [{ lemma = "Japan", pos = "name", rank = 190 }]
+
+[[concept]]
+id = "wd:Q8146"
+kind = "entity"
+es = [{ lemma = "yen", pos = "name", rank = 1000000 }]
+
+[[concept]]
+id = "wd:Q5287"
+kind = "entity"
+es = [{ lemma = "japonés", pos = "name", rank = 1000000 }]
+en = [{ lemma = "Japanese", pos = "name", rank = 1000000 }]
+
+[[concept]]
+id = "wd:Q44210"
+kind = "entity"
+es = [{ lemma = "Córdoba", pos = "name", rank = 80 }]
+
+[[concept]]
+id = "wd:Q414"
+kind = "entity"
+es = [{ lemma = "Argentina", pos = "name", rank = 1000000 }]
+
+[[concept]]
+id = "wd:Q5818"
+kind = "entity"
+es = [{ lemma = "Córdoba", pos = "name", rank = 200 }]
+
+[[concept]]
+id = "wd:Q29"
+kind = "entity"
+es = [{ lemma = "España", pos = "name", rank = 1000000 }]
+en = [{ lemma = "Spain", pos = "name", rank = 1000000 }]
+
+[[concept]]
+id = "wd:Q7186"
+kind = "entity"
+es = [{ lemma = "Marie Curie", pos = "name", rank = 210 }, { lemma = "Curie", pos = "alias", rank = 210 }]
+
+[relations]
+claims = [
+  { id = 1, s = "wd:Q13417189", p = "instance_of", o = "wd:Q11424" },
+  { id = 2, s = "wd:Q13417189", p = "published", literal = "2014" },
+  { id = 3, s = "wd:Q13417189", p = "directed_by", o = "wd:Q25191" },
+  { id = 4, s = "wd:Q83495", p = "instance_of", o = "wd:Q11424" },
+  { id = 5, s = "wd:Q83495", p = "published", literal = "1999" },
+  { id = 6, s = "wd:Q83495", p = "directed_by", o = "wd:Q9545711" },
+  { id = 7, s = "wd:Q83495", p = "directed_by", o = "wd:Q501874" },
+  { id = 8, s = "wd:Q103569", p = "instance_of", o = "wd:Q11424" },
+  { id = 9, s = "wd:Q103569", p = "published", literal = "1979" },
+  { id = 10, s = "wd:Q103569", p = "directed_by", o = "wd:Q56005" },
+  { id = 11, s = "wd:Q209533", p = "instance_of", o = "wd:Q11424" },
+  { id = 12, s = "wd:Q209533", p = "published", literal = "1992" },
+  { id = 13, s = "wd:Q209533", p = "directed_by", o = "wd:Q56094" },
+  { id = 14, s = "wd:Q41542", p = "instance_of", o = "wd:Q7725634" },
+  { id = 15, s = "wd:Q41542", p = "published", literal = "1897" },
+  { id = 16, s = "wd:Q41542", p = "written_by", o = "wd:Q36184" },
+  { id = 17, s = "wd:Q178869", p = "instance_of", o = "wd:Q7725634" },
+  { id = 18, s = "wd:Q178869", p = "published", literal = "1967" },
+  { id = 19, s = "wd:Q178869", p = "written_by", o = "wd:Q5878" },
+  { id = 20, s = "wd:Q480", p = "instance_of", o = "wd:Q7725634" },
+  { id = 21, s = "wd:Q480", p = "published", literal = "1605" },
+  { id = 22, s = "wd:Q480", p = "written_by", o = "wd:Q5682" },
+  { id = 100, s = "wd:Q408", p = "capital", o = "wd:Q3114" },
+  { id = 101, s = "wd:Q408", p = "continent", o = "wd:Q55643" },
+  { id = 102, s = "wd:Q408", p = "currency", o = "wd:Q259502" },
+  { id = 103, s = "wd:Q408", p = "official_language", o = "wd:Q1860" },
+  { id = 104, s = "wd:Q408", p = "population", literal = "27614411" },
+  { id = 105, s = "wd:Q408", p = "area", literal = "7688287000000" },
+  { id = 106, s = "wd:Q456", p = "country", o = "wd:Q142" },
+  { id = 107, s = "wd:Q456", p = "population", literal = "519127" },
+  { id = 108, s = "wd:Q456", p = "area", literal = "47870000" },
+  { id = 109, s = "wd:Q456", p = "elevation", literal = "173" },
+  { id = 110, s = "wd:Q14303", p = "mouth", o = "wd:Q4918" },
+  { id = 111, s = "wd:Q14303", p = "length", literal = "930000" },
+  { id = 112, s = "wd:Q14303", p = "country", o = "wd:Q29" },
+  { id = 113, s = "wd:Q5588", p = "born_on", literal = "1907-07-06T00:00:00Z" },
+  { id = 114, s = "wd:Q5588", p = "born_in", o = "wd:Q1003" },
+  { id = 115, s = "wd:Q5588", p = "died_on", literal = "1954-07-13T00:00:00Z" },
+  { id = 116, s = "wd:Q5588", p = "died_in", o = "wd:Q1003" },
+  { id = 117, s = "wd:Q5588", p = "nationality", o = "wd:Q96" },
+  { id = 118, s = "wd:Q5588", p = "occupation", o = "wd:Q1028181" },
+  { id = 119, s = "wd:Q868", p = "born_on", literal = "-0383-01-01T00:00:00Z" },
+  { id = 120, s = "wd:Q897", p = "symbol", literal = "Au" },
+  { id = 121, s = "wd:Q897", p = "atomic_number", literal = "79" },
+  { id = 122, s = "wd:Q1090", p = "symbol", literal = "Ag" },
+  { id = 123, s = "wd:Q1090", p = "atomic_number", literal = "47" },
+  { id = 124, s = "wd:Q7026", p = "speakers", literal = "4873396" },
+  { id = 125, s = "wd:Q17", p = "currency", o = "wd:Q8146" },
+  { id = 126, s = "wd:Q17", p = "official_language", o = "wd:Q5287" },
+  { id = 127, s = "wd:Q44210", p = "country", o = "wd:Q414" },
+  { id = 128, s = "wd:Q44210", p = "population", literal = "1329604" },
+  { id = 129, s = "wd:Q5818", p = "country", o = "wd:Q29" },
+  { id = 130, s = "wd:Q5818", p = "population", literal = "322071" },
+  { id = 131, s = "wd:Q7186", p = "born_on", literal = "1867-11-07T00:00:00Z" },
+]

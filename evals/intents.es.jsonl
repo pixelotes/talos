@@ -390,3 +390,49 @@
 {"id": "es-0394", "text": "¿quién es la autora de Nada?", "lang": "es", "intent": "entities.work", "slots": {"work": "Nada", "property": "author"}}
 {"id": "es-0395", "text": "autor de El principito", "lang": "es", "intent": "entities.work", "slots": {"work": "El principito", "property": "author"}, "tags": ["short"]}
 {"id": "es-0396", "text": "quien escribio el lazarillo de tormes", "lang": "es", "intent": "entities.work", "slots": {"work": "el lazarillo de tormes", "property": "author"}, "tags": ["no-accents"]}
+{"id": "es-0397", "text": "¿cuál es la capital de Australia?", "lang": "es", "intent": "entities.place", "slots": {"subject": "Australia", "property": "capital"}}
+{"id": "es-0398", "text": "capital de Mongolia", "lang": "es", "intent": "entities.place", "slots": {"subject": "Mongolia", "property": "capital"}, "tags": ["short"]}
+{"id": "es-0399", "text": "¿en qué país está Oporto?", "lang": "es", "intent": "entities.place", "slots": {"subject": "Oporto", "property": "country"}}
+{"id": "es-0400", "text": "¿de qué país es Mendoza?", "lang": "es", "intent": "entities.place", "slots": {"subject": "Mendoza", "property": "country"}}
+{"id": "es-0401", "text": "¿en qué provincia está Ronda?", "lang": "es", "intent": "entities.place", "slots": {"subject": "Ronda", "property": "located_in"}}
+{"id": "es-0402", "text": "¿en qué continente está Egipto?", "lang": "es", "intent": "entities.place", "slots": {"subject": "Egipto", "property": "continent"}}
+{"id": "es-0403", "text": "¿dónde desemboca el Guadalquivir?", "lang": "es", "intent": "entities.place", "slots": {"subject": "Guadalquivir", "property": "mouth"}}
+{"id": "es-0404", "text": "¿en qué mar está Creta?", "lang": "es", "intent": "entities.place", "slots": {"subject": "Creta", "property": "body_of_water"}}
+{"id": "es-0405", "text": "dime la capital de Baviera", "lang": "es", "intent": "entities.place", "slots": {"subject": "Baviera", "property": "capital"}, "tags": ["indirect"]}
+{"id": "es-0406", "text": "kual es la capital de peru", "lang": "es", "intent": "entities.place", "slots": {"subject": "peru", "property": "capital"}, "tags": ["informal", "no-accents"]}
+{"id": "es-0407", "text": "¿cuántos habitantes tiene Lyon?", "lang": "es", "intent": "entities.figure", "slots": {"subject": "Lyon", "property": "population"}}
+{"id": "es-0408", "text": "población de Bilbao", "lang": "es", "intent": "entities.figure", "slots": {"subject": "Bilbao", "property": "population"}, "tags": ["short"]}
+{"id": "es-0409", "text": "¿cuánto mide el Amazonas?", "lang": "es", "intent": "entities.figure", "slots": {"subject": "Amazonas", "property": "length"}}
+{"id": "es-0410", "text": "¿qué longitud tiene el Danubio?", "lang": "es", "intent": "entities.figure", "slots": {"subject": "Danubio", "property": "length"}}
+{"id": "es-0411", "text": "¿qué superficie tiene Islandia?", "lang": "es", "intent": "entities.figure", "slots": {"subject": "Islandia", "property": "area"}}
+{"id": "es-0412", "text": "¿cuántos kilómetros cuadrados tiene Andorra?", "lang": "es", "intent": "entities.figure", "slots": {"subject": "Andorra", "property": "area"}}
+{"id": "es-0413", "text": "¿a qué altitud está Cuenca?", "lang": "es", "intent": "entities.figure", "slots": {"subject": "Cuenca", "property": "elevation"}}
+{"id": "es-0414", "text": "¿cuántos hablantes tiene el gallego?", "lang": "es", "intent": "entities.figure", "slots": {"subject": "gallego", "property": "speakers"}}
+{"id": "es-0415", "text": "¿cuánta gente vive en Zaragoza?", "lang": "es", "intent": "entities.figure", "slots": {"subject": "Zaragoza", "property": "population"}, "tags": ["indirect"]}
+{"id": "es-0416", "text": "cuantos habitantes tiene murcia", "lang": "es", "intent": "entities.figure", "slots": {"subject": "murcia", "property": "population"}, "tags": ["no-accents"]}
+{"id": "es-0417", "text": "¿cuándo nació Frida Kahlo?", "lang": "es", "intent": "entities.life", "slots": {"subject": "Frida Kahlo", "property": "born_on"}}
+{"id": "es-0418", "text": "¿dónde nació Picasso?", "lang": "es", "intent": "entities.life", "slots": {"subject": "Picasso", "property": "born_in"}}
+{"id": "es-0419", "text": "¿cuándo murió Mozart?", "lang": "es", "intent": "entities.life", "slots": {"subject": "Mozart", "property": "died_on"}}
+{"id": "es-0420", "text": "¿dónde murió Cervantes?", "lang": "es", "intent": "entities.life", "slots": {"subject": "Cervantes", "property": "died_in"}}
+{"id": "es-0421", "text": "¿en qué año nació Darwin?", "lang": "es", "intent": "entities.life", "slots": {"subject": "Darwin", "property": "born_on"}}
+{"id": "es-0422", "text": "¿de qué nacionalidad era Chopin?", "lang": "es", "intent": "entities.life", "slots": {"subject": "Chopin", "property": "nationality"}}
+{"id": "es-0423", "text": "¿a qué se dedicaba Gaudí?", "lang": "es", "intent": "entities.life", "slots": {"subject": "Gaudí", "property": "occupation"}, "tags": ["indirect"]}
+{"id": "es-0424", "text": "fecha de nacimiento de Lorca", "lang": "es", "intent": "entities.life", "slots": {"subject": "Lorca", "property": "born_on"}, "tags": ["short"]}
+{"id": "es-0425", "text": "lugar de nacimiento de Goya", "lang": "es", "intent": "entities.life", "slots": {"subject": "Goya", "property": "born_in"}, "tags": ["short"]}
+{"id": "es-0426", "text": "en que año murio einstein", "lang": "es", "intent": "entities.life", "slots": {"subject": "einstein", "property": "died_on"}, "tags": ["no-accents"]}
+{"id": "es-0427", "text": "¿qué moneda se usa en Japón?", "lang": "es", "intent": "entities.country", "slots": {"subject": "Japón", "property": "currency"}}
+{"id": "es-0428", "text": "¿cuál es la moneda de Suiza?", "lang": "es", "intent": "entities.country", "slots": {"subject": "Suiza", "property": "currency"}}
+{"id": "es-0429", "text": "moneda de Marruecos", "lang": "es", "intent": "entities.country", "slots": {"subject": "Marruecos", "property": "currency"}, "tags": ["short"]}
+{"id": "es-0430", "text": "¿qué idioma se habla en Brasil?", "lang": "es", "intent": "entities.country", "slots": {"subject": "Brasil", "property": "official_language"}}
+{"id": "es-0431", "text": "¿cuál es la lengua oficial de Bélgica?", "lang": "es", "intent": "entities.country", "slots": {"subject": "Bélgica", "property": "official_language"}}
+{"id": "es-0432", "text": "¿qué idiomas oficiales tiene Finlandia?", "lang": "es", "intent": "entities.country", "slots": {"subject": "Finlandia", "property": "official_language"}}
+{"id": "es-0433", "text": "¿con qué moneda se paga en Polonia?", "lang": "es", "intent": "entities.country", "slots": {"subject": "Polonia", "property": "currency"}, "tags": ["indirect"]}
+{"id": "es-0434", "text": "idioma oficial de Egipto", "lang": "es", "intent": "entities.country", "slots": {"subject": "Egipto", "property": "official_language"}, "tags": ["short"]}
+{"id": "es-0435", "text": "¿cuál es el símbolo del oro?", "lang": "es", "intent": "entities.element", "slots": {"subject": "oro", "property": "symbol"}}
+{"id": "es-0436", "text": "símbolo químico del sodio", "lang": "es", "intent": "entities.element", "slots": {"subject": "sodio", "property": "symbol"}, "tags": ["short"]}
+{"id": "es-0437", "text": "¿qué número atómico tiene el carbono?", "lang": "es", "intent": "entities.element", "slots": {"subject": "carbono", "property": "atomic_number"}}
+{"id": "es-0438", "text": "número atómico del uranio", "lang": "es", "intent": "entities.element", "slots": {"subject": "uranio", "property": "atomic_number"}, "tags": ["short"]}
+{"id": "es-0439", "text": "¿cuál es el símbolo químico de la plata?", "lang": "es", "intent": "entities.element", "slots": {"subject": "plata", "property": "symbol"}}
+{"id": "es-0440", "text": "dime el número atómico del helio", "lang": "es", "intent": "entities.element", "slots": {"subject": "helio", "property": "atomic_number"}, "tags": ["indirect"]}
+{"id": "es-0441", "text": "simbolo del potasio", "lang": "es", "intent": "entities.element", "slots": {"subject": "potasio", "property": "symbol"}, "tags": ["no-accents"]}
+{"id": "es-0442", "text": "qué número atómico tiene el oxígeno", "lang": "es", "intent": "entities.element", "slots": {"subject": "oxígeno", "property": "atomic_number"}}

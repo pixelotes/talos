@@ -390,3 +390,49 @@
 {"id": "en-0394", "text": "who penned War and Peace?", "lang": "en", "intent": "entities.work", "slots": {"work": "War and Peace", "property": "author"}, "tags": ["informal"]}
 {"id": "en-0395", "text": "author of Nineteen Eighty-Four", "lang": "en", "intent": "entities.work", "slots": {"work": "Nineteen Eighty-Four", "property": "author"}, "tags": ["short"]}
 {"id": "en-0396", "text": "which writer wrote Frankenstein", "lang": "en", "intent": "entities.work", "slots": {"work": "Frankenstein", "property": "author"}}
+{"id": "en-0397", "text": "what's the capital of Canada?", "lang": "en", "intent": "entities.place", "slots": {"subject": "Canada", "property": "capital"}}
+{"id": "en-0398", "text": "capital of Kenya", "lang": "en", "intent": "entities.place", "slots": {"subject": "Kenya", "property": "capital"}, "tags": ["short"]}
+{"id": "en-0399", "text": "which country is Gdańsk in?", "lang": "en", "intent": "entities.place", "slots": {"subject": "Gdańsk", "property": "country"}}
+{"id": "en-0400", "text": "what country is Bruges in", "lang": "en", "intent": "entities.place", "slots": {"subject": "Bruges", "property": "country"}}
+{"id": "en-0401", "text": "which state is Austin in?", "lang": "en", "intent": "entities.place", "slots": {"subject": "Austin", "property": "located_in"}}
+{"id": "en-0402", "text": "what continent is Chile on?", "lang": "en", "intent": "entities.place", "slots": {"subject": "Chile", "property": "continent"}}
+{"id": "en-0403", "text": "where does the Danube flow into?", "lang": "en", "intent": "entities.place", "slots": {"subject": "Danube", "property": "mouth"}}
+{"id": "en-0404", "text": "which sea is Sicily in?", "lang": "en", "intent": "entities.place", "slots": {"subject": "Sicily", "property": "body_of_water"}}
+{"id": "en-0405", "text": "tell me the capital of Scotland", "lang": "en", "intent": "entities.place", "slots": {"subject": "Scotland", "property": "capital"}, "tags": ["indirect"]}
+{"id": "en-0406", "text": "whats the capital of norway", "lang": "en", "intent": "entities.place", "slots": {"subject": "norway", "property": "capital"}, "tags": ["informal"]}
+{"id": "en-0407", "text": "how many people live in Lisbon?", "lang": "en", "intent": "entities.figure", "slots": {"subject": "Lisbon", "property": "population"}, "tags": ["indirect"]}
+{"id": "en-0408", "text": "population of Glasgow", "lang": "en", "intent": "entities.figure", "slots": {"subject": "Glasgow", "property": "population"}, "tags": ["short"]}
+{"id": "en-0409", "text": "how long is the Thames?", "lang": "en", "intent": "entities.figure", "slots": {"subject": "Thames", "property": "length"}}
+{"id": "en-0410", "text": "what's the length of the Rhine", "lang": "en", "intent": "entities.figure", "slots": {"subject": "Rhine", "property": "length"}}
+{"id": "en-0411", "text": "what is the area of Belgium?", "lang": "en", "intent": "entities.figure", "slots": {"subject": "Belgium", "property": "area"}}
+{"id": "en-0412", "text": "how many square kilometres is Malta", "lang": "en", "intent": "entities.figure", "slots": {"subject": "Malta", "property": "area"}}
+{"id": "en-0413", "text": "how high above sea level is Denver?", "lang": "en", "intent": "entities.figure", "slots": {"subject": "Denver", "property": "elevation"}}
+{"id": "en-0414", "text": "how many speakers does Welsh have?", "lang": "en", "intent": "entities.figure", "slots": {"subject": "Welsh", "property": "speakers"}}
+{"id": "en-0415", "text": "how many inhabitants does Oslo have", "lang": "en", "intent": "entities.figure", "slots": {"subject": "Oslo", "property": "population"}}
+{"id": "en-0416", "text": "whats the population of cork", "lang": "en", "intent": "entities.figure", "slots": {"subject": "cork", "property": "population"}, "tags": ["informal"]}
+{"id": "en-0417", "text": "when was Marie Curie born?", "lang": "en", "intent": "entities.life", "slots": {"subject": "Marie Curie", "property": "born_on"}}
+{"id": "en-0418", "text": "where was Beethoven born?", "lang": "en", "intent": "entities.life", "slots": {"subject": "Beethoven", "property": "born_in"}}
+{"id": "en-0419", "text": "when did Tolstoy die?", "lang": "en", "intent": "entities.life", "slots": {"subject": "Tolstoy", "property": "died_on"}}
+{"id": "en-0420", "text": "where did Napoleon die?", "lang": "en", "intent": "entities.life", "slots": {"subject": "Napoleon", "property": "died_in"}}
+{"id": "en-0421", "text": "what year was Galileo born?", "lang": "en", "intent": "entities.life", "slots": {"subject": "Galileo", "property": "born_on"}}
+{"id": "en-0422", "text": "what nationality was Rembrandt?", "lang": "en", "intent": "entities.life", "slots": {"subject": "Rembrandt", "property": "nationality"}}
+{"id": "en-0423", "text": "what did Ada Lovelace do for a living?", "lang": "en", "intent": "entities.life", "slots": {"subject": "Ada Lovelace", "property": "occupation"}, "tags": ["indirect"]}
+{"id": "en-0424", "text": "birthplace of Mandela", "lang": "en", "intent": "entities.life", "slots": {"subject": "Mandela", "property": "born_in"}, "tags": ["short"]}
+{"id": "en-0425", "text": "date of death of Shakespeare", "lang": "en", "intent": "entities.life", "slots": {"subject": "Shakespeare", "property": "died_on"}, "tags": ["short"]}
+{"id": "en-0426", "text": "what was faradays job", "lang": "en", "intent": "entities.life", "slots": {"subject": "faradays", "property": "occupation"}, "tags": ["informal"]}
+{"id": "en-0427", "text": "what currency does Japan use?", "lang": "en", "intent": "entities.country", "slots": {"subject": "Japan", "property": "currency"}}
+{"id": "en-0428", "text": "what's the currency of Sweden", "lang": "en", "intent": "entities.country", "slots": {"subject": "Sweden", "property": "currency"}}
+{"id": "en-0429", "text": "currency of Thailand", "lang": "en", "intent": "entities.country", "slots": {"subject": "Thailand", "property": "currency"}, "tags": ["short"]}
+{"id": "en-0430", "text": "what language do they speak in Brazil?", "lang": "en", "intent": "entities.country", "slots": {"subject": "Brazil", "property": "official_language"}, "tags": ["indirect"]}
+{"id": "en-0431", "text": "what is the official language of Iran?", "lang": "en", "intent": "entities.country", "slots": {"subject": "Iran", "property": "official_language"}}
+{"id": "en-0432", "text": "what are the official languages of Canada?", "lang": "en", "intent": "entities.country", "slots": {"subject": "Canada", "property": "official_language"}}
+{"id": "en-0433", "text": "which money do they use in Hungary", "lang": "en", "intent": "entities.country", "slots": {"subject": "Hungary", "property": "currency"}, "tags": ["informal"]}
+{"id": "en-0434", "text": "official language of Kenya", "lang": "en", "intent": "entities.country", "slots": {"subject": "Kenya", "property": "official_language"}, "tags": ["short"]}
+{"id": "en-0435", "text": "what's the symbol for gold?", "lang": "en", "intent": "entities.element", "slots": {"subject": "gold", "property": "symbol"}}
+{"id": "en-0436", "text": "chemical symbol of sodium", "lang": "en", "intent": "entities.element", "slots": {"subject": "sodium", "property": "symbol"}, "tags": ["short"]}
+{"id": "en-0437", "text": "what is the atomic number of carbon?", "lang": "en", "intent": "entities.element", "slots": {"subject": "carbon", "property": "atomic_number"}}
+{"id": "en-0438", "text": "atomic number of uranium", "lang": "en", "intent": "entities.element", "slots": {"subject": "uranium", "property": "atomic_number"}, "tags": ["short"]}
+{"id": "en-0439", "text": "what is silver's chemical symbol", "lang": "en", "intent": "entities.element", "slots": {"subject": "silver", "property": "symbol"}}
+{"id": "en-0440", "text": "tell me the atomic number of helium", "lang": "en", "intent": "entities.element", "slots": {"subject": "helium", "property": "atomic_number"}, "tags": ["indirect"]}
+{"id": "en-0441", "text": "symbol for potassium", "lang": "en", "intent": "entities.element", "slots": {"subject": "potassium", "property": "symbol"}, "tags": ["short"]}
+{"id": "en-0442", "text": "whats the atomic number of oxygen", "lang": "en", "intent": "entities.element", "slots": {"subject": "oxygen", "property": "atomic_number"}, "tags": ["informal"]}

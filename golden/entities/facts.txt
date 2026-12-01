@@ -1,0 +1,79 @@
+# entities.place, entities.figure, entities.life, entities.country,
+# entities.element (docs/spec/entities.md), from the fixture
+# knowledge/test-entities.toml.
+
+Given: pack = knowledge/test-entities.toml
+Given: hint = es
+
+# Places.
+[es] U: ¿cuál es la capital de Australia?
+     T: La capital de Australia es Canberra.      → answered · entities.place · subject=Australia
+[es] U: ¿dónde desemboca el Ebro?
+     T: El río Ebro desemboca en el mar Mediterráneo.
+                                                  → answered · entities.place · subject=río Ebro
+[es] U: ¿en qué país está Lyon?
+     T: Lyon está en Francia.                     → answered · entities.place · subject=Lyon
+
+# Figures: the country tells places of one name apart; a changing figure
+# is dated.
+[es] U: ¿cuántos habitantes tiene Lyon?
+     T: Lyon (Francia) tiene 519.127 habitantes, según Wikidata (2026).
+                                                  → answered · entities.figure · subject=Lyon
+[es] U: ¿cuántos habitantes tiene Córdoba?
+     T: Córdoba (Argentina) tiene 1.329.604 habitantes, según Wikidata (2026).
+                                                  → answered · entities.figure · subject=Córdoba
+[es] U: ¿qué superficie tiene Australia?
+     T: Australia tiene una superficie de 7.688.287 km².
+                                                  → answered · entities.figure · subject=Australia
+[es] U: ¿cuánto mide el Ebro?
+     T: El río Ebro mide 930 km.                  → answered · entities.figure · subject=río Ebro
+[es] U: ¿a qué altitud está Lyon?
+     T: Lyon (Francia) está a 173 m de altitud.   → answered · entities.figure · subject=Lyon
+[es] U: ¿cuántos hablantes tiene el catalán?
+     T: El catalán tiene 4.873.396 hablantes, según Wikidata (2026).
+                                                  → answered · entities.figure · subject=catalán
+
+# Lives: a year alone before Christ; a family name finds the person.
+[es] U: ¿cuándo nació Frida Kahlo?
+     T: Frida Kahlo nació el 6 de julio de 1907.  → answered · entities.life · subject=Frida Kahlo
+[es] U: ¿a qué se dedicaba Kahlo?
+     T: Ocupación de Frida Kahlo: pintor.         → answered · entities.life · subject=Frida Kahlo
+[es] U: ¿de qué nacionalidad era Frida Kahlo?
+     T: Nacionalidad de Frida Kahlo: México.      → answered · entities.life · subject=Frida Kahlo
+[es] U: ¿cuándo nació Aristóteles?
+     T: Aristóteles nació en el 384 a. C.         → answered · entities.life · subject=Aristóteles
+[es] U: ¿cuándo murió Aristóteles?
+     T: No tengo ese dato de «Aristóteles».       → unhandled · entities.life · subject=Aristóteles
+
+# Countries and elements.
+[es] U: ¿qué moneda se usa en Japón?
+     T: La moneda de Japón es el yen.             → answered · entities.country · subject=Japón
+[es] U: ¿cuál es el símbolo del oro?
+     T: El símbolo del oro es Au.                 → answered · entities.element · subject=oro
+[es] U: número atómico de la plata
+     T: El número atómico de la plata es 47.      → answered · entities.element · subject=plata
+
+# Not held: said.
+[es] U: ¿cuál es la capital de Narnia?
+     T: No tengo ese dato de «Narnia».            → unhandled · entities.place · subject=Narnia
+
+Given: hint = en
+[en] U: what continent is Australia in?
+     T: Australia is in Oceania.                  → answered · entities.place · subject=Australia
+[en] U: where does the Ebro flow into?
+     T: The Ebro flows into the Mediterranean Sea.
+                                                  → answered · entities.place · subject=Ebro
+[en] U: how long is the Ebro?
+     T: The Ebro is 930 km long.                  → answered · entities.figure · subject=Ebro
+[en] U: where did Frida Kahlo die?
+     T: Frida Kahlo died in Coyoacán.             → answered · entities.life · subject=Frida Kahlo
+[en] U: what is the official language of Australia?
+     T: The official language of Australia is English.
+                                                  → answered · entities.country · subject=Australia
+[en] U: what's the atomic number of gold?
+     T: The atomic number of gold is 79.          → answered · entities.element · subject=gold
+
+# "Who was X" stays the encyclopedia's.
+[en] U: who was Marie Curie?
+     T: I have no network access, so I can't look that up on Wikipedia.
+                                                  → unhandled · wikipedia.about · subject=Marie Curie

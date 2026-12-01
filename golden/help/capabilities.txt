@@ -22,7 +22,7 @@
         · aprender tus propias frases para lo que ya sé hacer
         · traducir palabras y frases hechas entre español e inglés (/traduce)
         · contarte lo que dice Wikipedia sobre algo o alguien (/wiki)
-        · decir quién dirigió una película o escribió un libro
+        · datos de películas, libros, lugares, personas, lenguas y elementos químicos
         · recordar tu nombre, dónde vives y tus unidades
                                                   → answered · help.capabilities
 
@@ -40,7 +40,7 @@
         · learn your own phrases for what I can already do
         · translate words and set phrases between Spanish and English (/translate)
         · tell you what Wikipedia says about something or someone (/wiki)
-        · say who directed a film or wrote a book
+        · facts about films, books, places, people, languages and chemical elements
         · remember your name, where you live and your units
                                                   → answered · help.capabilities
 
