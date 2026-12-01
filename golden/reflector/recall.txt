@@ -1,0 +1,19 @@
+# Topic memory (docs/spec/reflector.md 6.1): instead of the bare
+# catch-all, something the user called theirs in an earlier turn comes
+# back, reflected, once.
+
+Given: hint = es
+[es] U: mi perro se llama Toby
+     T: ¿Tu perro se llama Toby? ¿Y eso?          → deflected · third-party
+[es] U: blablabla ok
+     T: Volviendo a tu perro: ¿qué más?           → deflected · recall
+[es] U: blablabla ok
+     T: No sé qué responder a eso.                → unhandled · catch-all
+
+# The same in English.
+Given: hint = en
+[en] U: my boss blah blah
+     T: Your boss blah blah? And what do you make of that?
+                                                  → deflected · third-party
+[en] U: whatever man
+     T: Back to your boss: anything else?         → deflected · recall

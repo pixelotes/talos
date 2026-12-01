@@ -183,6 +183,9 @@ pub(crate) struct Script {
     pub(crate) fillers: Vec<String>,
     /// The bare catch-all's variants.
     pub(crate) catch_all: Vec<Template>,
+    /// Instead of the catch-all, a topic the user mentioned earlier is
+    /// brought back: these replies, each with `{topic}`.
+    pub(crate) recall: Vec<Template>,
     pub(crate) noise: Vec<Template>,
     pub(crate) other_language: Vec<Template>,
     pub(crate) long_text: Vec<Template>,
@@ -203,6 +206,8 @@ struct RawScript {
     lang: String,
     fillers: Vec<String>,
     catch_all: Vec<String>,
+    #[serde(default)]
+    recall: Vec<String>,
     guards: RawGuards,
     distress: RawDistress,
     #[serde(rename = "rule", default)]
@@ -367,6 +372,14 @@ impl Script {
         if catch_all.len() < 3 {
             return Err("catch_all: needs three variants (reflector.md 6)".to_owned());
         }
+        let recall = if raw.recall.is_empty() {
+            Vec::new()
+        } else {
+            templates(&raw.recall, "recall")?
+        };
+        if recall.iter().any(|t| t.vars != ["topic"]) {
+            return Err("recall: every reply has `{topic}` and nothing else".to_owned());
+        }
         let noise = templates(&raw.guards.noise, "guards.noise")?;
         let other_language = templates(&raw.guards.other_language, "guards.other-language")?;
         let long_text = templates(&raw.guards.long_text, "guards.long-text")?;
@@ -476,6 +489,7 @@ impl Script {
             lang,
             fillers: raw.fillers,
             catch_all,
+            recall,
             noise,
             other_language,
             long_text,

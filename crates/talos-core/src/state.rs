@@ -119,6 +119,10 @@ pub(crate) struct Recent {
     /// Hashes of the last few replies, newest last: the reflector avoids
     /// saying any of them again.
     said: Vec<u64>,
+    /// What the user called theirs lately ("tu perro", "your boss"),
+    /// already reflected, newest last: the turn it was said in, and
+    /// whether it was brought back.
+    topics: Vec<(Lang, String, u32, bool)>,
 }
 
 impl Recent {
@@ -127,7 +131,34 @@ impl Recent {
         questions_in_row: 0,
         variants: BTreeMap::new(),
         said: Vec::new(),
+        topics: Vec::new(),
     };
+
+    /// How many topics a conversation keeps.
+    const TOPICS: usize = 3;
+
+    /// Notes a topic (already reflected); a topic noted again moves to the
+    /// end and may be brought back again.
+    pub(crate) fn note_topic(&mut self, lang: Lang, echo: String, turn: u32) {
+        self.topics
+            .retain(|(l, t, _, _)| !(*l == lang && *t == echo));
+        self.topics.push((lang, echo, turn, false));
+        if self.topics.len() > Self::TOPICS {
+            self.topics.remove(0);
+        }
+    }
+
+    /// The newest topic of `lang` said before `turn` and not brought back
+    /// yet, marked as brought back.
+    pub(crate) fn take_topic(&mut self, lang: Lang, turn: u32) -> Option<String> {
+        let (_, topic, _, used) = self
+            .topics
+            .iter_mut()
+            .rev()
+            .find(|(l, _, said, used)| *l == lang && *said < turn && !*used)?;
+        *used = true;
+        Some(topic.clone())
+    }
 
     /// How many replies back [`said_recently`](Self::said_recently) looks.
     const SAID: usize = 4;

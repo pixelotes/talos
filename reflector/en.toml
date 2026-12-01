@@ -24,6 +24,9 @@ fillers = [
 ]
 
 catch_all = ["I didn't understand that.", "I didn't catch that.", "I've no answer to that."]
+# Before the bare catch-all: something the user called theirs lately
+# ("my boss"), already reflected ("your boss").
+recall = ["Earlier you mentioned {topic}.", "Back to {topic}: anything else?", "And {topic}?"]
 
 [guards]
 noise = ["I didn't understand that."]

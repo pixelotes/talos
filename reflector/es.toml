@@ -27,6 +27,9 @@ fillers = [
 ]
 
 catch_all = ["No te he entendido.", "Eso no lo he pillado.", "No sé qué responder a eso."]
+# Cuando ninguna forma encaja, antes que el «no te he entendido»: algo que
+# el usuario llamó suyo («mi perro») hace poco, ya reflejado («tu perro»).
+recall = ["Antes hablabas de {topic}.", "Volviendo a {topic}: ¿qué más?", "¿Y {topic}?"]
 
 [guards]
 noise = ["No te he entendido."]

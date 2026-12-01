@@ -38,6 +38,7 @@ const KEY_CATCH_ALL: u16 = u16::MAX;
 const KEY_NOISE: u16 = u16::MAX - 1;
 const KEY_OTHER_LANGUAGE: u16 = u16::MAX - 2;
 const KEY_LONG_TEXT: u16 = u16::MAX - 3;
+const KEY_RECALL: u16 = u16::MAX - 4;
 
 /// Both scripts, compiled.
 #[derive(Debug)]
@@ -151,6 +152,7 @@ impl Reflector {
         }
 
         let sentences = sentences(&message.folded);
+        self.note_topics(lang, message, turn, state);
         if let Some(found) = self.find(lang, message, &sentences) {
             return self.reply(lang, lang, &found, conversation, turn, state);
         }
@@ -167,6 +169,33 @@ impl Reflector {
                 "noise",
                 "no word in it looks like a word",
             );
+        }
+        if !script.recall.is_empty()
+            && let Some(topic) = state.recent_mut().take_topic(lang, turn)
+        {
+            let captures = BTreeMap::from([(
+                "topic".to_owned(),
+                Reflection {
+                    echo: Ok(topic.clone()),
+                    first: false,
+                    second: false,
+                },
+            )]);
+            let (text, note) = choose(
+                (&script.recall, &[]),
+                &captures,
+                conversation,
+                turn,
+                state,
+                (lang, KEY_RECALL),
+                true,
+            );
+            return Reply {
+                text,
+                status: Status::Deflected,
+                reason: Reason::new("recall"),
+                note: format!("recall: no shape matched; brought back {topic:?}; {note}"),
+            };
         }
         let rules = script.rules.len();
         let (text, note) = choose(
@@ -187,6 +216,49 @@ impl Reflector {
                 self.script(lang.other()).rules.len(),
                 lang.other()
             ),
+        }
+    }
+
+    /// Notes what the user calls theirs ("mi perro", "my boss"): the
+    /// possessive and the next word, reflected with the echo's checks, so
+    /// that a later catch-all can bring it back (ELIZA's memory).
+    fn note_topics(
+        &self,
+        lang: Lang,
+        message: &Normalised,
+        turn: u32,
+        state: &mut ConversationState,
+    ) {
+        let folded = &message.folded;
+        // A blank first word stands for the start of the message.
+        let words: Vec<(usize, &str)> = std::iter::once((0, ""))
+            .chain(
+                folded
+                    .split(|c: char| !c.is_alphanumeric())
+                    .filter(|w| !w.is_empty())
+                    .map(|w| (w.as_ptr() as usize - folded.as_ptr() as usize, w)),
+            )
+            .collect();
+        for pair in words.windows(3) {
+            let [(_, before), (start, possessive), (at, noun)] = [pair[0], pair[1], pair[2]];
+            let ok = match lang {
+                Lang::Es => {
+                    matches!(possessive, "mi" | "mis")
+                        // "a mí", "para mí": the pronoun, not a possessive.
+                        && !matches!(before, "a" | "para" | "por" | "sin" | "segun" | "contra")
+                        && !TOPIC_STOP_ES.contains(&noun)
+                }
+                Lang::En => possessive == "my" && !TOPIC_STOP_EN.contains(&noun),
+            };
+            if !ok || noun.len() < 3 || noun.chars().any(|c| c.is_ascii_digit()) {
+                continue;
+            }
+            let fragment = message.text_of(start..at + noun.len());
+            if let Ok(echo) = self.tables(lang).reflect(fragment, None).echo
+                && echo.split_whitespace().count() == 2
+            {
+                state.recent_mut().note_topic(lang, echo, turn);
+            }
         }
     }
 
@@ -456,6 +528,18 @@ fn strip_fillers(folded: &str, mut range: Range<usize>, fillers: &[String]) -> R
     }
     range
 }
+
+/// Words after "mi"/"mis" that do not make a topic to bring back.
+const TOPIC_STOP_ES: &[&str] = &[
+    "me", "te", "se", "nos", "lo", "la", "le", "que", "no", "ya", "y", "o", "tambien", "mismo",
+    "misma", "mismos", "mismas", "opinion", "parecer", "vida", "cabeza", "culpa", "caso", "parte",
+    "manera", "forma", "nombre", "ciudad", "lugar", "unidades",
+];
+/// Words after "my" that do not make a topic to bring back.
+const TOPIC_STOP_EN: &[&str] = &[
+    "own", "self", "god", "gosh", "goodness", "opinion", "mind", "life", "head", "fault", "bad",
+    "way", "turn", "best", "name", "city", "location", "units", "dear",
+];
 
 /// Picks a variant (docs/spec/reflector.md 6): a pure function of the
 /// conversation and the turn number, skipping the variant this rule used

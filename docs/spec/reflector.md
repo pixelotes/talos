@@ -1327,6 +1327,26 @@ conversation and the turn number, never chance. On top of that:
 
 ---
 
+
+### 6.1 Topic memory
+
+When no shape matches and the reflector would give the bare catch-all, it
+first brings back something the user called theirs in an **earlier** turn
+of the conversation ("mi perro…", "my boss…"): the possessive and the next
+word, reflected with the echo's rules (section 3), so "mi perro" comes back
+as "tu perro". Replies are in the script's `recall` list, each with
+`{topic}` ("Volviendo a {topic}: ¿qué más?", "And {topic}?"); the status is
+`deflected` and the reason `recall`. This is ELIZA's MEMORY mechanism: it
+echoes the user's words and claims no understanding (substitution test).
+
+- Each topic comes back at most once; the conversation keeps the last three.
+- A topic said in the same message is never brought back by it.
+- Pronoun uses ("a mí", "para mí") and words that make no topic ("mi
+  opinión", "my mind", "my own") are not noted; nor is anything the echo
+  rules block.
+- Guards (noise, other language, long text) and `unknown-fact` are not
+  replaced: only the bare catch-all is.
+
 ## 7. How the reflector is measured
 
 The measure is the **catch-all rate**: the share of turns, in the stand-alone
