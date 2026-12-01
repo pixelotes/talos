@@ -37,6 +37,8 @@ pub(crate) struct Row {
     /// Tagged `in-spec`: the text also appears in the specification, so
     /// manifest authors have seen it and the row is not held out.
     pub(crate) in_spec: bool,
+    /// The row's `tags` (`typo`, `indirect`, …), for the diagnosis.
+    pub(crate) tags: Vec<String>,
 }
 
 /// What the engine did with a row.
@@ -135,6 +137,71 @@ pub(crate) struct LangReport {
     pub(crate) lang: Lang,
     pub(crate) rules: Scores,
     pub(crate) classifier: Scores,
+    /// Why the classifier engine missed the rows of built intents.
+    pub(crate) diagnosis: Diagnosis,
+}
+
+/// Why the rows of built intents were missed, by kind of miss, by
+/// confusion pair and by tag: counts and intent names only, never a phrase.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub(crate) struct Diagnosis {
+    /// Kind of miss → rows.
+    pub(crate) causes: BTreeMap<&'static str, usize>,
+    /// (label, what was recognised or ranked first) → rows.
+    pub(crate) confusions: BTreeMap<(String, String), usize>,
+    /// Tag → rows and hits.
+    pub(crate) tags: BTreeMap<String, Count>,
+}
+
+/// Diagnoses the rows of built `intents` on `engine`.
+pub(crate) fn diagnose(engine: &Engine, rows: &[Row], intents: &BTreeSet<String>) -> Diagnosis {
+    use talos_core::classifier::Decision;
+    let mut d = Diagnosis::default();
+    for row in rows {
+        let Some(label) = row.intent.as_ref().filter(|l| intents.contains(*l)) else {
+            continue;
+        };
+        let conversation = ConvId::new(format!("diag-{}", row.id));
+        let outcome = engine.respond(
+            Turn::new(row.text.clone(), conversation.clone(), fixed_now())
+                .with_lang(Some(row.lang)),
+        );
+        engine.end(&conversation);
+        let got = outcome.intent.as_ref().map(|i| i.as_str().to_owned());
+        let hit = got.as_deref() == Some(label.as_str());
+        let mut tags = row.tags.clone();
+        tags.push("(all)".to_owned());
+        for tag in tags {
+            let c = d.tags.entry(tag).or_default();
+            c.rows += 1;
+            c.hits += usize::from(hit);
+        }
+        if hit {
+            continue;
+        }
+        let verdict = engine.classifiers().recognise(
+            row.lang,
+            &talos_core::normalise::normalise(&row.text).folded,
+        );
+        let top = verdict.ranked().first().map_or_default(|(c, _)| c.clone());
+        let cause = match (&got, verdict.decision()) {
+            (Some(_), _) if (outcome.confidence - 1.0).abs() < f32::EPSILON => "rule: wrong intent",
+            (Some(_), _) => "classifier: wrong intent accepted",
+            (None, Decision::OutOfScope) => "classifier: out-of-scope ranked first",
+            (None, _) if top != *label => "classifier: other intent first, not accepted",
+            (None, Decision::BelowThreshold) => "classifier: right, below threshold",
+            (None, Decision::NarrowMargin) => "classifier: right, narrow margin",
+            (None, Decision::Doubtful) => "classifier: right, asked to confirm",
+            (None, Decision::SideEffects) => "classifier: right, side effects",
+            (None, Decision::Accepted) => "classifier: right, accepted, handler gave up",
+            (None, Decision::Off(_)) => "classifier: off",
+        };
+        *d.causes.entry(cause).or_default() += 1;
+        *d.confusions
+            .entry((label.clone(), got.unwrap_or_else(|| format!("({top})"))))
+            .or_default() += 1;
+    }
+    d
 }
 
 /// The whole report.
@@ -181,6 +248,15 @@ pub(crate) fn parse_rows(text: &str, file: &str) -> Result<Vec<Row>, String> {
                 .get("tags")
                 .and_then(Json::as_array)
                 .is_some_and(|tags| tags.iter().any(|t| t.as_str() == Some("in-spec"))),
+            tags: value
+                .get("tags")
+                .and_then(Json::as_array)
+                .map_or_default(|tags| {
+                    tags.iter()
+                        .filter_map(Json::as_str)
+                        .map(str::to_owned)
+                        .collect()
+                }),
         });
     }
     Ok(rows)
@@ -337,6 +413,11 @@ fn scores(
 ///
 /// A battery that cannot be read or parsed.
 pub(crate) fn run(classified: &Engine, rules: &Engine, dir: &Path) -> Result<Report, String> {
+    let built: BTreeSet<String> = classified
+        .skills()
+        .iter()
+        .flat_map(|m| m.intents.iter().map(|i| i.id.to_string()))
+        .collect();
     let languages = LANGS
         .iter()
         .map(|&lang| {
@@ -347,6 +428,7 @@ pub(crate) fn run(classified: &Engine, rules: &Engine, dir: &Path) -> Result<Rep
             let (intents, reject) = (parse("intents")?, parse("reject")?);
             let conversations = read(dir, "conversations", lang)?;
             Ok(LangReport {
+                diagnosis: diagnose(classified, &intents, &built),
                 lang,
                 rules: scores(rules, &intents, &reject, conversations.as_deref(), lang)?,
                 classifier: scores(
@@ -371,11 +453,7 @@ pub(crate) fn run(classified: &Engine, rules: &Engine, dir: &Path) -> Result<Rep
     };
     Ok(Report {
         skills: classified.skills().iter().map(|m| m.id.clone()).collect(),
-        intents: classified
-            .skills()
-            .iter()
-            .flat_map(|m| m.intents.iter().map(|i| i.id.to_string()))
-            .collect(),
+        intents: built,
         model,
         languages,
     })
@@ -521,6 +599,14 @@ pub(crate) fn render_text(report: &Report) -> String {
         if let (Some(ca), Some(cb)) = (a.conversations, b.conversations) {
             render_conversations(&mut out, l, ca, cb);
         }
+        render_per_intent(&mut out, l, a, b);
+        render_diagnosis(&mut out, l, &r.diagnosis);
+    }
+    out
+}
+
+fn render_per_intent(out: &mut String, l: Lang, a: &Scores, b: &Scores) {
+    {
         let _ = writeln!(
             out,
             "[{l}] per intent, worst first (with the classifier):\n      {:<28} {:>5} {:>11} {:>11}",
@@ -542,7 +628,28 @@ pub(crate) fn render_text(report: &Report) -> String {
             );
         }
     }
-    out
+}
+
+fn render_diagnosis(out: &mut String, l: Lang, d: &Diagnosis) {
+    let _ = writeln!(out, "[{l}] misses of built intents, by cause:");
+    let mut causes: Vec<_> = d.causes.iter().collect();
+    causes.sort_by(|a, b| b.1.cmp(a.1).then(a.0.cmp(b.0)));
+    for (cause, n) in causes {
+        let _ = writeln!(out, "      {n:>4}  {cause}");
+    }
+    let _ = writeln!(
+        out,
+        "[{l}] confusions (label → recognised, or (ranked first)):"
+    );
+    let mut pairs: Vec<_> = d.confusions.iter().collect();
+    pairs.sort_by(|a, b| b.1.cmp(a.1).then(a.0.cmp(b.0)));
+    for ((label, got), n) in pairs {
+        let _ = writeln!(out, "      {n:>4}  {label} → {got}");
+    }
+    let _ = writeln!(out, "[{l}] accuracy by tag:");
+    for (tag, c) in &d.tags {
+        let _ = writeln!(out, "      {tag:<12} {:>4} rows {}", c.rows, ratio(*c));
+    }
 }
 
 fn scores_json(s: &Scores, intents: &BTreeSet<String>) -> Json {
@@ -639,6 +746,7 @@ mod tests {
             kind: None,
             status: None,
             in_spec: false,
+            tags: Vec::new(),
         }
     }
 
@@ -651,6 +759,7 @@ mod tests {
             kind: Some(kind.to_owned()),
             status: Some(status.to_owned()),
             in_spec: false,
+            tags: Vec::new(),
         }
     }
 
@@ -762,6 +871,7 @@ mod tests {
                 lang: Lang::En,
                 rules: scores(false),
                 classifier: scores(true),
+                diagnosis: Diagnosis::default(),
             }],
         };
         let text = render_text(&report);
