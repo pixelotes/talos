@@ -94,6 +94,10 @@ command = { es = "/calc", en = "/calc", slot = "expression", sentence = true }
 
   [[intent.pattern]]
   lang = "es"
+  regex = '''^[¿¡\s]*(?<expression>(?:(?:el\s+)?resultado\s+de\s+(?:(?:dividir|multiplicar)\s+)?|(?:divide|dividir|divideme|multiplica|multiplicar|multiplicame)\s+)\S.*?)[\s=?.!]*$'''
+
+  [[intent.pattern]]
+  lang = "es"
   regex = '''^[¿¡\s]*(?:calcula(?:me)?|calcular|haz\s+una\s+cuenta)[\s?.!]*$'''
 
   [[intent.pattern]]
@@ -103,6 +107,10 @@ command = { es = "/calc", en = "/calc", slot = "expression", sentence = true }
   [[intent.pattern]]
   lang = "en"
   regex = '''^[\s¿]*(?<expression>[-+(]*\s*(?:\d|(?:sqrt|square\s+root|cube\s+root|(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion|half|zero))\b).*?)[\s=?.!]*$'''
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^[\s¿]*(?<expression>(?:(?:the\s+)?result\s+of\s+(?:(?:dividing|multiplying)\s+)?|(?:divide|multiply)\s+)\S.*?)[\s=?.!]*$'''
 
   [[intent.pattern]]
   lang = "en"
@@ -223,7 +231,7 @@ courtesy = false
 
   [[intent.pattern]]
   lang = "es"
-  regex = '''^[¿¡\s]*(?:(?:cuanto\s+(?:es|son|seria|da|vale)|calcula(?:me)?|dime|cual\s+es)\s+)?(?:el\s+|un\s+)?(?<percent>\d[\d.,]*)\s*(?:%|por\s*ciento)\s+(?:de|del)\s+(?<amount>-?\d[\d.,]*)[\s?.!]*$'''
+  regex = '''^[¿¡\s]*(?:(?:cuanto\s+(?:es|son|seria|da|vale)|calcula(?:me)?|dime|cual\s+es)\s+)?(?:el\s+|un\s+)?(?<percent>\d[\d.,]*)\s*(?:%|por\s*cien(?:to)?)\s+(?:de|del)\s+(?<amount>-?\d[\d.,]*)[\s?.!]*$'''
   slots = { shape = "of" }
 
   [[intent.pattern]]

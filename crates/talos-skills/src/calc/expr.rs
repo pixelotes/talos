@@ -313,6 +313,8 @@ fn read_number(token: &str, lang: Lang, notes: &mut Vec<Note>) -> Result<Rat, Fa
 /// Words that are not numbers or operators stay `Word`s and end the
 /// expression; operator phrases and number-word runs become tokens.
 fn merge_words(raw: &[Tok], lang: Lang) -> Result<Vec<Tok>, Failure> {
+    let lead = lead_in(raw);
+    let raw = lead.as_slice();
     let mut out = Vec::with_capacity(raw.len());
     let mut i = 0;
     while i < raw.len() {
@@ -333,6 +335,49 @@ fn merge_words(raw: &[Tok], lang: Lang) -> Result<Vec<Tok>, Failure> {
         }
     }
     Ok(out)
+}
+
+/// Drops a lead-in that only frames the sum ("cuánto es", "the result
+/// of") and reads a leading verb ("divide 30 entre 6", "multiply 7 by 8"):
+/// the verb goes, and the first "by"/"entre"/"por" after it becomes its
+/// operator.
+fn lead_in(raw: &[Tok]) -> Vec<Tok> {
+    let word = |i: usize| word_at(raw, i);
+    let mut i = 0;
+    loop {
+        let skip = match (word(i), word(i + 1), word(i + 2)) {
+            ("cuanto" | "cuantos" | "cuantas", "es" | "son" | "da" | "seria" | "vale", _)
+            | ("how", "much", _)
+            | ("what", "is", _)
+            | ("resultado" | "result", "de" | "of", _) => 2,
+            ("whats" | "is" | "es" | "son", _, _) => 1,
+            ("el" | "the", "resultado" | "result", "de" | "of") => 3,
+            _ => 0,
+        };
+        if skip == 0 {
+            break;
+        }
+        i += skip;
+    }
+    let op = match word(i) {
+        "divide" | "dividir" | "divideme" | "divida" | "dividing" => Some(Tok::Slash),
+        "multiplica" | "multiplicar" | "multiplicame" | "multiplique" | "multiply"
+        | "multiplying" => {
+            Some(Tok::Star)
+        }
+        _ => None,
+    };
+    let mut out: Vec<Tok> = raw[i..].to_vec();
+    if let Some(op) = op {
+        out.remove(0);
+        if let Some(at) = out
+            .iter()
+            .position(|t| matches!(t, Tok::Word(w) if w == "by" || w == "entre" || w == "por"))
+        {
+            out[at] = op;
+        }
+    }
+    out
 }
 
 fn word_at(toks: &[Tok], i: usize) -> &str {
@@ -861,6 +906,10 @@ mod tests {
         assert_eq!(es("tres por cuatro"), "3*4");
         assert_eq!(es("10 entre 4"), "10/4");
         assert_eq!(es("10 dividido por 4"), "10/4");
+        assert_eq!(es("divide 10 entre 4"), "10/4");
+        assert_eq!(es("el resultado de dividir 10 por 4"), "10/4");
+        assert_eq!(es("multiplica 6 por 7"), "6*7");
+        assert_eq!(es("cuánto es 10 entre 4"), "10/4");
         assert_eq!(es("5 mas 3 menos 1"), "5+3-1");
         assert_eq!(es("2 elevado a 10"), "2^10");
         assert_eq!(es("9 al cuadrado"), "9^2");
@@ -872,6 +921,9 @@ mod tests {
         assert_eq!(es("un billón entre mil"), "1000000000000/1000");
         assert_eq!(en("three times four"), "3*4");
         assert_eq!(en("100 divided by 8"), "100/8");
+        assert_eq!(en("divide 100 by 8"), "100/8");
+        assert_eq!(en("the result of 100 divided by 8"), "100/8");
+        assert_eq!(en("multiply 6 by 7"), "6*7");
         assert_eq!(en("2 to the power of 8"), "2^8");
         assert_eq!(en("9 squared"), "9^2");
         assert_eq!(en("27 cubed"), "27^3");
