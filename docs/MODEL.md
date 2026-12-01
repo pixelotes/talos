@@ -97,8 +97,11 @@ engine) trains both models and writes them to `models/`. A few seconds.
   accuracy, wrong and missed intents, out-of-scope accepted, language
   decisions), and `--cv 5 --misses` lists the training phrases it got wrong.
   Flags (`--l2`, `--threshold`, `--margin`, `--prune`, `--balance`,
-  `--min-n`, …) override the shipped parameters for experiments; the shipped
+  `--min-n`, `--seed`, …) override the shipped parameters for experiments; the shipped
   ones are `Params::intent()` and `Params::language()` in `tools/train`.
+- **Seed noise.** The visiting order alone moves the batteries by about a
+  point: adding a few examples reshuffles it. Compare corpus changes by the
+  mean of several `--seed`s (1–5), not by one run.
 
 ## 4. Acceptance
 

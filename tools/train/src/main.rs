@@ -77,6 +77,7 @@ fn options() -> Result<Options, String> {
             "--max-n" => p.features.max_n = value(&mut args, &arg)?,
             "--no-words" => p.features.words = false,
             "--no-pairs" => p.features.word_pairs = false,
+            "--seed" => p.seed = value(&mut args, &arg)?,
             other => return Err(format!("unknown argument `{other}`")),
         }
     }

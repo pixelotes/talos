@@ -44,7 +44,8 @@ priority = 70
 courtesy = false
 
   [intent.examples]
-  es = ["me llamo Raúl", "mi nombre es Ana", "llámame Rulo", "soy Marta", "puedes llamarme Pepe",
+  es = [
+    "quiero que recuerdes mi ciudad", "quiero que guardes dónde vivo", "quiero que apuntes mi nombre", "me gustaría que recordaras cómo me llamo", "guárdate mi ciudad", "ten en cuenta dónde vivo", "memoriza mi nombre", "quédate con mi nombre", "guarda mis unidades", "toma nota de dónde vivo","me llamo Raúl", "mi nombre es Ana", "llámame Rulo", "soy Marta", "puedes llamarme Pepe",
     "vivo en Sevilla", "estoy en Valencia", "mi ciudad es Bilbao", "recuerda que vivo en Madrid",
     "ahora vivo en Barcelona", "me he mudado a Granada", "prefiero unidades métricas",
     "uso el sistema métrico", "prefiero millas", "prefiero grados fahrenheit", "usa el sistema imperial",
@@ -72,7 +73,8 @@ courtesy = false
     "por cierto, vivo en Bilbao", "llámame jefa", "vivo en Valencia", "estoy en Londres ahora",
     "para que lo sepas, vivo en Alicante", "cámbiame a grados celsius", "por cierto, me llamo Diego",
     "quiero que uses kilómetros conmigo"]
-  en = ["my name is Sam", "call me Sammy", "I'm Alex", "you can call me Jo", "my name's Chris",
+  en = [
+    "I want you to remember my name", "I'd like you to save where I live", "please keep my name", "keep my location", "hold on to my name", "make a note of where I live", "I want you to store my city", "please save my units", "memorise my name", "keep track of where I live","my name is Sam", "call me Sammy", "I'm Alex", "you can call me Jo", "my name's Chris",
     "I live in Bristol", "I'm in New York", "my city is Leeds", "remember that I live in Leeds",
     "I moved to Edinburgh", "set my location to Bristol", "I prefer metric", "use imperial units please",
     "I use miles", "I prefer Fahrenheit", "remember my name", "set my units", "remember where I live",
@@ -587,7 +589,8 @@ priority = 74
 courtesy = false
 
   [intent.examples]
-  es = ["olvida mi nombre", "borra mi ciudad", "ya no vivo en Sevilla", "olvídate de mí",
+  es = [
+    "olvida las unidades que uso","olvida mi nombre", "borra mi ciudad", "ya no vivo en Sevilla", "olvídate de mí",
     "borra todo lo que sabes de mí", "olvida todo lo que sabes de mí", "ya no quiero que recuerdes mis unidades",
     "olvídame", "borra mi nombre porfa", "olvida", "olvida dónde vivo", "olvida mis unidades",
     "elimina mi nombre", "borra mis datos", "borra mis preferencias", "olvida lo que sabes de mí",
@@ -605,7 +608,8 @@ courtesy = false
     "olvida mis datos", "resetea mis preferencias", "borra mi información, por favor", "olvida dónde estoy",
     "olvida lo de mis unidades", "olvida las unidades que te dije", "me he ido de Sevilla, olvida mi ciudad",
     "deja de guardar mi nombre", "quiero borrar mis datos"]
-  en = ["forget my name", "delete my location", "forget everything about me", "clear my preferences",
+  en = [
+    "clear my units","forget my name", "delete my location", "forget everything about me", "clear my preferences",
     "stop remembering my units", "I don't live in Bristol any more", "please forget my name", "forget",
     "forget where I live", "forget my units", "delete my name", "erase my name", "forget me",
     "remove my city", "clear my data", "delete everything you know about me", "forget all about me",

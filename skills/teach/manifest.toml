@@ -358,7 +358,8 @@ priority = 76
 courtesy = false
 
   [intent.examples]
-  es = ["olvida lo de «tira»", "olvida la frase «tira»", "olvida «flip it»", "borra la frase «la de Tokio»",
+  es = [
+    "olvida todos mis atajos", "borra mis atajos", "quita el atajo que te enseñé","olvida lo de «tira»", "olvida la frase «tira»", "olvida «flip it»", "borra la frase «la de Tokio»",
     "olvida todo lo que te he enseñado", "olvida todas las frases", "borra todas las frases que te enseñé",
     "olvídate de lo de «sorpréndeme»", "quita la frase «peli»", "ya no quiero la frase «tira»",
     "borra lo de «dado»", "olvida la expresión «la de seis cuerdas»", "elimina la frase «moneda»",
@@ -384,7 +385,8 @@ courtesy = false
     "ya no es cierto que el cielo sea rojo, bórralo", "anula el atajo «hora»",
     "descarta la frase «dado»", "quita lo que te enseñé de «tira»",
     "deja de recordar la frase «suerte»", "borra esa expresión que te di"]
-  en = ["forget \"flip it\"", "forget the phrase \"tira\"", "delete the phrase \"tokyo?\"", "forget everything I taught you",
+  en = [
+    "delete my shortcuts", "remove the shortcut I taught you","forget \"flip it\"", "forget the phrase \"tira\"", "delete the phrase \"tokyo?\"", "forget everything I taught you",
     "forget all my phrases", "delete all the phrases I taught you", "remove the phrase \"hit me\"", "forget about \"wisdom\"",
     "drop \"six-string\"", "I don't want the phrase \"flip it\" any more", "forget my phrase \"today?\"",
     "please forget \"flip it\"", "delete \"hit me\"", "forget all the phrases", "clear my phrases",
