@@ -453,6 +453,25 @@ Spanish descriptions (§2.3.2) by `talos-pack wordnet`
 the built pack are not committed; the Wikidata snapshot, a CC0 export,
 is (`knowledge/sources/`).
 
+### The works pack
+
+The first entities pack (ADR 0019, docs/spec/entities.md): films with their
+directors, literary works with their authors, from a Wikidata snapshot.
+
+```sh
+python3 -I knowledge/sources/export-works.py DIR        # the snapshot (~20 s, ~5 MB, QLever)
+cargo run --release -p talos-pack -- works DIR          # → target/packs/works.talospack (~27 MB, ~2 s)
+cargo run -p talos -- packs check target/packs/works.talospack
+```
+
+`talos-pack works` reads the three files strictly, writes a pack source
+(`role = "entities"`, parts of speech `name` and `alias`) and builds it with
+`build_file`, so the same snapshot gives the same bytes. To install it, copy
+`works.talospack` and `works.NOTICE` into the data directory's `packs/`. An
+entities pack is attached apart from the concept stores: only the entity
+queries (`knowledge/entities.rs`) read it, so a title is never a sense of a
+word. The golden files use the fixture `knowledge/test-works.toml`.
+
 ### The vocabulary pack
 
 **Getting the sources** (once; about 23 MB). Put the four files in one
