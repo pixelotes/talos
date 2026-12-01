@@ -104,6 +104,16 @@ manifests, as the independence rule asks.
 skill), teaching or correcting them, prose descriptions, updating a pack
 from the network at run time.
 
+## Amendment (2026-12-01)
+
+At the owner's request the selection also takes chemical elements,
+languages, rivers, islands, first- and second-level administrative
+divisions and municipalities (the latter two with an article in the Spanish
+Wikipedia, every municipality of Spain included). Measured in the spike's
+second pass: 112 800 entities, a 56.7 MB pack (18.8 MB compressed). That is
+over the 40 MB budget above; the budget, or the thresholds, are for the
+owner to settle before the builder is written.
+
 ## Consequences
 
 - Talos answers a large class of factual questions offline, with no change

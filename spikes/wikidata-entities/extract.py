@@ -27,8 +27,11 @@ PREFIX wdt: <http://www.wikidata.org/prop/direct/>
 PREFIX wikibase: <http://wikiba.se/ontology#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX schema: <http://schema.org/>
 """
 UA = "TalosSpike/0.1 (offline assistant research prototype)"
+
+ESWIKI = "?article schema:about ?x ; schema:isPartOf <https://es.wikipedia.org/> ."
 
 # group: (selection triple patterns, min sitelinks, properties, page key)
 GROUPS = {
@@ -38,6 +41,23 @@ GROUPS = {
     "person": ("?x wdt:P31 wd:Q5 .", 40, ["P569", "P570", "P19", "P27", "P106"]),
     "book": ("?x wdt:P31 wd:Q7725634 .", 10, ["P50", "P577"]),
     "film": ("?x wdt:P31 wd:Q11424 .", 20, ["P57", "P577"]),
+    # Added at the owner's request (2026-12-01).
+    "element": ("?x wdt:P31 wd:Q11344 ; wdt:P1086 ?z .", 0,
+                ["P246", "P1086", "P2067", "P61", "P575"]),
+    "language": ("VALUES ?cls { wd:Q1288568 wd:Q33742 wd:Q34770 } ?x wdt:P31 ?cls .", 30,
+                 ["P17", "P1098", "P218", "P279", "P282"]),
+    "river": ("?x wdt:P31 wd:Q4022 .", 20, ["P403", "P2043", "P17", "P885"]),
+    "island": ("?x wdt:P31 wd:Q23442 .", 20, ["P17", "P2046", "P206", "P1082"]),
+    # Administrative divisions and municipalities, with an article in the
+    # Spanish Wikipedia (sitelinks alone favour bot-made wikis).
+    "admin1": ("?x wdt:P31/wdt:P279* wd:Q10864048 . " + ESWIKI, 0,
+               ["P17", "P36", "P1082", "P2046"]),
+    "admin2": ("?x wdt:P31/wdt:P279* wd:Q12357832 . " + ESWIKI, 20,
+               ["P17", "P36", "P131", "P1082", "P2046"]),
+    "municipality": ("?x wdt:P31/wdt:P279* wd:Q15284 . " + ESWIKI, 40,
+                     ["P17", "P131", "P1082", "P2046", "P2044"]),
+    "municipality_es": ("?x wdt:P31/wdt:P279* wd:Q15284 ; wdt:P17 wd:Q29 . " + ESWIKI, 0,
+                        ["P17", "P131", "P1082", "P2046", "P2044"]),
 }
 
 

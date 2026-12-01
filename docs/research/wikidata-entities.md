@@ -89,6 +89,51 @@ RAM.
    volatile properties (office holders) left out.
 7. **Licence.** Wikidata is CC0: the pack can ship without obligations.
 
+## Second pass: more kinds (2026-12-01, at the owner's request)
+
+Added to the same stand-in pack, which now keeps every kind an entity has
+(Australia is a country and a city; Mallorca an island and a city):
+
+| Group | Selection | Entities | Properties |
+|---|---|---|---|
+| element | chemical element with an atomic number | 164 | symbol, atomic number, mass, discoverer, discovery date |
+| language | living or natural language, ≥ 30 sitelinks | 617 | countries, speakers, ISO 639-1, family, script |
+| river | river, ≥ 20 sitelinks | 2 044 | mouth, length, countries, source |
+| island | island, ≥ 20 sitelinks | 1 511 | country, area, body of water, population |
+| admin1 | first-level division (`P31/P279*` `Q10864048`), with a Spanish Wikipedia article | 4 354 | country, capital, population, area |
+| admin2 | second-level division (`Q12357832`), Spanish article, ≥ 20 sitelinks | 21 872 | country, capital, located in, population, area |
+| municipality | municipality (`Q15284`), Spanish article, ≥ 40 sitelinks | 39 905 | country, located in, population, area, elevation |
+| municipality_es | every municipality of Spain with a Spanish article | 8 345 | the same |
+
+Sitelinks alone are a poor popularity signal for municipalities: French and
+Italian communes have articles in many bot-made wikis (88 043
+municipalities have ≥ 30 sitelinks). Requiring an article in the Spanish
+Wikipedia keeps the selection close to what a Spanish speaker asks about.
+
+| Measure | First pass | With elements, languages, rivers, islands | With divisions and municipalities |
+|---|---|---|---|
+| Distinct entities | 50 692 | 55 028 | **112 800** (14 962 in more than one group) |
+| Pack | 27.6 MB | 29.6 MB | **56.7 MB** (437 bytes per entity) |
+| `zstd -19` | 9.1 MB | 9.8 MB | **18.8 MB** |
+| Names shared by several entities | 2.7 % | 2.9 % | 3.6 % (US counties: "condado de Washington" 30; French communes: "Saint-Pierre" 35) |
+| Lookup, warm | 6 µs | 7 µs | 8 µs |
+
+Samples: oro → Au; hierro → 26; helio → Lockyer, Janssen, Ramsay; euskera →
+Francia, España; Nilo → 6 650 km; Tajo → España, Portugal; Madeira →
+capital Funchal; Texas → Austin; Baviera → Múnich; Ronda → provincia de
+Málaga; Cangas de Onís → 87 m. Shared names resolve to the most linked
+reading: "Lugo" and "Albacete" give the city, with the province second
+("provincia de Lugo" names the province). The Ebro flows into the
+Mediterranean, which no group holds: the label-only tier is needed for seas
+too.
+
+The divisions and municipalities double the pack. 56.7 MB is above the
+40 MB budget of ADR 0019; its cost is disk (memory stays at a 256 KB page
+cache per pack). Ways back under it, if wanted: second-level divisions at
+≥ 30 sitelinks, municipalities at ≥ 60 outside Spain, Spanish and English
+names only (no other aliases), or two packs (entities and places) so that
+either can be installed alone.
+
 ## Recommendation
 
 Feasible and cheap at run time. Worth an ADR when taken up, settling:

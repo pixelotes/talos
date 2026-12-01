@@ -40,10 +40,12 @@ def main() -> None:
     db = sqlite3.connect(db_path)
     db.executescript("""
         PRAGMA page_size = 4096;
-        CREATE TABLE entity (id INTEGER PRIMARY KEY, kind TEXT, rank INTEGER,
+        CREATE TABLE entity (id INTEGER PRIMARY KEY, rank INTEGER,
                              label_es TEXT, label_en TEXT);
+        CREATE TABLE kind (entity INTEGER, kind TEXT, PRIMARY KEY (entity, kind)) WITHOUT ROWID;
         CREATE TABLE name (form TEXT, lang TEXT, entity INTEGER, alias INTEGER);
         CREATE TABLE claim (entity INTEGER, prop INTEGER, value TEXT);
+        CREATE INDEX claim_entity ON claim (entity, prop);
     """)
     names = defaultdict(set)
     by_group = Counter()
@@ -57,8 +59,20 @@ def main() -> None:
             labelled[(e["group"], "es")] += 1
         if e["label"]["en"]:
             labelled[(e["group"], "en")] += 1
-        db.execute("INSERT OR IGNORE INTO entity VALUES (?,?,?,?,?)",
-                   (n, e["group"], e["sitelinks"], e["label"]["es"], e["label"]["en"]))
+        # An entity may be in several groups (Australia: country and city;
+        # Mallorca: island and city): it keeps every kind, names and claims
+        # once.
+        db.execute("INSERT OR IGNORE INTO kind VALUES (?,?)", (n, e["group"]))
+        if db.execute("SELECT 1 FROM entity WHERE id = ?", (n,)).fetchone():
+            for p, vals in e["claims"].items():
+                props[(e["group"], p)] += 1
+                for v in vals:
+                    if not db.execute("SELECT 1 FROM claim WHERE entity=? AND prop=? AND value=?",
+                                      (n, int(p[1:]), v)).fetchone():
+                        db.execute("INSERT INTO claim VALUES (?,?,?)", (n, int(p[1:]), v))
+            continue
+        db.execute("INSERT INTO entity VALUES (?,?,?,?)",
+                   (n, e["sitelinks"], e["label"]["es"], e["label"]["en"]))
         for lang in ("es", "en"):
             forms = [(e["label"][lang], 0)] + [(a, 1) for a in e["aliases"][lang]]
             for form, alias in forms:
@@ -75,7 +89,6 @@ def main() -> None:
                 db.execute("INSERT INTO claim VALUES (?,?,?)", (n, int(p[1:]), v))
     db.executescript("""
         CREATE INDEX name_form ON name (form, lang);
-        CREATE INDEX claim_entity ON claim (entity, prop);
     """)
     db.commit()
     db.execute("VACUUM")
