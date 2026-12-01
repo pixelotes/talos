@@ -170,7 +170,7 @@ impl Reflector {
         }
         let rules = script.rules.len();
         let (text, note) = choose(
-            &script.catch_all,
+            (&script.catch_all, &[]),
             &BTreeMap::new(),
             conversation,
             turn,
@@ -285,8 +285,17 @@ impl Reflector {
         }
         let key = u16::try_from(index).unwrap_or(KEY_LONG_TEXT - 1);
         let thin = rule.status == Status::Deflected;
+        // The neutral replies of the other rules of this shape fit this
+        // sentence too: a reserve for when this rule's were all said lately.
+        let spare: Vec<Template> = self
+            .script(lang)
+            .rules
+            .iter()
+            .filter(|r| r.shape == rule.shape && !std::ptr::eq(*r, rule))
+            .flat_map(|r| r.replies.iter().filter(|t| t.is_neutral()).cloned())
+            .collect();
         let (text, chosen) = choose(
-            &rule.replies,
+            (&rule.replies, &spare),
             &captures,
             conversation,
             turn,
@@ -314,7 +323,7 @@ fn guard(
     why: &str,
 ) -> Reply {
     let (text, note) = choose(
-        templates,
+        (templates, &[]),
         &BTreeMap::new(),
         conversation,
         turn,
@@ -454,7 +463,7 @@ fn strip_fillers(folded: &str, mut range: Range<usize>, fillers: &[String]) -> R
 /// that ended in a question, one without. Replies whose echo is blocked
 /// are left out. Returns the text and a note for the trace.
 fn choose(
-    templates: &[Template],
+    (templates, spare): (&[Template], &[Template]),
     captures: &BTreeMap<String, Reflection>,
     conversation: &ConvId,
     turn: u32,
@@ -489,6 +498,30 @@ fn choose(
         .collect();
     let echoes = eligible.iter().any(|(i, _)| !templates[*i].is_neutral());
     let memory = state.recent();
+    // Nothing said in the last few turns again: when every reply of this
+    // rule was, the same shape's other neutral replies stand in.
+    let fresh: Vec<(usize, String)> = eligible
+        .iter()
+        .filter(|(_, text)| !memory.said_recently(text))
+        .cloned()
+        .collect();
+    if fresh.is_empty() {
+        let reserve: Vec<(usize, String)> = spare
+            .iter()
+            .enumerate()
+            .filter_map(|(j, t)| {
+                render::fill(&t.text, &render::Vars::new())
+                    .ok()
+                    .map(|text| (templates.len() + j, tidy(&text)))
+            })
+            .filter(|(_, text)| !memory.said_recently(text))
+            .collect();
+        if !reserve.is_empty() {
+            eligible = reserve;
+        }
+    } else {
+        eligible = fresh;
+    }
     if thin_questions && memory.questions_in_row >= 2 {
         let plain: Vec<(usize, String)> = eligible
             .iter()

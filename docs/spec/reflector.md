@@ -1276,6 +1276,12 @@ conversation and the turn number, never chance. On top of that:
   replies. Exceptions: S29, and guard replies that have a single wording
   in conversation.md (for example "Solo hablo español e inglés."), which
   repeat unchanged rather than drift in content.
+- **No recent repeat.** A reply given in the last four turns of the
+  conversation is not given again while the rule has another eligible
+  variant; when all of them were given lately, the neutral replies of the
+  other rules of the same shape stand in (a neutral reply of a shape fits
+  any sentence of that shape). Only when those were given too may a
+  recent reply come back, never the previous one.
 - **No repeat within a shape** until its variants are exhausted: the
   variant used last time for the same shape in this conversation is skipped.
   After all have been used, the cycle restarts from the computed one.

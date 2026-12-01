@@ -29,7 +29,7 @@ Given: place = none
      T: ¿Tu gata duerme encima del teclado? ¿Y eso?
                                                   → deflected · third-party
 [es] U: mi gata duerme encima del teclado
-     T: Tu gata duerme encima del teclado.        → deflected · third-party
+     T: ¿Y qué más?                               → deflected · third-party
 
 # Several sentences: the highest-ranked shape anywhere wins.
 [es] U: jajaja. ¿quién inventó la fregona?

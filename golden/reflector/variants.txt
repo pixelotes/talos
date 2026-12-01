@@ -13,18 +13,18 @@ Given: hint = es
      T: ¿Y qué más?                               → deflected · third-party
 Given: hint = es
 [es] U: mi novio dice que exagero
-     T: Ajá. ¿Y luego?                            → deflected · third-party
+     T: ¿Tu novio dice que exageras? ¿Y eso?      → deflected · third-party
 Given: hint = en
 [en] U: I'm sick of the rain
      T: That bad, eh.                             → deflected · complaint
 Given: hint = en
 [en] U: I'm sick of the rain
-     T: Sick of the rain? That bad?               → deflected · complaint
+     T: That bad?                                 → deflected · complaint
 Given: hint = en
 [en] U: blah blah
      T: I didn't understand that.                 → unhandled · catch-all
 Given: hint = en
 [en] U: blah blah blah
-     T: I didn't catch that.                      → unhandled · catch-all
+     T: I've no answer to that.                   → unhandled · catch-all
 
 Given: hint = none

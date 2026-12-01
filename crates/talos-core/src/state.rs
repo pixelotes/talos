@@ -116,6 +116,9 @@ pub(crate) struct Recent {
     /// The variant each reflector rule (by language and position) used
     /// last.
     variants: BTreeMap<(Lang, u16), usize>,
+    /// Hashes of the last few replies, newest last: the reflector avoids
+    /// saying any of them again.
+    said: Vec<u64>,
 }
 
 impl Recent {
@@ -123,7 +126,22 @@ impl Recent {
         last_reply: None,
         questions_in_row: 0,
         variants: BTreeMap::new(),
+        said: Vec::new(),
     };
+
+    /// How many replies back [`said_recently`](Self::said_recently) looks.
+    const SAID: usize = 4;
+
+    fn hash(text: &str) -> u64 {
+        let mut h = crate::classifier::Fnv::new();
+        h.text(text);
+        h.finish()
+    }
+
+    /// Whether `text` is one of the last few replies.
+    pub(crate) fn said_recently(&self, text: &str) -> bool {
+        self.said.contains(&Self::hash(text))
+    }
 
     /// The variant a rule used last, if it has been used.
     pub(crate) fn variant(&self, lang: Lang, rule: u16) -> Option<usize> {
@@ -282,6 +300,10 @@ impl ConversationState {
             0
         };
         self.recent.last_reply = Some(reply.to_owned());
+        self.recent.said.push(Recent::hash(reply));
+        if self.recent.said.len() > Recent::SAID {
+            self.recent.said.remove(0);
+        }
     }
 
     pub(crate) fn set_last_intent(&mut self, intent: Option<IntentId>) {
