@@ -10,8 +10,11 @@
 //!   lexicon. Handlers reach it through [`crate::Context::knowledge`].
 //! - [`pack`]: what a pack says about itself, and its checks.
 //! - [`build`]: a pack from its hand-written source (`knowledge/seed.toml`).
+//! - `entities`: the entity queries over entities packs (ADR 0019): a
+//!   name to the things it names, their claims, their names.
 
 pub mod build;
+mod entities;
 mod inflect;
 pub mod pack;
 mod query;
