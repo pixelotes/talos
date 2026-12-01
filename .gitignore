@@ -9,3 +9,8 @@
 .venv/
 __pycache__/
 .claude/
+
+# Built packs and downloaded pack sources kept beside the code, never
+# committed (docs/DEVELOPMENT.md, "Local packs and sources").
+/packs/
+/knowledge/downloads/

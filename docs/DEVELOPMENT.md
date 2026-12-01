@@ -453,6 +453,16 @@ Spanish descriptions (§2.3.2) by `talos-pack wordnet`
 the built pack are not committed; the Wikidata snapshot, a CC0 export,
 is (`knowledge/sources/`).
 
+### Local packs and sources
+
+Built packs and the downloaded sources they are built from may be kept
+beside the code, never committed (both are in `.gitignore`): `packs/`
+for the `.talospack` files and their notices (`packs/README.md` says how
+each was built), `knowledge/downloads/` for the sources (`wordnet/`, the
+four files of the vocabulary pack; `entities-YYYY-MM-DD/`, a Wikidata
+snapshot). Their checksums are the ones recorded below and in
+`knowledge/sources/README.md`.
+
 ### The entities pack
 
 Works, places, people, chemical elements, languages, rivers and islands
