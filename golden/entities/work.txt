@@ -48,3 +48,19 @@ Given: hint = none
                                                   → unhandled · entities.work · work=Bohemian Rhapsody
 [es] U: quién escribió Interstellar
      T: No sé quién escribió «Interstellar».      → unhandled · entities.work · work=Interstellar
+
+# "Who is / was X" is the encyclopedia's, even for someone the pack names
+# (docs/spec/entities.md): only a question that names a director or an
+# author is this skill's.
+[es] U: ¿Quién fue Marie Curie?
+     T: No tengo acceso a la red, así que no puedo consultar Wikipedia.
+                                                  → unhandled · wikipedia.about · subject=Marie Curie
+[es] U: ¿Quién era Isaac Newton?
+     T: No tengo acceso a la red, así que no puedo consultar Wikipedia.
+                                                  → unhandled · wikipedia.about · subject=Isaac Newton
+[en] U: who is Christopher Nolan
+     T: I have no network access, so I can't look that up on Wikipedia.
+                                                  → unhandled · wikipedia.about · subject=Christopher Nolan
+[es] U: quién fue Drácula
+     T: No tengo acceso a la red, así que no puedo consultar Wikipedia.
+                                                  → unhandled · wikipedia.about · subject=Drácula

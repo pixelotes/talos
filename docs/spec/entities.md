@@ -61,7 +61,10 @@ language's when it has none), its year when known, and the people:
 ```
 
 **Does not**
-- «¿quién es X?» about a person → `wikipedia.about`.
+- «¿quién es / fue / era X?», "who is / was X" → `wikipedia.about`, always,
+  even when X is in the pack (a director, an author, a character): this
+  skill answers only questions that name what they ask for (director,
+  author, and later birth, capital…), never "who is".
 - «¿de qué trata X?», plots, casts, ratings: not held; unhandled.
 - «¿qué películas dirigió X?» (the inverse): later.
 - A title the pack does not hold: said to be unknown (see above), never
