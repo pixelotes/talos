@@ -896,6 +896,7 @@ impl Engine {
                 previous,
             } => {
                 // 3. Rules.
+                let from_rules = found.is_none();
                 let candidates =
                     found.unwrap_or_else(|| self.recognise(at.lang, at.message, trace));
 
@@ -934,6 +935,34 @@ impl Engine {
                 }
                 if guessed {
                     handled = Self::unless_failed(handled, trace);
+                } else if handled.is_none() && from_rules {
+                    // Every rule's skill declined: the rule was too broad
+                    // for this message, so the classifier gets its say
+                    // before the reflector, as if no rule had matched.
+                    trace.note("classifier", || {
+                        "every rule match was declined; asking the classifier".to_owned()
+                    });
+                    let declined: Vec<&IntentId> = candidates.iter().map(|c| &c.intent).collect();
+                    match self.classify(at.lang, at.message, confidence, trace) {
+                        Classified::Candidates(classified) => {
+                            for candidate in
+                                classified.iter().filter(|c| !declined.contains(&&c.intent))
+                            {
+                                handled =
+                                    self.dispatch(cx, at, candidate, trace, previous.as_ref());
+                                if handled.is_some() {
+                                    break;
+                                }
+                            }
+                            handled = Self::unless_failed(handled, trace);
+                        }
+                        Classified::Doubtful(candidate) => {
+                            if !declined.contains(&&candidate.intent) {
+                                *doubtful_offer = Some(candidate);
+                            }
+                            return None;
+                        }
+                    }
                 }
                 handled
             }

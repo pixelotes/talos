@@ -146,7 +146,7 @@ pub(crate) struct LangReport {
 #[derive(Debug, Default, PartialEq, Eq)]
 pub(crate) struct Diagnosis {
     /// Kind of miss → rows.
-    pub(crate) causes: BTreeMap<&'static str, usize>,
+    pub(crate) causes: BTreeMap<String, usize>,
     /// (label, what was recognised or ranked first) → rows.
     pub(crate) confusions: BTreeMap<(String, String), usize>,
     /// Tag → rows and hits.
@@ -195,6 +195,15 @@ pub(crate) fn diagnose(engine: &Engine, rows: &[Row], intents: &BTreeSet<String>
             (None, Decision::SideEffects) => "classifier: right, side effects",
             (None, Decision::Accepted) => "classifier: right, accepted, handler gave up",
             (None, Decision::Off(_)) => "classifier: off",
+        };
+        let cause = if cause.starts_with("classifier: right") {
+            format!(
+                "{cause} [{} {}, {label}]",
+                outcome.status.as_str(),
+                outcome.reason.as_ref().map_or("-", |r| r.as_str())
+            )
+        } else {
+            cause.to_owned()
         };
         *d.causes.entry(cause).or_default() += 1;
         *d.confusions

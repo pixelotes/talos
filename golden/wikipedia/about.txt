@@ -56,7 +56,8 @@
 
 # About the speakers, or an opinion: not an article's.
 [es] U: háblame de ti
-     T: No te he entendido.                       → unhandled · catch-all
+     T: Soy Talos, un asistente que responde en español e inglés sin usar un modelo de lenguaje.
+                                                  → answered · identity.who
 
 [en] U: who is the best footballer in the world
      T: I don't know that.                        → unhandled · unknown-fact
