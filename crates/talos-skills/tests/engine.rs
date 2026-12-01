@@ -3,6 +3,7 @@
 
 #![allow(
     clippy::unwrap_used,
+    clippy::expect_used,
     reason = "test helpers; a failure is a test failure"
 )]
 
@@ -472,12 +473,43 @@ fn define_falls_back_to_wikipedia_for_a_word_no_dictionary_has() {
     );
 }
 
+/// A goodbye the current model leaves in the gray zone (a doubtful
+/// `smalltalk.bye`), so that the tests of that path do not depend on one
+/// phrase's probability, which moves whenever the corpus changes.
+fn doubtful_bye(e: &Engine) -> &'static str {
+    use talos_core::classifier::Decision;
+    const GOODBYES: &[&str] = &[
+        "farewell to you, friend",
+        "farewell for now, my friend",
+        "farewell for today, friend",
+        "farewell for now, friend",
+        "so long for now, my friend",
+        "farewell then, my friend",
+        "time for me to say farewell, friend",
+        "i bid you farewell for today",
+        "farewell, dear friend",
+    ];
+    GOODBYES
+        .iter()
+        .copied()
+        .find(|text| {
+            let folded = talos_core::normalise::normalise(text).folded;
+            let verdict = e.classifiers().recognise(Lang::En, &folded);
+            *verdict.decision() == Decision::Doubtful
+                && verdict
+                    .ranked()
+                    .first()
+                    .is_some_and(|(c, _)| c == "smalltalk.bye")
+        })
+        .expect("no goodbye in the gray zone: add one to GOODBYES")
+}
+
 #[test]
 fn a_doubtful_guess_asks_to_confirm_and_runs_on_yes() {
     use talos_core::{Reason, Status};
 
     let e = engine();
-    let first = e.respond(turn("farewell for now, my friend"));
+    let first = e.respond(turn(doubtful_bye(&e)));
     assert_eq!(first.status, Status::Answered);
     assert_eq!(first.reason, Some(Reason::CONFIRM_GUESS));
     assert_eq!(
@@ -496,7 +528,7 @@ fn a_doubtful_guess_asks_to_confirm_and_runs_on_yes() {
     // Next time, the confirmed phrase is remembered in the user's correction
     // table and answered directly without asking again.
     e.end(&ConvId::new("test"));
-    let remembered = e.respond(turn("farewell for now, my friend"));
+    let remembered = e.respond(turn(doubtful_bye(&e)));
     assert_eq!(remembered.status, Status::Answered);
     assert_eq!(remembered.reason, None);
     assert_eq!(
@@ -507,7 +539,7 @@ fn a_doubtful_guess_asks_to_confirm_and_runs_on_yes() {
 
     // Declining on a fresh engine drops the doubtful guess cleanly and stores nothing.
     let e2 = engine();
-    let second = e2.respond(turn("farewell for now, my friend"));
+    let second = e2.respond(turn(doubtful_bye(&e2)));
     assert_eq!(second.reason, Some(Reason::CONFIRM_GUESS));
     let declined = e2.respond(turn("no"));
     assert_eq!(declined.status, Status::Answered);
@@ -527,7 +559,7 @@ fn miss_log_records_unhandled_and_doubtful_turns_only() {
     let _ = e.respond(turn("hola"));
     // Doubtful turn: logged with reason confirm-guess.
     e.end(&ConvId::new("test"));
-    let _ = e.respond(turn("farewell for now, my friend"));
+    let _ = e.respond(turn(doubtful_bye(&e)));
     // Unhandled turn: logged with status unhandled.
     e.end(&ConvId::new("test"));
     let _ = e.respond(turn("asdf qwerty zxcv"));

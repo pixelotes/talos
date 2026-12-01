@@ -118,6 +118,10 @@ struct At<'a> {
 }
 
 /// What the pending-dialog stage decided.
+#[expect(
+    clippy::large_enum_variant,
+    reason = "one per turn, moved once; boxing the routed variant would only add an allocation"
+)]
 enum Pending {
     /// It answered the turn.
     Done(Box<Handled>),
@@ -127,6 +131,11 @@ enum Pending {
     Route {
         candidates: Option<Vec<Candidate>>,
         previous: Option<Open>,
+        /// The open question a recognised request interrupted: if every
+        /// one of its candidates declines, the message is read as the
+        /// answer after all ("Cien años de soledad" after "¿de qué
+        /// libro?", which a number rule took for a sum).
+        released: Option<Box<Open>>,
     },
 }
 
@@ -926,6 +935,7 @@ impl Engine {
             Pending::Route {
                 candidates: found,
                 previous,
+                released,
             } => {
                 // 3. Rules.
                 let from_rules = found.is_none();
@@ -973,6 +983,15 @@ impl Engine {
                     if handled.is_some() {
                         break;
                     }
+                }
+                if handled.is_none()
+                    && !guessed
+                    && let Some(open) = released
+                {
+                    trace.note("dialog", || {
+                        "every request it was taken for declined: read as the answer".to_owned()
+                    });
+                    return self.answer_released(cx, at, *open, trace);
                 }
                 if guessed {
                     handled = Self::unless_failed(handled, trace);
@@ -1221,6 +1240,12 @@ impl Engine {
         confidence: &mut f32,
         trace: &mut Tracer,
     ) -> Classified {
+        // Long or pasted text is the reflector's (its long-text guard): the
+        // classifier learnt short requests and would only guess.
+        if crate::reflector::guards::is_long_text(message) {
+            trace.note("classifier", || "long text: not classified".to_owned());
+            return Classified::Candidates(Vec::new());
+        }
         let verdict = self.classifiers.recognise(lang, &message.folded);
         trace.note("classifier", || verdict.describe());
         *confidence = verdict.confidence();
@@ -1426,6 +1451,7 @@ impl Engine {
         let route = |candidates, previous| Pending::Route {
             candidates,
             previous,
+            released: None,
         };
         let Some(open) = open else {
             return Self::nothing_open(lang, folded, trace)
@@ -1513,7 +1539,11 @@ impl Engine {
             trace.note("dialog", || {
                 format!("not an answer: the question for `{slot}` is released and closed")
             });
-            return route(Some(candidates), None);
+            return Pending::Route {
+                candidates: Some(candidates),
+                previous: None,
+                released: Some(Box::new(open)),
+            };
         }
         // An answer of the expected kind, or a failed one. A bare yes or no
         // is never a value.
@@ -1573,6 +1603,33 @@ impl Engine {
     }
 
     /// An answer: the original request, completed with it, runs again.
+    /// The message as the answer to an open question that a recognised
+    /// request had released, once that request declined: the value of the
+    /// expected kind, as [`Self::pending`] reads it last.
+    fn answer_released(
+        &self,
+        cx: &mut Context<'_>,
+        at: At<'_>,
+        open: Open,
+        trace: &mut Tracer,
+    ) -> Option<Handled> {
+        let (_, intent) = self.intent(&open.intent)?;
+        let decl = intent.slot(&open.expectation.slot)?;
+        let framed = dialog::frame(at.message, decl.kind == SlotType::Term);
+        let original = at.message.original_of(framed.clone());
+        let answer = &at.message.folded[framed];
+        let value = match &open.expectation.expects {
+            _ if extract::confirm(answer).is_ok() => None,
+            Expects::Value => Some(extract::slot(decl, original, answer, at.lang, cx.now())),
+            _ => None,
+        }
+        .filter(|v| !matches!(v, Value::Invalid { .. }))?;
+        match self.fill(cx, at, open, value, trace) {
+            Pending::Done(handled) => Some(*handled),
+            Pending::Route { .. } => None,
+        }
+    }
+
     fn fill(
         &self,
         cx: &mut Context<'_>,
