@@ -69,8 +69,8 @@ full JSON dump is the fallback if QLever stops serving.
 **Selection by popularity, with the class closure.** Per group, entities
 whose `P31/P279*` reaches the group's class (so films typed as a kind of
 film count), with at least a group's threshold of sitelinks. Target: 50 000
-to 120 000 entities, **at most 60 MB** on disk (raised from 40 MB by the
-owner on 2026-12-01; see the amendment). Thresholds are recorded in
+to 150 000 entities, **at most 150 MB** on disk (raised from 40 MB, then
+60 MB, by the owner on 2026-12-01; see the amendments). Thresholds are recorded in
 the manifest.
 
 **A short, hand-picked list of properties.** About sixteen, each with
@@ -119,8 +119,9 @@ the cost is disk only (memory stays at a 256 KB page cache per pack).
 
 - Talos answers a large class of factual questions offline, with no change
   to the binary when the data is refreshed: a new pack replaces the old.
-- Disk grows by up to 60 MB for those who install the pack; memory by a few
-  hundred kilobytes (a 256 KB page cache per pack); the binary not at all
+- Disk grows by up to 150 MB for those who install the pack; memory by
+  about one megabyte (measured: 10.5 MB without packs, 11.6 MB with the
+  entities pack, 12.0 MB with every pack) (a 256 KB page cache per pack); the binary not at all
   beyond the skill's code and manifest.
 - The pack occupies one of the ten attachable databases.
 - Answers about changing facts are dated and can be stale; the date says so.
@@ -170,7 +171,8 @@ the cost is disk only (memory stays at a 256 KB page cache per pack).
 - **Values**: counts and quantities from the best-ranked statement,
   normalised to SI; years from Wikidata's RDF, which numbers them as
   astronomers do (-0383 is 384 BC); one date per item, the earliest.
-- **Size**: 127 MB, over the 60 MB budget. Measured: 560 000 claims (49 MB
+- **Size**: 127 MB, over the 60 MB budget at the time; the owner raised
+  it to 150 MB (amendment below). Measured: 560 000 claims (49 MB
   with their two indexes) and 350 000 lexemes (60 MB with forms, senses
   and indexes); the spike's 57 MB was a two-table stand-in with integer
   ids. Memory is unchanged (a 256 KB page cache). Ways back under the
@@ -181,6 +183,17 @@ the cost is disk only (memory stays at a 256 KB page cache per pack).
 - **Battery**: 58 rows per language for the new intents, written before
   the manifest: 58/58 in both. "Who is / was X" stays `wikipedia.about`
   (golden turns).
+
+## Amendment: budget 150 MB (2026-12-01)
+
+Measured with the pack attached, one process answering fourteen varied
+questions (macOS, mean of three runs): peak resident memory 10.5 MB with
+no pack, 11.6 MB with the entities pack, 12.0 MB with the vocabulary,
+dictionary and entities packs. A pack costs disk, not memory. The owner
+accepted the 127 MB pack for the general knowledge it gives and set the
+budget at 150 MB; the compact schema and the cuts above stay noted, not
+planned. A cold read from an SD card on the board is still to be measured
+(ROADMAP v1.0).
 
 ## Alternatives considered
 
