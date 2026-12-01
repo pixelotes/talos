@@ -1764,13 +1764,22 @@ Categories and units:
 - length: mm, cm, m, km, in, ft, yd, mi, nautical mile;
 - mass: mg, g, kg, metric tonne, oz, lb;
 - temperature: °C, °F, K;
-- volume: ml, cl, l, US fl oz, US gallon;
+- volume: ml, cl, l, US fl oz, US gallon, and kitchen measures: US cup, pint
+  and quart, tablespoon (15 ml), teaspoon (5 ml);
 - time: s, min, h, day, week, month, year;
 - data size: bit, byte, kB, MB, GB, TB (decimal, powers of 1000) and KiB, MiB,
   GiB, TiB (binary, powers of 1024);
-- speed: m/s, km/h, mph, knot.
+- speed: m/s, km/h, mph, knot;
+- area: cm², m², km², ha, in², ft², yd², acre, mi²;
+- energy: J, kJ, MJ, cal, kcal, Wh, kWh, BTU;
+- pressure: Pa, hPa, kPa, MPa, bar, mbar, atm, psi, mmHg;
+- power: W, kW, MW, hp (mechanical), CV (metric);
+- angle: degree, radian, gradian, arcminute, arcsecond, turn;
+- fuel economy: km/l, l/100 km and US mpg; l/100 km is the inverse of the
+  other two, converted through km/l.
 Everyday names and abbreviations in both languages are accepted ("megas",
-"pulgadas", "millas", "libras", "feet").
+"pulgadas", "millas", "libras", "feet"), units of up to three words ("millas
+por hora", "pounds per square inch", "litros cada 100 km").
 **Slots** — `amount` (number, optional, default 1: "una libra en gramos"),
 `from` (term, required), `to` (term, required). When `to` is missing and the
 user has remembered units ([state.md](state.md)), the target is the usual
@@ -1788,11 +1797,15 @@ months) and to days using the average calendar lengths (365.2425 days to a
 year), marked `≈` and "de media"/"on average". A bare "degrees" is the one of
 the three temperature units that is not the target ("20 grados a fahrenheit"
 is Celsius; "70 degrees to celsius" is Fahrenheit); with no target it is asked.
+Beside an angle unit, a bare "degrees" is the angle degree ("90 grados a
+radianes"). A radian is irrational in degrees, so conversions with it are
+marked `≈`.
 **Does not** —
 - currency ("100 euros a dólares"): there are no exchange rates; `unhandled`,
   said plainly.
-- area, pressure, energy, power, fuel economy, data rates ("Mbps a MB/s"): not
-  supported; `unhandled`, naming the categories that are.
+- data rates ("Mbps a MB/s"), other area units ("leguas cuadradas") and other
+  magnitudes (force, frequency, light): not supported; `unhandled`, naming the
+  categories that are.
 - "qué hora es en Tokio" and "3 pm Madrid in Tokyo": `timezones.time_in`.
 - "cuánto falta para el viernes": `clock.until`.
 - "cuánto son 5 más 3": `calc.arithmetic`.
@@ -1890,8 +1903,14 @@ is Celsius; "70 degrees to celsius" is Fahrenheit); with no target it is asked.
 [es] U: 100 euros a dolares
      T: No convierto monedas: no tengo cotizaciones.  → unhandled · calc.convert
 
-[en] U: 5 m2 to ft2
-     T: I don't convert areas. I handle length, mass, temperature, volume, time, data size and speed.
+[es] U: 100 km/h a millas por hora
+     T: 100 km/h son ≈ 62,14 mph.                     → answered · calc.convert
+
+[es] U: 5 l/100km a mpg
+     T: 5 l/100 km son ≈ 47,04 mpg (EE. UU.).         → answered · calc.convert
+
+[en] U: 10 newtons to kg
+     T: I don't convert that kind of quantity. I handle length, mass, temperature, volume, time, data size, speed, area, energy, pressure, power, angles and fuel economy.
                                                       → unhandled · calc.convert
 
 [en] U: 100 Mbps to MB/s

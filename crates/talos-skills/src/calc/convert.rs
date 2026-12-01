@@ -7,8 +7,8 @@ use talos_core::{Call, Context, Expectation, Lang, Message, SkillResult, Units, 
 use super::numbers::{ReadError, canonical_number, echo_number, read_digits};
 use super::rat::{Rat, show_places};
 use super::units::{
-    Category, Resolved, Temperature, Unit, assumed_scale, binary_twin, convert_linear,
-    convert_temperature, resolve, uses_average_calendar,
+    Category, Resolved, Temperature, Unit, angle_degree, assumed_scale, binary_twin,
+    convert_fuel, convert_linear, convert_temperature, resolve, uses_average_calendar,
 };
 
 /// An amount as the user wrote it.
@@ -151,6 +151,23 @@ fn request(call: &Call<'_>) -> Result<Request, SkillResult> {
             to,
             assumed: None,
         }),
+        // "grados" beside an angle is the angle degree, both ways.
+        (Resolved::BareDegrees, Resolved::Unit(to)) if to.category == Category::Angle => {
+            Ok(Request {
+                amount,
+                from: angle_degree(),
+                to,
+                assumed: None,
+            })
+        }
+        (Resolved::Unit(from), Resolved::BareDegrees) if from.category == Category::Angle => {
+            Ok(Request {
+                amount,
+                from,
+                to: angle_degree(),
+                assumed: None,
+            })
+        }
         (Resolved::BareDegrees, Resolved::Unit(to)) => match assumed_scale(to) {
             Some(scale) => Ok(Request {
                 amount,
@@ -178,10 +195,16 @@ fn counterpart(from: &Unit, units: Units) -> Option<&'static str> {
         (Units::Metric, "mi") => "km",
         (Units::Metric, "oz") => "g",
         (Units::Metric, "lb") => "kg",
-        (Units::Metric, "floz") => "ml",
+        (Units::Metric, "floz" | "cup" | "pt" | "qt") => "ml",
         (Units::Metric, "gal") => "l",
         (Units::Metric, "mph") => "km/h",
         (Units::Metric, "°F") => "c",
+        (Units::Metric, "ft²" | "yd²" | "in²") => "m2",
+        (Units::Metric, "acre") => "ha",
+        (Units::Metric, "mi²") => "km2",
+        (Units::Metric, "psi") => "bar",
+        (Units::Metric, "hp") => "kw",
+        (Units::Metric, "mpg") => "l/100km",
         (Units::Imperial, "mm" | "cm") => "in",
         (Units::Imperial, "m") => "ft",
         (Units::Imperial, "km") => "mi",
@@ -191,6 +214,12 @@ fn counterpart(from: &Unit, units: Units) -> Option<&'static str> {
         (Units::Imperial, "l") => "gal",
         (Units::Imperial, "km/h" | "m/s") => "mph",
         (Units::Imperial, "°C" | "K") => "f",
+        (Units::Imperial, "m²" | "cm²") => "ft2",
+        (Units::Imperial, "ha") => "acre",
+        (Units::Imperial, "km²") => "mi2",
+        (Units::Imperial, "bar" | "kPa") => "psi",
+        (Units::Imperial, "kW" | "CV") => "hp",
+        (Units::Imperial, "l/100km" | "km/l") => "mpg",
         _ => return None,
     };
     Some(to)
@@ -250,6 +279,11 @@ fn answer(request: &Request, lang: Lang) -> SkillResult {
                         .var("to_name", capitalised(scale_word(to, lang))),
                 );
             }
+            None => return unable("convert_too_large"),
+        }
+    } else if from.category == Category::Fuel {
+        match convert_fuel(&amount.value, from, to) {
+            Some(v) => v,
             None => return unable("convert_too_large"),
         }
     } else if let Some(v) = convert_linear(&amount.value, from, to) {

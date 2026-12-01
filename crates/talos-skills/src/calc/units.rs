@@ -21,6 +21,13 @@ pub(crate) enum Category {
     Time,
     Data,
     Speed,
+    Area,
+    Energy,
+    Pressure,
+    Power,
+    Angle,
+    /// Converted through km/l, not by a factor: l/100 km is its inverse.
+    Fuel,
 }
 
 impl Category {
@@ -34,6 +41,12 @@ impl Category {
             (Category::Time, Lang::Es) => "tiempo",
             (Category::Data, Lang::Es) => "tamaño de datos",
             (Category::Speed, Lang::Es) => "velocidad",
+            (Category::Area, Lang::Es) => "superficie",
+            (Category::Energy, Lang::Es) => "energía",
+            (Category::Pressure, Lang::Es) => "presión",
+            (Category::Power, Lang::Es) => "potencia",
+            (Category::Angle, Lang::Es) => "ángulo",
+            (Category::Fuel, Lang::Es) => "consumo de combustible",
             (Category::Length, Lang::En) => "length",
             (Category::Mass, Lang::En) => "mass",
             (Category::Temperature, Lang::En) => "temperature",
@@ -41,6 +54,12 @@ impl Category {
             (Category::Time, Lang::En) => "time",
             (Category::Data, Lang::En) => "data size",
             (Category::Speed, Lang::En) => "speed",
+            (Category::Area, Lang::En) => "area",
+            (Category::Energy, Lang::En) => "energy",
+            (Category::Pressure, Lang::En) => "pressure",
+            (Category::Power, Lang::En) => "power",
+            (Category::Angle, Lang::En) => "angle",
+            (Category::Fuel, Lang::En) => "fuel economy",
         }
     }
 }
@@ -128,6 +147,61 @@ const UNITS: &[Unit] = &[
     unit!("km/h", Speed, "5/18", ["km/h", "km/h"], ["kilómetro por hora", "kilómetros por hora", "kilometre per hour", "kilometres per hour"], ["km/h", "kmh", "kph", "km/hr", "kilometro por hora", "kilometros por hora", "kilometer per hour", "kilometers per hour", "kilometre per hour", "kilometres per hour"]),
     unit!("mph", Speed, "0.44704", ["mph", "mph"], ["milla por hora", "millas por hora", "mile per hour", "miles per hour"], ["mph", "mi/h", "milla por hora", "millas por hora", "mile per hour", "miles per hour"]),
     unit!("kn", Speed, "463/900", ["nudo", "kn"], ["nudo", "nudos", "knot", "knots"], ["kn", "kt", "kts", "knot", "nudo"]),
+    // Kitchen volumes: the US cup, pint and quart; metric spoons.
+    unit!("cup", Volume, "236.5882365", ["taza (EE. UU.)", "US cup"], ["taza (EE. UU.)", "tazas (EE. UU.)", "US cup", "US cups"], ["taza", "cup"]),
+    unit!("tbsp", Volume, "15", ["cda", "tbsp"], ["cucharada", "cucharadas", "tablespoon", "tablespoons"], ["cucharada", "cda", "tablespoon", "tbsp", "tbs", "cucharada sopera"]),
+    unit!("tsp", Volume, "5", ["cdta", "tsp"], ["cucharadita", "cucharaditas", "teaspoon", "teaspoons"], ["cucharadita", "cdta", "teaspoon", "tsp", "cucharada de cafe", "cucharada de postre"]),
+    unit!("pt", Volume, "473.176473", ["pinta (EE. UU.)", "US pt"], ["pinta (EE. UU.)", "pintas (EE. UU.)", "US pint", "US pints"], ["pinta", "pint", "pt"]),
+    unit!("qt", Volume, "946.352946", ["cuarto de galón (EE. UU.)", "US qt"], ["cuarto de galón (EE. UU.)", "cuartos de galón (EE. UU.)", "US quart", "US quarts"], ["quart", "qt", "cuarto de galon"]),
+    // Area, base: square metre.
+    unit!("cm²", Area, "0.0001", ["cm²", "cm²"], ["centímetro cuadrado", "centímetros cuadrados", "square centimetre", "square centimetres"], ["cm2", "cm²", "centimetro cuadrado", "square centimeter", "square centimetre", "sq cm"]),
+    unit!("m²", Area, "1", ["m²", "m²"], ["metro cuadrado", "metros cuadrados", "square metre", "square metres"], ["m2", "m²", "metro cuadrado", "square meter", "square metre", "sq m"]),
+    unit!("km²", Area, "1000000", ["km²", "km²"], ["kilómetro cuadrado", "kilómetros cuadrados", "square kilometre", "square kilometres"], ["km2", "km²", "kilometro cuadrado", "square kilometer", "square kilometre", "sq km"]),
+    unit!("ha", Area, "10000", ["ha", "ha"], ["hectárea", "hectáreas", "hectare", "hectares"], ["ha", "hectarea", "hectare"]),
+    unit!("in²", Area, "0.00064516", ["in²", "in²"], ["pulgada cuadrada", "pulgadas cuadradas", "square inch", "square inches"], ["in2", "in²", "sq in", "square inch", "square inches", "pulgada cuadrada"]),
+    unit!("ft²", Area, "0.09290304", ["ft²", "ft²"], ["pie cuadrado", "pies cuadrados", "square foot", "square feet"], ["ft2", "ft²", "sq ft", "square foot", "square feet", "pie cuadrado"]),
+    unit!("yd²", Area, "0.83612736", ["yd²", "yd²"], ["yarda cuadrada", "yardas cuadradas", "square yard", "square yards"], ["yd2", "yd²", "sq yd", "square yard", "yarda cuadrada"]),
+    unit!("acre", Area, "4046.8564224", ["acre", "acre"], ["acre", "acres", "acre", "acres"], ["acre"]),
+    unit!("mi²", Area, "2589988.110336", ["mi²", "mi²"], ["milla cuadrada", "millas cuadradas", "square mile", "square miles"], ["mi2", "mi²", "sq mi", "square mile", "milla cuadrada"]),
+    // Energy, base: joule. The calorie is the thermochemical one; a food
+    // "Calorie" is a kilocalorie.
+    unit!("J", Energy, "1", ["J", "J"], ["julio", "julios", "joule", "joules"], ["j", "julio", "joule"]),
+    unit!("kJ", Energy, "1000", ["kJ", "kJ"], ["kilojulio", "kilojulios", "kilojoule", "kilojoules"], ["kj", "kilojulio", "kilojoule"]),
+    unit!("MJ", Energy, "1000000", ["MJ", "MJ"], ["megajulio", "megajulios", "megajoule", "megajoules"], ["megajulio", "megajoule"]),
+    unit!("cal", Energy, "4.184", ["cal", "cal"], ["caloría", "calorías", "calorie", "calories"], ["cal", "caloria", "calorie"]),
+    unit!("kcal", Energy, "4184", ["kcal", "kcal"], ["kilocaloría", "kilocalorías", "kilocalorie", "kilocalories"], ["kcal", "kilocaloria", "kilocalorie"]),
+    unit!("Wh", Energy, "3600", ["Wh", "Wh"], ["vatio hora", "vatios hora", "watt-hour", "watt-hours"], ["wh", "vatio hora", "watt hour", "watt-hour"]),
+    unit!("kWh", Energy, "3600000", ["kWh", "kWh"], ["kilovatio hora", "kilovatios hora", "kilowatt-hour", "kilowatt-hours"], ["kwh", "kilovatio hora", "kilowatt hour", "kilowatt-hour"]),
+    unit!("BTU", Energy, "1055.05585262", ["BTU", "BTU"], ["BTU", "BTU", "BTU", "BTU"], ["btu"]),
+    // Pressure, base: pascal.
+    unit!("Pa", Pressure, "1", ["Pa", "Pa"], ["pascal", "pascales", "pascal", "pascals"], ["pa", "pascal", "pascale"]),
+    unit!("hPa", Pressure, "100", ["hPa", "hPa"], ["hectopascal", "hectopascales", "hectopascal", "hectopascals"], ["hpa", "hectopascal", "hectopascale"]),
+    unit!("kPa", Pressure, "1000", ["kPa", "kPa"], ["kilopascal", "kilopascales", "kilopascal", "kilopascals"], ["kpa", "kilopascal", "kilopascale"]),
+    unit!("MPa", Pressure, "1000000", ["MPa", "MPa"], ["megapascal", "megapascales", "megapascal", "megapascals"], ["mpa", "megapascal", "megapascale"]),
+    unit!("bar", Pressure, "100000", ["bar", "bar"], ["bar", "bares", "bar", "bar"], ["bar", "bare"]),
+    unit!("mbar", Pressure, "100", ["mbar", "mbar"], ["milibar", "milibares", "millibar", "millibars"], ["mbar", "milibar", "millibar", "milibare"]),
+    unit!("atm", Pressure, "101325", ["atm", "atm"], ["atmósfera", "atmósferas", "atmosphere", "atmospheres"], ["atm", "atmosfera", "atmosphere"]),
+    unit!("psi", Pressure, "6894.757293168", ["psi", "psi"], ["libra por pulgada cuadrada", "libras por pulgada cuadrada", "pound per square inch", "pounds per square inch"], ["psi", "libra por pulgada cuadrada", "pound per square inch"]),
+    unit!("mmHg", Pressure, "133.322387415", ["mmHg", "mmHg"], ["milímetro de mercurio", "milímetros de mercurio", "millimetre of mercury", "millimetres of mercury"], ["mmhg", "milimetro de mercurio", "millimeter of mercury", "millimetre of mercury"]),
+    // Power, base: watt.
+    unit!("W", Power, "1", ["W", "W"], ["vatio", "vatios", "watt", "watts"], ["w", "vatio", "watt"]),
+    unit!("kW", Power, "1000", ["kW", "kW"], ["kilovatio", "kilovatios", "kilowatt", "kilowatts"], ["kw", "kilovatio", "kilowatt"]),
+    unit!("MW", Power, "1000000", ["MW", "MW"], ["megavatio", "megavatios", "megawatt", "megawatts"], ["megavatio", "megawatt"]),
+    unit!("hp", Power, "745.69987158227022", ["hp", "hp"], ["caballo de potencia", "caballos de potencia", "horsepower", "horsepower"], ["hp", "horsepower", "caballo de potencia", "caballo de fuerza"]),
+    unit!("CV", Power, "735.49875", ["CV", "CV"], ["caballo de vapor", "caballos de vapor", "metric horsepower", "metric horsepower"], ["cv", "caballo de vapor", "caballo", "metric horsepower", "ps"]),
+    // Angle, base: degree. A radian is irrational in degrees: its factor
+    // is rounded, and its results shown as approximate.
+    unit!("°", Angle, "1", ["°", "°"], ["grado", "grados", "degree", "degrees"], ["grado sexagesimal", "degree of arc"]),
+    unit!("rad", Angle, "57.29577951308232", ["rad", "rad"], ["radián", "radianes", "radian", "radians"], ["rad", "radian", "radiane"]),
+    unit!("gon", Angle, "0.9", ["gon", "gon"], ["gradián", "gradianes", "gradian", "gradians"], ["gon", "grad", "gradian", "gradiane", "grado centesimal"]),
+    unit!("arcmin", Angle, "1/60", ["′", "′"], ["minuto de arco", "minutos de arco", "arcminute", "arcminutes"], ["arcmin", "minuto de arco", "arcminute", "minute of arc"]),
+    unit!("arcsec", Angle, "1/3600", ["″", "″"], ["segundo de arco", "segundos de arco", "arcsecond", "arcseconds"], ["arcsec", "segundo de arco", "arcsecond", "second of arc"]),
+    unit!("turn", Angle, "360", ["vuelta", "turn"], ["vuelta", "vueltas", "turn", "turns"], ["vuelta", "turn", "revolucion", "revolution"]),
+    // Fuel economy: factors to km/l, for the two direct units; l/100 km is
+    // the inverse (`convert_fuel`).
+    unit!("km/l", Fuel, "1", ["km/l", "km/l"], ["kilómetro por litro", "kilómetros por litro", "kilometre per litre", "kilometres per litre"], ["km/l", "kml", "kpl", "kilometro por litro", "kilometer per liter", "kilometre per litre"]),
+    unit!("mpg", Fuel, "1609.344/3785.411784", ["mpg (EE. UU.)", "US mpg"], ["milla por galón", "millas por galón", "mile per gallon", "miles per gallon"], ["mpg", "milla por galon", "mile per gallon", "miles per gallon"]),
+    unit!("l/100km", Fuel, "1", ["l/100 km", "l/100 km"], ["litro cada 100 km", "litros cada 100 km", "litre per 100 km", "litres per 100 km"], ["l/100km", "l/100 km", "litros/100km", "litros/100 km", "litro cada 100 km", "litros cada 100 km", "liter per 100 km", "litre per 100 km", "liters per 100 km", "litres per 100 km"]),
 ];
 
 /// Temperature scales: id, symbol, names, aliases.
@@ -165,7 +239,8 @@ impl Unit {
     /// brackets, where "Mb" and "MB" must not be confused.
     pub(crate) fn display(&self, lang: Lang, plural: bool, named: bool) -> String {
         let i = usize::from(lang == Lang::En);
-        if self.category == Category::Time {
+        // Time units and those with no short symbol are named.
+        if self.category == Category::Time || matches!(self.id, "cup" | "pt" | "qt" | "acre" | "turn" | "°" | "arcmin" | "arcsec") {
             return self.name(lang, plural).to_owned();
         }
         if named && self.category == Category::Data {
@@ -274,12 +349,8 @@ fn unsupported(key: &str) -> Resolved {
         "euro", "eur", "€", "dolar", "dollar", "usd", "$", "libra esterlina", "pound sterling",
         "gbp", "£", "yen", "jpy", "peso", "bitcoin", "btc", "franco", "chf",
     ];
-    const AREA: &[&str] = &["acre", "hectarea", "hectare", "ha", "are"];
-    const OTHER: &[&str] = &[
-        "bar", "psi", "pascal", "pa", "atm", "atmosfera", "mmhg", "joule", "julio", "j", "kj",
-        "caloria", "cal", "kcal", "kwh", "wh", "watt", "vatio", "w", "kw", "hp", "cv", "mpg",
-        "l/100km", "km/l", "newton", "n", "hertz", "hz",
-    ];
+    const AREA: &[&str] = &["are", "area"];
+    const OTHER: &[&str] = &["newton", "n", "hertz", "hz", "lumen", "lux", "decibel", "db"];
     let words: Vec<&str> = key.split(' ').collect();
     let singular = |k: &str| singulars(k);
     if singular(key).iter().any(|k| CURRENCY.contains(&k.as_str())) {
@@ -308,6 +379,34 @@ fn unsupported(key: &str) -> Resolved {
         return Resolved::OtherCategory;
     }
     Resolved::Unknown
+}
+
+/// `amount` of `from` in `to`, both fuel economies: through km/l, l/100 km
+/// being its inverse. `None` for a zero consumption or distance.
+pub(crate) fn convert_fuel(amount: &Rat, from: &Unit, to: &Unit) -> Option<Rat> {
+    let hundred = Rat::from_int(100);
+    let km_per_l = if from.id == "l/100km" {
+        if amount.is_zero() {
+            return None;
+        }
+        hundred.div(amount).ok()?
+    } else {
+        amount.mul(&from.factor()).ok()?
+    };
+    let out = if to.id == "l/100km" {
+        if km_per_l.is_zero() {
+            return None;
+        }
+        hundred.div(&km_per_l).ok()?
+    } else {
+        km_per_l.div(&to.factor()).ok()?
+    };
+    out.within_limit().ok()
+}
+
+/// The angle degree, for a bare "grados" beside an angle unit.
+pub(crate) fn angle_degree() -> &'static Unit {
+    UNITS.iter().find(|u| u.id == "°").unwrap_or(&UNITS[0])
 }
 
 /// `amount` of `from` in `to`, both of one category (not temperature).
@@ -467,12 +566,10 @@ mod tests {
     fn known_but_unsupported_and_unknown_units() {
         assert!(matches!(resolve("euros"), Resolved::Currency));
         assert!(matches!(resolve("dólares"), Resolved::Currency));
-        assert!(matches!(resolve("m2"), Resolved::Area));
-        assert!(matches!(resolve("ft2"), Resolved::Area));
-        assert!(matches!(resolve("metros cuadrados"), Resolved::Area));
+        assert!(matches!(resolve("leguas cuadradas"), Resolved::Area));
         assert!(matches!(resolve("Mbps"), Resolved::DataRate));
         assert!(matches!(resolve("MB/s"), Resolved::DataRate));
-        assert!(matches!(resolve("psi"), Resolved::OtherCategory));
+        assert!(matches!(resolve("newtons"), Resolved::OtherCategory));
         assert!(matches!(resolve("flurbos"), Resolved::Unknown));
         assert!(matches!(resolve("grados"), Resolved::BareDegrees));
         assert!(matches!(resolve("degrees"), Resolved::BareDegrees));
@@ -543,5 +640,41 @@ mod tests {
             convert_temperature(&Rat::from_int(-460), by("f"), by("c")),
             Some(Temperature::BelowZero)
         ));
+    }
+
+    #[test]
+    fn area_energy_pressure_power_angle_fuel_and_kitchen_units() {
+        let id = |raw: &str| match resolve(raw) {
+            Resolved::Unit(u) => Some(u.id),
+            _ => None,
+        };
+        let table = [
+            ("m2", "m²"), ("metros cuadrados", "m²"), ("ft2", "ft²"), ("pies cuadrados", "ft²"),
+            ("hectáreas", "ha"), ("acres", "acre"), ("km²", "km²"), ("square miles", "mi²"),
+            ("julios", "J"), ("kcal", "kcal"), ("kilovatios hora", "kWh"), ("btu", "BTU"),
+            ("psi", "psi"), ("bares", "bar"), ("atmósferas", "atm"), ("hPa", "hPa"),
+            ("mmHg", "mmHg"), ("vatios", "W"), ("kW", "kW"), ("caballos de vapor", "CV"),
+            ("hp", "hp"), ("radianes", "rad"), ("vueltas", "turn"), ("mpg", "mpg"),
+            ("l/100km", "l/100km"), ("litros cada 100 km", "l/100km"), ("km/l", "km/l"),
+            ("tazas", "cup"), ("cucharadas", "tbsp"), ("cucharaditas", "tsp"), ("pints", "pt"),
+            ("millas por hora", "mph"),
+        ];
+        for (raw, want) in table {
+            assert_eq!(id(raw), Some(want), "{raw}");
+        }
+    }
+
+    #[test]
+    fn fuel_economy_is_inverse() {
+        let unit = |raw: &str| match resolve(raw) {
+            Resolved::Unit(u) => u,
+            _ => panic!("{raw}"),
+        };
+        let l100 = unit("l/100km");
+        let kml = unit("km/l");
+        let five = Rat::from_int(5);
+        assert_eq!(convert_fuel(&five, l100, kml), Some(Rat::from_int(20)));
+        assert_eq!(convert_fuel(&Rat::from_int(20), kml, l100), Some(five));
+        assert_eq!(convert_fuel(&Rat::from_int(0), l100, kml), None);
     }
 }

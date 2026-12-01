@@ -126,17 +126,17 @@ Given: hint = none
 
 Given: hint = en
 
-[en] U: 5 m2 to ft2
-     T: I don't convert areas. I handle length, mass, temperature, volume, time, data size and speed.
-                                                  → unhandled · calc.convert · amount=5 from=m2 to=ft2
+[en] U: 5 square leagues to m2
+     T: I don't convert that area unit. I handle length, mass, temperature, volume, time, data size, speed, area, energy, pressure, power, angles and fuel economy.
+                                                  → unhandled · calc.convert · amount=5 from=square leagues to=m2
 
 [en] U: 100 Mbps to MB/s
      T: I don't convert data rates. I handle data sizes, but not per-second rates.
                                                   → unhandled · calc.convert · amount=100 from=Mbps to=MB/s
 
-[en] U: 10 psi to bar
-     T: I don't convert that kind of quantity. I handle length, mass, temperature, volume, time, data size and speed.
-                                                  → unhandled · calc.convert · amount=10 from=psi to=bar
+[en] U: 10 newtons to kg
+     T: I don't convert that kind of quantity. I handle length, mass, temperature, volume, time, data size, speed, area, energy, pressure, power, angles and fuel economy.
+                                                  → unhandled · calc.convert · amount=10 from=newtons to=kg
      (known, but not a supported category)
 
 Given: hint = none
@@ -242,3 +242,73 @@ Given: stored = none
 
 Given: hint = none
 
+# Area, energy, pressure, power, angles, fuel and kitchen measures
+
+Given: hint = none
+
+[es] U: 100 km/h a millas por hora
+     T: 100 km/h son ≈ 62,14 mph.                 → answered · calc.convert · amount=100 from=km/h to=mph
+
+[es] U: 3 hectáreas a acres
+     T: 3 ha son ≈ 7,41 acres.                    → answered · calc.convert · amount=3 from=ha to=acre
+
+[es] U: 100 metros cuadrados a pies cuadrados
+     T: 100 m² son ≈ 1076,39 ft².                 → answered · calc.convert · amount=100 from=m² to=ft²
+
+[es] U: 2000 kcal a kJ
+     T: 2000 kcal son 8368 kJ.                    → answered · calc.convert · amount=2000 from=kcal to=kJ
+
+[es] U: 2,2 bar a psi
+     T: 2,2 bar son ≈ 31,91 psi.                  → answered · calc.convert · amount=2.2 from=bar to=psi
+
+[es] U: 150 CV a kW
+     T: 150 CV son ≈ 110,32 kW.                   → answered · calc.convert · amount=150 from=CV to=kW
+
+[es] U: 90 grados a radianes
+     T: 90 grados son ≈ 1,57 rad.                 → answered · calc.convert · amount=90 from=° to=rad
+
+[es] U: 2 tazas a ml
+     T: 2 tazas (EE. UU.) son ≈ 473,18 ml.        → answered · calc.convert · amount=2 from=cup to=ml
+
+[es] U: 3 cucharadas a ml
+     T: 3 cda son 45 ml.                          → answered · calc.convert · amount=3 from=tbsp to=ml
+
+[es] U: 5 l/100km a mpg
+     T: 5 l/100 km son ≈ 47,04 mpg (EE. UU.).     → answered · calc.convert · amount=5 from=l/100km to=mpg
+
+[es] U: 20 km/l a l/100 km
+     T: 20 km/l son 5 l/100 km.                   → answered · calc.convert · amount=20 from=km/l to=l/100km
+
+[es] U: 5 litros cada 100 km a km/l
+     T: 5 l/100 km son 20 km/l.                   → answered · calc.convert · amount=5 from=l/100km to=km/l
+
+Given: hint = en
+
+[en] U: 50 mph to km/h
+     T: 50 mph is ≈ 80.47 km/h.                   → answered · calc.convert · amount=50 from=mph to=km/h
+
+[en] U: 1 kWh to joules
+     T: 1 kWh is 3,600,000 J.                     → answered · calc.convert · amount=1 from=kWh to=J
+
+[en] U: 30 pounds per square inch to bar
+     T: 30 psi is ≈ 2.07 bar.                     → answered · calc.convert · amount=30 from=psi to=bar
+
+[en] U: 1 atm to hPa
+     T: 1 atm is 1,013.25 hPa.                    → answered · calc.convert · amount=1 from=atm to=hPa
+
+[en] U: 100 hp to kw
+     T: 100 hp is ≈ 74.57 kW.                     → answered · calc.convert · amount=100 from=hp to=kW
+
+[en] U: 180 degrees to radians
+     T: 180 degrees is ≈ 3.14 rad.                → answered · calc.convert · amount=180 from=° to=rad
+
+[en] U: 30 miles per gallon to l/100km
+     T: 30 US mpg is ≈ 7.84 l/100 km.             → answered · calc.convert · amount=30 from=mpg to=l/100km
+
+[en] U: 1 cup to tablespoons
+     T: 1 US cup is ≈ 15.77 tbsp.                 → answered · calc.convert · amount=1 from=cup to=tbsp
+
+[en] U: 1 square mile to km2
+     T: 1 mi² is ≈ 2.59 km².                      → answered · calc.convert · amount=1 from=mi² to=km²
+
+Given: hint = none
