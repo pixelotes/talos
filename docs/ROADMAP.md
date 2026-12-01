@@ -304,7 +304,7 @@ Not planned, only noted so they have somewhere to live:
   - A semantic evaluation battery (questions with expected answers and paths).
 - **An entities pack from Wikidata** — places, people, works. The model
   already accommodates it; it is a pack to build, not a redesign. Measured
-  in [the spike](research/wikidata-entities.md); proposed design in
+  in [the spike](research/wikidata-entities.md); design in
   [ADR 0019](adr/0019-entities-pack.md).
 - **Speaking first** — timers, alarms and reminders ("avísame en diez
   minutos", "recuérdame mañana que llame a Ana"). Moved here by the owner on

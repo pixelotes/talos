@@ -1,6 +1,6 @@
 # 0019. An entities pack from Wikidata, in the knowledge schema
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-01
 
 ## Context

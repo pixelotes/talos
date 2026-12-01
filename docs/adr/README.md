@@ -26,7 +26,7 @@ decision that changes gets a new record that supersedes the old one.
 | [0016](0016-command-shortcuts.md) | Command shortcuts are part of the engine | Accepted |
 | [0017](0017-http-stack.md) | The HTTP server is a small HTTP/1.1 implementation on `std` | Accepted |
 | [0018](0018-outbound-https-client.md) | The network skills read pages through `ureq` with rustls, in the binary only | Accepted |
-| [0019](0019-entities-pack.md) | An entities pack from Wikidata, in the knowledge schema | Proposed |
+| [0019](0019-entities-pack.md) | An entities pack from Wikidata, in the knowledge schema | Accepted |
 
 **Proposed** means written down and awaiting the owner's review. **Accepted**
 means agreed. Later states: **Superseded by NNNN**, **Rejected**.
