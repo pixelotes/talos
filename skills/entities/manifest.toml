@@ -69,6 +69,10 @@ courtesy = false
   type = "term"
   internal = true
 
+  [[intent.slot]]
+  name = "confirm"
+  type = "confirm"
+
   # Director.
   [[intent.pattern]]
   lang = "es"
@@ -160,6 +164,10 @@ courtesy = false
   type = "term"
   internal = true
 
+  [[intent.slot]]
+  name = "confirm"
+  type = "confirm"
+
   [[intent.pattern]]
   lang = "es"
   regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:cual\s+es\s+|cuales\s+son\s+)?(?:la\s+|las\s+)?capital(?:es)?\s+(?:de|del|de\s+la|de\s+los|de\s+las)\s+(?<subject>.+?)[\s?.!]*$'''
@@ -248,6 +256,10 @@ courtesy = false
   name = "property"
   type = "term"
   internal = true
+
+  [[intent.slot]]
+  name = "confirm"
+  type = "confirm"
 
   [[intent.pattern]]
   lang = "es"
@@ -387,6 +399,10 @@ courtesy = false
   name = "property"
   type = "term"
   internal = true
+
+  [[intent.slot]]
+  name = "confirm"
+  type = "confirm"
 
   [[intent.pattern]]
   lang = "es"
@@ -532,6 +548,10 @@ courtesy = false
   type = "term"
   internal = true
 
+  [[intent.slot]]
+  name = "confirm"
+  type = "confirm"
+
   [[intent.pattern]]
   lang = "es"
   regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:que|cual\s+es\s+la)\s+moneda\s+(?:se\s+usa\s+en|usan\s+en|hay\s+en|tiene|(?:de|del|de\s+la|de\s+los|de\s+las)\s+)(?<subject>.+?)[\s?.!]*$'''
@@ -610,6 +630,10 @@ courtesy = false
   name = "property"
   type = "term"
   internal = true
+
+  [[intent.slot]]
+  name = "confirm"
+  type = "confirm"
 
   [[intent.pattern]]
   lang = "es"
@@ -801,3 +825,17 @@ en = ["in {year}"]
 [reply.p_bc]
 es = ["en el {year} a. C."]
 en = ["in {year} BC"]
+
+# "Did you mean?" after a miss (docs/spec/entities.md): a close name the
+# pack holds with what was asked, offered, never answered unasked.
+[reply.did_you_mean]
+es = ["{unknown} ¿Quizá quisiste decir «{suggestion}»?"]
+en = ["{unknown} Did you mean {suggestion}?"]
+
+[reply.did_you_mean_two]
+es = ["{unknown} ¿Quizá quisiste decir «{a}» o «{b}»?"]
+en = ["{unknown} Did you mean {a} or {b}?"]
+
+[reply.suggestion_declined]
+es = ["Vale, entonces no lo sé."]
+en = ["All right, then I don't know."]

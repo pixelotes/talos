@@ -171,6 +171,18 @@ es = [{ lemma = "Lilly Wachowski", pos = "name", rank = 1000000 }]
 en = [{ lemma = "Lilly Wachowski", pos = "name", rank = 1000000 }]
 
 [[concept]]
+id = "wd:Q104814"
+kind = "entity"
+es = [{ lemma = "Aliens: el regreso", pos = "name", rank = 35 }, { lemma = "Aliens", pos = "alias", rank = 35 }]
+en = [{ lemma = "Aliens", pos = "name", rank = 35 }]
+
+[[concept]]
+id = "wd:Q42574"
+kind = "entity"
+es = [{ lemma = "James Cameron", pos = "name", rank = 1000000 }]
+en = [{ lemma = "James Cameron", pos = "name", rank = 1000000 }]
+
+[[concept]]
 id = "wd:Q56005"
 kind = "entity"
 es = [{ lemma = "Ridley Scott", pos = "name", rank = 1000000 }]
@@ -396,4 +408,7 @@ claims = [
   { id = 129, s = "wd:Q5818", p = "country", o = "wd:Q29" },
   { id = 130, s = "wd:Q5818", p = "population", literal = "322071" },
   { id = 131, s = "wd:Q7186", p = "born_on", literal = "1867-11-07T00:00:00Z" },
+  { id = 132, s = "wd:Q104814", p = "instance_of", o = "wd:Q11424" },
+  { id = 133, s = "wd:Q104814", p = "published", literal = "1986" },
+  { id = 134, s = "wd:Q104814", p = "directed_by", o = "wd:Q42574" },
 ]

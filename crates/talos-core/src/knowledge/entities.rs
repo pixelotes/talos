@@ -70,6 +70,92 @@ impl Knowledge {
         })
     }
 
+    /// Names close to a typed one, for "did you mean?" after a miss: every
+    /// name of the entities packs within `max` edits (insertions, deletions,
+    /// substitutions, swaps of two neighbours) of `text`, as the pack keys
+    /// them. Closest first, then most popular; one per thing, with its
+    /// distance, its popularity rank (0 the most linked) and the name as
+    /// written that was close. A scan of every name: meant for the rare
+    /// turn that missed.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::Knowledge`] when a database cannot be read.
+    pub fn entities_near(
+        &self,
+        text: &str,
+        max: usize,
+    ) -> Result<Vec<(usize, i64, ConceptId, String)>, Error> {
+        let form = key(text);
+        let target: Vec<char> = form.chars().collect();
+        if target.is_empty() || self.entities.is_empty() {
+            return Ok(Vec::new());
+        }
+        self.with(|conn| {
+            let mut near: Vec<(usize, usize, i64)> = Vec::new();
+            let mut scratch = Distance::default();
+            for (db_index, db) in self.entities.iter().enumerate() {
+                let mut statement = conn
+                    .prepare_cached(&format!(
+                        "SELECT form, lexeme_id FROM {s}.form WHERE length(form) BETWEEN ?1 AND ?2",
+                        s = db.schema
+                    ))
+                    .map_err(|e| sql_error(&e))?;
+                let shortest = i64::try_from(target.len().saturating_sub(max)).unwrap_or(i64::MAX);
+                let longest = i64::try_from(target.len() + max).unwrap_or(i64::MAX);
+                let mut rows = statement
+                    .query(params![shortest, longest])
+                    .map_err(|e| sql_error(&e))?;
+                while let Some(row) = rows.next().map_err(|e| sql_error(&e))? {
+                    let candidate = row.get_ref(0).map_err(|e| sql_error(&e))?;
+                    let Ok(candidate) = candidate.as_str() else {
+                        continue;
+                    };
+                    if let Some(d) = scratch.within(&target, candidate, max)
+                        && d > 0
+                    {
+                        let lexeme: i64 = row.get(1).map_err(|e| sql_error(&e))?;
+                        near.push((d, db_index, lexeme));
+                    }
+                }
+            }
+            // Closest, most popular, a name before another name (an alias).
+            let mut found: Vec<(usize, i64, bool, ConceptId, String)> = Vec::new();
+            for (distance, db_index, lexeme) in near {
+                let db = &self.entities[db_index];
+                let mut statement = conn
+                    .prepare_cached(&format!(
+                        "SELECT s.concept_id, s.rank, l.lemma, l.pos = 'alias' FROM {s}.sense s \
+                         JOIN {s}.lexeme l ON l.id = s.lexeme_id WHERE s.lexeme_id = ?1",
+                        s = db.schema
+                    ))
+                    .map_err(|e| sql_error(&e))?;
+                let rows = statement
+                    .query_map(params![lexeme], |row| {
+                        Ok((
+                            ConceptId(row.get(0)?),
+                            row.get::<_, i64>(1)?,
+                            row.get::<_, String>(2)?,
+                            row.get::<_, bool>(3)?,
+                        ))
+                    })
+                    .map_err(|e| sql_error(&e))?;
+                for row in rows {
+                    let (id, rank, lemma, alias) = row.map_err(|e| sql_error(&e))?;
+                    found.push((distance, rank, alias, id, lemma));
+                }
+            }
+            found.sort();
+            let mut out: Vec<(usize, i64, ConceptId, String)> = Vec::new();
+            for (distance, rank, _, id, lemma) in found {
+                if !out.iter().any(|(_, _, c, _)| *c == id) {
+                    out.push((distance, rank, id, lemma));
+                }
+            }
+            Ok(out)
+        })
+    }
+
     /// The objects of `concept`'s claims with `predicate`, in claim order.
     ///
     /// # Errors
@@ -170,6 +256,59 @@ impl Knowledge {
     }
 }
 
+/// Bounded edit distance (optimal string alignment: insertions,
+/// deletions, substitutions, swaps of two neighbours), with its rows kept
+/// between calls.
+#[derive(Debug, Default)]
+struct Distance {
+    candidate: Vec<char>,
+    rows: [Vec<usize>; 3],
+}
+
+impl Distance {
+    /// The distance from `a` to `b`, if it is at most `max`.
+    fn within(&mut self, a: &[char], b: &str, max: usize) -> Option<usize> {
+        // Lengths first: most names are too long or too short.
+        let b_len = b.chars().count();
+        if b_len.abs_diff(a.len()) > max {
+            return None;
+        }
+        self.candidate.clear();
+        self.candidate.extend(b.chars());
+        let b = &self.candidate;
+        let width = b.len() + 1;
+        for row in &mut self.rows {
+            row.clear();
+            row.resize(width, 0);
+        }
+        let [before, previous, current] = &mut self.rows;
+        for (j, cell) in previous.iter_mut().enumerate() {
+            *cell = j;
+        }
+        for i in 1..=a.len() {
+            current[0] = i;
+            let mut best = i;
+            for j in 1..width {
+                let cost = usize::from(a[i - 1] != b[j - 1]);
+                let mut d = (previous[j] + 1)
+                    .min(current[j - 1] + 1)
+                    .min(previous[j - 1] + cost);
+                if i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1] {
+                    d = d.min(before[j - 2] + 1);
+                }
+                current[j] = d;
+                best = best.min(d);
+            }
+            if best > max {
+                return None;
+            }
+            std::mem::swap(before, previous);
+            std::mem::swap(previous, current);
+        }
+        Some(previous[b.len()]).filter(|&d| d <= max)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     #![allow(clippy::unwrap_used, reason = "tests")]
@@ -251,5 +390,21 @@ claims = [
             k.lookup("alien", Lang::En).unwrap().is_none(),
             "not a word's sense"
         );
+    }
+
+    #[test]
+    fn the_distance_counts_edits_and_swaps_and_stops_past_the_bound() {
+        let mut d = Distance::default();
+        let a: Vec<char> = "interestellar".chars().collect();
+        assert_eq!(d.within(&a, "interstellar", 2), Some(1));
+        let a: Vec<char> = "cristopher nolan".chars().collect();
+        assert_eq!(d.within(&a, "christopher nolan", 2), Some(1));
+        let a: Vec<char> = "trianic".chars().collect();
+        assert_eq!(d.within(&a, "titanic", 2), Some(2));
+        let a: Vec<char> = "abc".chars().collect();
+        assert_eq!(d.within(&a, "bac", 1), Some(1), "a swap is one edit");
+        assert_eq!(d.within(&a, "xyz", 2), None);
+        assert_eq!(d.within(&a, "abcdef", 2), None, "too long to be near");
+        assert_eq!(d.within(&a, "abc", 0), Some(0));
     }
 }
