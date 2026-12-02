@@ -1,5 +1,6 @@
 //! `entities`: facts about named things from an entities pack (ADR 0019,
-//! docs/spec/entities.md): who directed a film or wrote a book, where a
+//! docs/spec/entities.md): who directed a film or wrote a book (and the
+//! inverse, the films or books of a person), where a
 //! place is, a figure of a place or a language, someone's birth and death,
 //! a country's currency and languages, a chemical element's symbol.
 //!
@@ -62,6 +63,15 @@ const REPLIES: &[&str] = &[
     "did_you_mean",
     "did_you_mean_two",
     "suggestion_declined",
+    "works_author",
+    "works_author_some",
+    "works_director",
+    "works_director_some",
+    "p_work",
+    "unknown_books",
+    "unknown_films",
+    "unknown_works",
+    "ask_person",
 ];
 
 impl Skill for Entities {
@@ -76,6 +86,7 @@ impl Skill for Entities {
     fn handle(&self, cx: &mut Context<'_>, call: &Call<'_>) -> SkillResult {
         match call.intent.as_str() {
             "entities.work" => work(cx, call),
+            "entities.works" => works(cx, call),
             "entities.place" | "entities.figure" | "entities.life" | "entities.country"
             | "entities.element" => fact(cx, call),
             _ => SkillResult::Decline,
@@ -85,6 +96,11 @@ impl Skill for Entities {
 
 #[cfg(not(feature = "knowledge"))]
 fn work(_cx: &mut Context<'_>, _call: &Call<'_>) -> SkillResult {
+    SkillResult::Unable(talos_core::Message::new("no_pack"))
+}
+
+#[cfg(not(feature = "knowledge"))]
+fn works(_cx: &mut Context<'_>, _call: &Call<'_>) -> SkillResult {
     SkillResult::Unable(talos_core::Message::new("no_pack"))
 }
 
@@ -119,6 +135,48 @@ fn work(cx: &mut Context<'_>, call: &Call<'_>) -> SkillResult {
         _ => &[false, true],
     };
     imp::answer_work(cx, call.lang, &title, wanted, &offer)
+        .unwrap_or_else(|e| SkillResult::Fail(talos_core::SkillError(e.to_string())))
+}
+
+/// Who "what did you write?" asks about: not a person of the pack, and
+/// not this skill's.
+#[cfg(feature = "knowledge")]
+const PRONOUNS: &[&str] = &[
+    "you", "i", "we", "he", "she", "they", "it", "him", "her", "them", "me", "tu", "tú",
+    "usted", "yo", "el", "él", "ella", "ellos", "ellas",
+];
+
+#[cfg(feature = "knowledge")]
+fn works(cx: &mut Context<'_>, call: &Call<'_>) -> SkillResult {
+    use talos_core::{Expectation, Message};
+
+    use crate::dict::text;
+
+    let Some(person) = text(call.slots, "person").map(crate::dict::unquote) else {
+        return SkillResult::Ask(Expectation::slot("person"), Message::new("ask_person"));
+    };
+    if PRONOUNS.contains(&person.to_lowercase().as_str()) {
+        return SkillResult::Decline;
+    }
+    let confirmed = call.slots.get("confirm").and_then(talos_core::Value::as_confirm);
+    if confirmed == Some(false) || person == imp::NEITHER {
+        return SkillResult::Answer(Message::new("suggestion_declined"));
+    }
+    let offer = imp::Offer {
+        allowed: confirmed.is_none(),
+        property: call.slots.get("property").cloned(),
+    };
+    // Set by a rule. A classifier's guess carries the intent's usual one
+    // («libros de X» and «películas de X» alike), so on a guess either
+    // fits, and the kind the person has more of answers.
+    let wanted: &[bool] = match text(call.slots, "property") {
+        _ if cx.guessed() => &[true, false],
+        Some("author") => &[true],
+        Some("director") => &[false],
+        _ => &[true, false],
+    };
+    let loose = text(call.slots, "loose").is_some();
+    imp::answer_works(cx, call.lang, &person, wanted, loose, &offer)
         .unwrap_or_else(|e| SkillResult::Fail(talos_core::SkillError(e.to_string())))
 }
 
@@ -306,6 +364,127 @@ mod imp {
             Ok(false)
         };
         suggest(cx, k, lang, title, "work", id, offer, has)
+    }
+
+    /// How many works a person's answer lists.
+    const LISTED: usize = 5;
+
+    pub(super) fn answer_works(
+        cx: &mut Context<'_>,
+        lang: Lang,
+        person: &str,
+        wanted: &[bool],
+        loose: bool,
+        offer: &Offer,
+    ) -> Result<SkillResult, Error> {
+        let predicate = |author: bool| if author { "written_by" } else { "directed_by" };
+        let Some(k) = store(cx) else {
+            return Ok(SkillResult::Unable(Message::new("no_pack")));
+        };
+        for reading in readings(person) {
+            for thing in k.entities_named(&reading)? {
+                // The kind the person has more of, books on a tie.
+                let mut found: Vec<(bool, Vec<ConceptId>)> = Vec::new();
+                for &author in wanted {
+                    found.push((author, k.entity_subjects(&thing, predicate(author))?));
+                }
+                found.sort_by_key(|(author, works)| (std::cmp::Reverse(works.len()), !author));
+                for (author, works) in found {
+                    if !works.is_empty()
+                        && let Some(result) = works_reply(cx, k, lang, &thing, &works, author)?
+                    {
+                        return Ok(result);
+                    }
+                }
+            }
+        }
+        let id = match wanted {
+            [true] => "unknown_books",
+            [false] => "unknown_films",
+            _ => "unknown_works",
+        };
+        let has = |thing: &ConceptId| -> Result<bool, Error> {
+            for &author in wanted {
+                if !k.entity_subjects(thing, predicate(author))?.is_empty() {
+                    return Ok(true);
+                }
+            }
+            Ok(false)
+        };
+        let result = suggest(cx, k, lang, person, "person", id, offer, has)?;
+        // «películas de miedo» reads a topic, not a person: not this
+        // skill's, unless a close name was offered.
+        if loose && matches!(result, SkillResult::Unable(_)) {
+            return Ok(SkillResult::Decline);
+        }
+        Ok(result)
+    }
+
+    /// The most popular of a person's works ([`LISTED`]), in the order
+    /// they came out (those without a year last); "some" when the pack
+    /// holds more.
+    fn works_reply(
+        cx: &mut Context<'_>,
+        k: &Knowledge,
+        lang: Lang,
+        person: &ConceptId,
+        works: &[ConceptId],
+        author: bool,
+    ) -> Result<Option<SkillResult>, Error> {
+        let Some(name) = k.entity_name(person, lang)? else {
+            return Ok(None);
+        };
+        let mut listed: Vec<(Option<i64>, String)> = Vec::new();
+        for work in works {
+            if listed.len() == LISTED {
+                break;
+            }
+            if let Some(title) = k.entity_name(work, lang)?.map(|t| bare_title(&t)) {
+                let year = k
+                    .entity_literals(work, "published")?
+                    .first()
+                    .and_then(|d| year_of(d))
+                    .and_then(|y| y.parse::<i64>().ok());
+                listed.push((year, title));
+            }
+        }
+        if listed.is_empty() {
+            return Ok(None);
+        }
+        listed.sort_by_key(|(year, _)| year.unwrap_or(i64::MAX));
+        let written: Vec<String> = listed
+            .iter()
+            .map(|(year, title)| {
+                let year = year.map_or_default(|y| {
+                    let y = y.to_string();
+                    piece(cx, SKILL, lang, "p_year", &[("year", &y)])
+                });
+                piece(cx, SKILL, lang, "p_work", &[("title", title), ("year", &year)])
+            })
+            .collect();
+        let and = piece(cx, SKILL, lang, "word_and", &[]);
+        let some = works.len() > listed.len();
+        let id = match (author, some) {
+            (true, false) => "works_author",
+            (true, true) => "works_author_some",
+            (false, false) => "works_director",
+            (false, true) => "works_director_some",
+        };
+        cx.report("person", Value::Text(name.clone()));
+        Ok(Some(SkillResult::Answer(
+            Message::new(id)
+                .var("person", name)
+                .var("works", join(&written, &and)),
+        )))
+    }
+
+    /// A title without the note Wikidata adds to tell it apart («Mariana
+    /// Pineda (obra de teatro)»): the list already says what it is.
+    fn bare_title(title: &str) -> String {
+        match title.rsplit_once(" (") {
+            Some((head, tail)) if tail.ends_with(')') && !head.is_empty() => head.to_owned(),
+            _ => title.to_owned(),
+        }
     }
 
     fn names(k: &Knowledge, things: &[ConceptId], lang: Lang) -> Result<Vec<String>, Error> {
@@ -794,6 +973,12 @@ mod imp {
             assert_eq!(readings("Quijote"), ["Quijote", "el Quijote"]);
             assert_eq!(readings("The Hobbit"), ["The Hobbit", "Hobbit"]);
             assert_eq!(readings("el río Ebro"), ["el río Ebro", "río Ebro", "Ebro"]);
+        }
+
+        #[test]
+        fn a_title_loses_its_note() {
+            assert_eq!(bare_title("Mariana Pineda (obra de teatro)"), "Mariana Pineda");
+            assert_eq!(bare_title("Yo, Robot"), "Yo, Robot");
         }
 
         #[test]

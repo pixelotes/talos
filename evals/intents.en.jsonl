@@ -436,3 +436,9 @@
 {"id": "en-0440", "text": "tell me the atomic number of helium", "lang": "en", "intent": "entities.element", "slots": {"subject": "helium", "property": "atomic_number"}, "tags": ["indirect"]}
 {"id": "en-0441", "text": "symbol for potassium", "lang": "en", "intent": "entities.element", "slots": {"subject": "potassium", "property": "symbol"}, "tags": ["short"]}
 {"id": "en-0442", "text": "whats the atomic number of oxygen", "lang": "en", "intent": "entities.element", "slots": {"subject": "oxygen", "property": "atomic_number"}, "tags": ["informal"]}
+{"id": "en-0443", "text": "what books did Isaac Asimov write?", "lang": "en", "intent": "entities.works", "slots": {"person": "Isaac Asimov", "property": "author"}}
+{"id": "en-0444", "text": "which movies did Kathryn Bigelow direct", "lang": "en", "intent": "entities.works", "slots": {"person": "Kathryn Bigelow", "property": "director"}}
+{"id": "en-0445", "text": "can you tell me which novels Hilary Mantel wrote", "lang": "en", "intent": "entities.works", "slots": {"person": "Hilary Mantel"}, "tags": ["indirect"]}
+{"id": "en-0446", "text": "books by Octavia Butler", "lang": "en", "intent": "entities.works", "slots": {"person": "Octavia Butler", "property": "author"}, "tags": ["short"]}
+{"id": "en-0447", "text": "Jane Campion's films", "lang": "en", "intent": "entities.works", "slots": {"person": "Jane Campion", "property": "director"}, "tags": ["short"]}
+{"id": "en-0448", "text": "what has Kazuo Ishiguro written", "lang": "en", "intent": "entities.works", "slots": {"person": "Kazuo Ishiguro", "property": "author"}}

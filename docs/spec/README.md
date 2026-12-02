@@ -66,6 +66,7 @@ batteries all use them. Adding or renaming one is a change to this file first.
 | `preferences.get` | to ask what Talos remembers about them |
 | `preferences.forget` | to have a preference forgotten |
 | `entities.work` | who directed a film or wrote a book |
+| `entities.works` | the films or books of a person (the inverse) |
 | `entities.place` | where a place is: capital, country, region, continent, river mouth, sea |
 | `entities.figure` | a figure of a place or a language: population, area, elevation, length, speakers |
 | `entities.life` | when and where someone was born or died, nationality, occupation |

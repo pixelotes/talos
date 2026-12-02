@@ -1,0 +1,57 @@
+# entities.works (docs/spec/entities.md): the films or books of a person,
+# the inverse of entities.work, from the fixture knowledge/test-entities.toml.
+
+Given: pack = knowledge/test-entities.toml
+Given: hint = none
+
+# The five most popular, in the order they came out; "some" when the pack
+# holds more.
+[en] U: what films did Christopher Nolan direct?
+     T: Some films by Christopher Nolan: "Batman Begins" (2005), "The Dark Knight" (2008), "Inception" (2010), "Interstellar" (2014) and "Oppenheimer" (2023).
+                                                  → answered · entities.works · person=Christopher Nolan
+[es] U: ¿qué películas dirigió Christopher Nolan?
+     T: Algunas películas de Christopher Nolan: «Batman Begins» (2005), «The Dark Knight» (2008), «Inception» (2010), «Interstellar» (2014) y «Oppenheimer» (2023).
+                                                  → answered · entities.works · person=Christopher Nolan
+
+# All of them when they fit; a work without a year last, a title without
+# Wikidata's note.
+[es] U: ¿qué libros escribió Miguel de Cervantes?
+     T: Miguel de Cervantes escribió «Don Quijote de la Mancha» (1605), «Novelas ejemplares» (1613) y «La Galatea».
+                                                  → answered · entities.works · person=Miguel de Cervantes
+[en] U: what did Miguel de Cervantes write?
+     T: Miguel de Cervantes wrote "Don Quixote" (1605), "Exemplary Novels" (1613) and "Galatea".
+                                                  → answered · entities.works · person=Miguel de Cervantes
+[es] U: filmografía de Christopher Nolan
+     T: Algunas películas de Christopher Nolan: «Batman Begins» (2005), «The Dark Knight» (2008), «Inception» (2010), «Interstellar» (2014) y «Oppenheimer» (2023).
+                                                  → answered · entities.works · person=Christopher Nolan
+
+# The kind asked decides: Nolan wrote nothing the pack holds.
+[es] U: qué libros ha escrito Christopher Nolan
+     T: No sé qué escribió «Christopher Nolan».   → unhandled · entities.works · person=Christopher Nolan
+
+# The question of the case that started this: never read as a title.
+[es] U: ¿Qué libros escribió Gabriel García Márquez?
+     T: Gabriel García Márquez escribió «Cien años de soledad» (1967).
+                                                  → answered · entities.works · person=Gabriel García Márquez
+
+# A close name is offered.
+[es] U: qué películas dirigió Cristopher Nolan
+     T: No sé qué películas dirigió «Cristopher Nolan». ¿Quizá quisiste decir «Christopher Nolan»?
+                                                  → asks · entities.works · confirm
+[es] U: sí
+     T: Algunas películas de Christopher Nolan: «Batman Begins» (2005), «The Dark Knight» (2008), «Inception» (2010), «Interstellar» (2014) y «Oppenheimer» (2023).
+                                                  → answered · entities.works · confirm=yes person=Christopher Nolan
+
+# A classifier's guess names no kind: the one the person has more of.
+[es] U: qué obras hizo Christopher Nolan
+     T: Algunas películas de Christopher Nolan: «Batman Begins» (2005), «The Dark Knight» (2008), «Inception» (2010), «Interstellar» (2014) y «Oppenheimer» (2023).
+                                                  → answered · entities.works · person=Christopher Nolan
+
+# A topic is not a person: «películas de X» with nothing the pack holds
+# is declined, and the turn goes on without the rule.
+[es] U: películas de miedo
+     T: No te he entendido.                       → unhandled · catch-all
+
+# Someone the pack does not hold.
+[en] U: books by Ramona Quimby
+     T: I don't know what Ramona Quimby wrote.    → unhandled · entities.works · person=Ramona Quimby

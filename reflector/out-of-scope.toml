@@ -288,6 +288,10 @@ es = [
     "¿crees en el destino?", "léeme el horóscopo",
     # Un sustantivo suelto no es una petición.
     "el violín", "la trompeta", "el piano", "la bici", "un libro", "las llaves", "el paraguas", "la nevera", "una silla", "los zapatos",
+    "la lámpara", "el sofá", "la mochila",
+    # Géneros, no personas: «libros de X» con X un tema es una recomendación.
+    "películas de miedo", "libros de autoayuda", "pelis de acción para esta noche", "novelas de misterio buenas",
+    "libros de cocina vegetariana", "películas de risa", "obras de teatro en Madrid", "películas de Navidad",
 ]
 
 en = [
@@ -541,4 +545,8 @@ en = [
     "it cost an arm and a leg", "do you believe in fate?", "read me my horoscope",
     # A bare noun is not a request.
     "the violin", "the trumpet", "the piano", "a bicycle", "a book", "the keys", "an umbrella", "the fridge", "a chair", "my shoes",
+    "the lamp", "the sofa", "my backpack",
+    # Genres, not people: "books about X" asks for a recommendation.
+    "horror movies", "self-help books", "good action films for tonight", "books about cooking",
+    "mystery novels worth reading", "funny films", "plays on in London", "christmas movies",
 ]

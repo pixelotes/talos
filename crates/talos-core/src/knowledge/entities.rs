@@ -173,6 +173,51 @@ impl Knowledge {
             .collect())
     }
 
+    /// The subjects of the claims whose object is `concept` with
+    /// `predicate`: the inverse reading ("the works written by X"), most
+    /// popular first; one per thing.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::Knowledge`] when a database cannot be read.
+    pub fn entity_subjects(
+        &self,
+        concept: &ConceptId,
+        predicate: &str,
+    ) -> Result<Vec<ConceptId>, Error> {
+        self.with(|conn| {
+            let mut found: Vec<(i64, ConceptId)> = Vec::new();
+            for db in &self.entities {
+                let mut statement = conn
+                    .prepare_cached(&format!(
+                        "SELECT c.subject, (SELECT MIN(s.rank) FROM {s}.sense s \
+                         WHERE s.concept_id = c.subject) FROM {s}.claim c \
+                         JOIN {s}.predicate p ON p.id = c.predicate \
+                         WHERE c.object = ?1 AND p.name = ?2 AND c.negated = 0 \
+                         AND c.retracted_at IS NULL",
+                        s = db.schema
+                    ))
+                    .map_err(|e| sql_error(&e))?;
+                let rows = statement
+                    .query_map(params![concept.as_str(), predicate], |row| {
+                        Ok((
+                            row.get::<_, Option<i64>>(1)?.unwrap_or(i64::MAX),
+                            ConceptId(row.get(0)?),
+                        ))
+                    })
+                    .map_err(|e| sql_error(&e))?;
+                for row in rows {
+                    let (rank, id) = row.map_err(|e| sql_error(&e))?;
+                    if !found.iter().any(|(_, c)| *c == id) {
+                        found.push((rank, id));
+                    }
+                }
+            }
+            found.sort();
+            Ok(found.into_iter().map(|(_, c)| c).collect())
+        })
+    }
+
     /// The literal values of `concept`'s claims with `predicate` (a year),
     /// in claim order.
     ///
@@ -378,6 +423,15 @@ claims = [
             Some("Ridley Scott")
         );
         assert_eq!(k.entity_literals(&found[0], "published").unwrap(), ["1979"]);
+        assert_eq!(
+            k.entity_subjects(&director[0], "directed_by").unwrap(),
+            [ConceptId::new("wd:Q1")],
+            "the inverse reading"
+        );
+        assert_eq!(
+            k.entity_subjects(&director[0], "written_by").unwrap(),
+            Vec::<ConceptId>::new()
+        );
         assert_eq!(
             k.entity_name(&found[0], Lang::Es).unwrap().as_deref(),
             Some("Alien, el octavo pasajero")

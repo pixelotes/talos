@@ -75,7 +75,8 @@ either; it says so.
 With the entities pack, Talos answers questions that name what they ask for:
 
 - **Works**: who directed a film, who wrote a book ("Interstellar (2014) es
-  una película de Christopher Nolan").
+  una película de Christopher Nolan"), and the other way round, the films or
+  books of a person («¿qué libros escribió Isaac Asimov?»).
 - **Places**: capital, country, region, continent, where a river flows,
   which sea an island is in.
 - **Figures**: population, area, elevation, a river's length, a language's

@@ -1,5 +1,7 @@
 # entities: facts about named things from an entities pack (ADR 0019,
-# docs/spec/entities.md). First cut: who directed a film, who wrote a book.
+# docs/spec/entities.md): who directed a film, who wrote a book, and the
+# inverse, the films or books of a person; places, figures, lives, countries
+# and elements.
 #
 # Patterns match the match form (lower case, no accents; «» become ").
 # Their priority (45) is above `wikipedia`'s (40), whose "quién es X" would
@@ -12,6 +14,7 @@
 #
 # Slots:
 # - `work`: the title, as typed; asked for when missing.
+# - `person` (entities.works): the person, as typed; asked for when missing.
 # - `property` (internal): `director` or `author`, set by the pattern.
 #
 # The `p_*` and `word_*` replies are pieces the handler composes a reply
@@ -144,6 +147,159 @@ courtesy = false
   lang = "en"
   regex = '^(?:and\s+)?(?:the\s+)?(?:author|writer)\s+of\s+(?:the\s+(?:book|novel)\s+)?(?<work>.+?)[\s?.!]*$'
   slots = { property = "author" }
+
+# The inverse of `entities.work`: the works of a person, the most popular
+# first (docs/spec/entities.md).
+[[intent]]
+id = "entities.works"
+priority = 45
+courtesy = false
+
+  [intent.examples]
+  es = ["¿qué libros escribió Isaac Asimov?", "qué novelas escribió Galdós", "¿qué obras escribió Lope de Vega?",
+    "qué libros ha escrito Stephen King", "¿cuáles son los libros de Almudena Grandes?", "qué ha escrito Javier Marías",
+    "¿qué escribió Cervantes?", "libros de Isabel Allende", "novelas de Agatha Christie", "obras de Shakespeare",
+    "dime algunos libros de Borges", "¿me dices qué novelas escribió Delibes?", "libros escritos por Ursula K. Le Guin",
+    "bibliografía de Julio Cortázar", "¿qué películas dirigió Christopher Nolan?", "qué pelis ha dirigido Almodóvar",
+    "¿qué películas ha hecho Alejandro Amenábar?", "películas de Kubrick", "¿cuáles son las películas de Isabel Coixet?",
+    "qué dirigió Hitchcock", "filmografía de Guillermo del Toro", "películas dirigidas por Greta Gerwig",
+    "sabes qué películas rodó Berlanga", "y qué libros escribió Ana María Matute", "ke libros escribio rosalia de castro",
+    "qué más ha escrito Arturo Pérez-Reverte", "dime pelis de Tarantino", "¿qué obras tiene García Lorca?"]
+  en = ["what books did Isaac Asimov write?", "which novels did Jane Austen write", "what has Stephen King written?",
+    "what did Tolkien write", "books by Ursula K. Le Guin", "novels by Toni Morrison", "works by Shakespeare",
+    "list some books by Margaret Atwood", "tell me what books Kazuo Ishiguro wrote", "books written by Terry Pratchett",
+    "Agatha Christie's novels", "bibliography of Jorge Luis Borges", "what are Neil Gaiman's books?",
+    "which films did Christopher Nolan direct?", "what movies has Greta Gerwig directed", "what did Hitchcock direct",
+    "films by Akira Kurosawa", "movies directed by Steven Spielberg", "Stanley Kubrick's films",
+    "filmography of Pedro Almodóvar", "do you know which movies Sofia Coppola made", "name some films by Wes Anderson",
+    "and what books did Philip K. Dick write", "wat books did orwell write", "what else has Cormac McCarthy written",
+    "give me a few movies by Tarantino", "what novels has Zadie Smith published", "which books are by Ray Bradbury"]
+
+  [[intent.slot]]
+  name = "person"
+  type = "term"
+  required = true
+  guess = { after = ["escribio", "ha escrito", "dirigio", "ha dirigido", "hizo", "ha hecho", "rodo", "libros de", "novelas de", "obras de", "peliculas de", "pelis de", "filmografia de", "bibliografia de", "escritos por", "dirigidas por", "books by", "novels by", "works by", "films by", "movies by", "written by", "directed by", "filmography of", "bibliography of"] }
+
+  [[intent.slot]]
+  name = "property"
+  type = "term"
+  internal = true
+
+  # Set by the patterns that also read a topic («libros de cocina»): a
+  # name the pack does not hold is then declined, not said unknown.
+  [[intent.slot]]
+  name = "loose"
+  type = "term"
+  internal = true
+
+  [[intent.slot]]
+  name = "confirm"
+  type = "confirm"
+
+  # Author.
+  [[intent.pattern]]
+  lang = "es"
+  regex = '^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:que|cuales)\s+(?:libros|novelas|obras|cuentos|poemarios)\s+(?:mas\s+)?(?:escribio|escribieron|ha\s+escrito|han\s+escrito|publico|ha\s+publicado|tiene)\s+(?<person>.+?)[\s?.!]*$'
+  slots = { property = "author" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '^[¿¡\s]*(?:y\s+)?(?:(?:sabes|dime|me\s+dices)\s+)?que\s+(?:mas\s+)?(?:escribio|ha\s+escrito)\s+(?<person>.+?)[\s?.!]*$'
+  slots = { property = "author" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '^[¿¡\s]*(?:y\s+)?(?:(?:dime|sabes)\s+)?(?:cuales\s+son\s+)?(?:algunos\s+|algunas\s+)?(?:(?:los\s+)?libros|(?:las\s+)?novelas|(?:las\s+)?obras)\s+(?:escrit[oa]s\s+por|del\s+escritor|de\s+la\s+escritora|del\s+autor|de\s+la\s+autora)\s+(?<person>.+?)[\s?.!]*$'
+  slots = { property = "author" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '^[¿¡\s]*(?:y\s+)?(?:la\s+)?bibliografia\s+(?:de|del)\s+(?<person>.+?)[\s?.!]*$'
+  slots = { property = "author" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '^[¿¡\s]*(?:y\s+)?(?:dime\s+)?(?:algunos\s+|algunas\s+)?(?:libros|novelas)\s+de\s+(?<person>.+?)[\s?.!]*$'
+  slots = { property = "author", loose = "yes" }
+
+  # Director.
+  [[intent.pattern]]
+  lang = "es"
+  regex = '^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:que|cuales)\s+(?:peliculas|pelis|films|filmes)\s+(?:mas\s+)?(?:dirigio|dirigieron|ha\s+dirigido|han\s+dirigido|rodo|ha\s+rodado|hizo|ha\s+hecho)\s+(?<person>.+?)[\s?.!]*$'
+  slots = { property = "director" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '^[¿¡\s]*(?:y\s+)?(?:(?:sabes|dime|me\s+dices)\s+)?que\s+(?:mas\s+)?(?:dirigio|ha\s+dirigido)\s+(?<person>.+?)[\s?.!]*$'
+  slots = { property = "director" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '^[¿¡\s]*(?:y\s+)?(?:(?:dime|sabes)\s+)?(?:cuales\s+son\s+)?(?:algunas\s+)?(?:las\s+)?(?:peliculas|pelis)\s+(?:dirigidas\s+por|del\s+director|de\s+la\s+directora)\s+(?<person>.+?)[\s?.!]*$'
+  slots = { property = "director" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '^[¿¡\s]*(?:y\s+)?(?:la\s+)?filmografia\s+(?:de|del)\s+(?<person>.+?)[\s?.!]*$'
+  slots = { property = "director" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '^[¿¡\s]*(?:y\s+)?(?:dime\s+)?(?:algunas\s+)?(?:peliculas|pelis)\s+de\s+(?<person>.+?)[\s?.!]*$'
+  slots = { property = "director", loose = "yes" }
+
+  # Author, English. "what did you write" is declined by the handler.
+  [[intent.pattern]]
+  lang = "en"
+  regex = '^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me)\s+)?(?:what|which)\s+(?:books|novels|works|stories)\s+(?:did|has|have)\s+(?<person>.+?)\s+(?:write|written|publish|published)[\s?.!]*$'
+  slots = { property = "author" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '^(?:and\s+)?what\s+(?:else\s+)?(?:did|has)\s+(?<person>.+?)\s+(?:write|written)[\s?.!]*$'
+  slots = { property = "author" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '^(?:and\s+)?(?:(?:list|name|give\s+me|tell\s+me)\s+(?:some\s+|a\s+few\s+)?)?(?:books|novels|works)\s+(?:by|written\s+by)\s+(?<person>.+?)[\s?.!]*$'
+  slots = { property = "author" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '^(?:and\s+)?(?:the\s+)?bibliography\s+of\s+(?<person>.+?)[\s?.!]*$'
+  slots = { property = "author" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '^(?:and\s+)?(?:(?:list|name|tell\s+me)\s+(?:some\s+(?:of\s+)?)?)?(?<person>.+?)(?:\x27s|s\x27)\s+(?:books|novels)[\s?.!]*$'
+  slots = { property = "author" }
+
+  # Director, English.
+  [[intent.pattern]]
+  lang = "en"
+  regex = '^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me)\s+)?(?:what|which)\s+(?:films|movies)\s+(?:did|has|have)\s+(?<person>.+?)\s+(?:direct|directed|make|made)[\s?.!]*$'
+  slots = { property = "director" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '^(?:and\s+)?what\s+(?:else\s+)?(?:did|has)\s+(?<person>.+?)\s+(?:direct|directed)[\s?.!]*$'
+  slots = { property = "director" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '^(?:and\s+)?(?:(?:list|name|give\s+me|tell\s+me)\s+(?:some\s+|a\s+few\s+)?)?(?:films|movies)\s+(?:by|directed\s+by)\s+(?<person>.+?)[\s?.!]*$'
+  slots = { property = "director" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '^(?:and\s+)?(?:the\s+)?filmography\s+of\s+(?<person>.+?)[\s?.!]*$'
+  slots = { property = "director" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '^(?:and\s+)?(?:(?:list|name|tell\s+me)\s+(?:some\s+(?:of\s+)?)?)?(?<person>.+?)(?:\x27s|s\x27)\s+(?:films|movies|filmography)[\s?.!]*$'
+  slots = { property = "director" }
 
 [[intent]]
 id = "entities.place"
@@ -677,6 +833,44 @@ en = ["{work}{year} was directed by {people}."]
 [reply.author]
 es = ["{work}{year} es obra de {people}."]
 en = ["{work}{year} was written by {people}."]
+
+# The works of a person, most popular first ({works} composed by the
+# handler from `p_work`); "some" when the pack holds more than are listed.
+[reply.works_author]
+es = ["{person} escribió {works}."]
+en = ["{person} wrote {works}."]
+
+[reply.works_author_some]
+es = ["Algunas obras de {person}: {works}."]
+en = ["Some works by {person}: {works}."]
+
+[reply.works_director]
+es = ["{person} dirigió {works}."]
+en = ["{person} directed {works}."]
+
+[reply.works_director_some]
+es = ["Algunas películas de {person}: {works}."]
+en = ["Some films by {person}: {works}."]
+
+[reply.p_work]
+es = ["«{title}»{year}"]
+en = ["\"{title}\"{year}"]
+
+[reply.unknown_books]
+es = ["No sé qué escribió «{person}»."]
+en = ["I don't know what {person} wrote."]
+
+[reply.unknown_films]
+es = ["No sé qué películas dirigió «{person}»."]
+en = ["I don't know which films {person} directed."]
+
+[reply.unknown_works]
+es = ["No conozco obras de «{person}»."]
+en = ["I don't know any works by {person}."]
+
+[reply.ask_person]
+es = ["¿De quién?"]
+en = ["By whom?"]
 
 [reply.no_pack]
 es = ["No tengo datos de lugares, personas ni obras: el paquete de entidades no está instalado."]
