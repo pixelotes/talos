@@ -152,6 +152,50 @@ kind = "entity"
 es = [{ lemma = "Don Quijote de la Mancha", pos = "name", rank = 70 }, { lemma = "El Quijote", pos = "alias", rank = 70 }]
 en = [{ lemma = "Don Quixote", pos = "name", rank = 70 }]
 
+# More works of two people, for the inverse question («¿qué películas
+# dirigió Christopher Nolan?»): six films, more than an answer lists.
+[[concept]]
+id = "wd:Q163872"
+kind = "entity"
+es = [{ lemma = "The Dark Knight", pos = "name", rank = 8 }]
+en = [{ lemma = "The Dark Knight", pos = "name", rank = 8 }]
+
+[[concept]]
+id = "wd:Q25188"
+kind = "entity"
+es = [{ lemma = "Inception", pos = "name", rank = 11 }, { lemma = "El origen", pos = "alias", rank = 11 }]
+en = [{ lemma = "Inception", pos = "name", rank = 11 }]
+
+[[concept]]
+id = "wd:Q166262"
+kind = "entity"
+es = [{ lemma = "Batman Begins", pos = "name", rank = 12 }]
+en = [{ lemma = "Batman Begins", pos = "name", rank = 12 }]
+
+[[concept]]
+id = "wd:Q108839994"
+kind = "entity"
+es = [{ lemma = "Oppenheimer", pos = "name", rank = 13 }]
+en = [{ lemma = "Oppenheimer", pos = "name", rank = 13 }]
+
+[[concept]]
+id = "wd:Q46551"
+kind = "entity"
+es = [{ lemma = "El truco final", pos = "name", rank = 14 }]
+en = [{ lemma = "The Prestige", pos = "name", rank = 14 }]
+
+[[concept]]
+id = "wd:Q555699"
+kind = "entity"
+es = [{ lemma = "Novelas ejemplares", pos = "name", rank = 80 }]
+en = [{ lemma = "Exemplary Novels", pos = "name", rank = 80 }]
+
+[[concept]]
+id = "wd:Q2348040"
+kind = "entity"
+es = [{ lemma = "La Galatea", pos = "name", rank = 90 }]
+en = [{ lemma = "Galatea (novela pastoril)", pos = "name", rank = 90 }]
+
 [[concept]]
 id = "wd:Q25191"
 kind = "entity"
@@ -411,4 +455,17 @@ claims = [
   { id = 132, s = "wd:Q104814", p = "instance_of", o = "wd:Q11424" },
   { id = 133, s = "wd:Q104814", p = "published", literal = "1986" },
   { id = 134, s = "wd:Q104814", p = "directed_by", o = "wd:Q42574" },
+  { id = 135, s = "wd:Q163872", p = "published", literal = "2008" },
+  { id = 136, s = "wd:Q163872", p = "directed_by", o = "wd:Q25191" },
+  { id = 137, s = "wd:Q25188", p = "published", literal = "2010" },
+  { id = 138, s = "wd:Q25188", p = "directed_by", o = "wd:Q25191" },
+  { id = 139, s = "wd:Q166262", p = "published", literal = "2005" },
+  { id = 140, s = "wd:Q166262", p = "directed_by", o = "wd:Q25191" },
+  { id = 141, s = "wd:Q108839994", p = "published", literal = "2023" },
+  { id = 142, s = "wd:Q108839994", p = "directed_by", o = "wd:Q25191" },
+  { id = 143, s = "wd:Q46551", p = "published", literal = "2006" },
+  { id = 144, s = "wd:Q46551", p = "directed_by", o = "wd:Q25191" },
+  { id = 145, s = "wd:Q555699", p = "published", literal = "1613" },
+  { id = 146, s = "wd:Q555699", p = "written_by", o = "wd:Q5682" },
+  { id = 147, s = "wd:Q2348040", p = "written_by", o = "wd:Q5682" },
 ]

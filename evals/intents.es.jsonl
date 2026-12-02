@@ -436,3 +436,9 @@
 {"id": "es-0440", "text": "dime el número atómico del helio", "lang": "es", "intent": "entities.element", "slots": {"subject": "helio", "property": "atomic_number"}, "tags": ["indirect"]}
 {"id": "es-0441", "text": "simbolo del potasio", "lang": "es", "intent": "entities.element", "slots": {"subject": "potasio", "property": "symbol"}, "tags": ["no-accents"]}
 {"id": "es-0442", "text": "qué número atómico tiene el oxígeno", "lang": "es", "intent": "entities.element", "slots": {"subject": "oxígeno", "property": "atomic_number"}}
+{"id": "es-0443", "text": "¿qué libros escribió Isaac Asimov?", "lang": "es", "intent": "entities.works", "slots": {"person": "Isaac Asimov", "property": "author"}}
+{"id": "es-0444", "text": "qué películas dirigió Pilar Miró", "lang": "es", "intent": "entities.works", "slots": {"person": "Pilar Miró", "property": "director"}}
+{"id": "es-0445", "text": "¿sabes qué novelas ha escrito Rosa Montero?", "lang": "es", "intent": "entities.works", "slots": {"person": "Rosa Montero", "property": "author"}, "tags": ["indirect"]}
+{"id": "es-0446", "text": "libros de Carmen Laforet", "lang": "es", "intent": "entities.works", "slots": {"person": "Carmen Laforet", "property": "author"}, "tags": ["short"]}
+{"id": "es-0447", "text": "pelis de Icíar Bollaín", "lang": "es", "intent": "entities.works", "slots": {"person": "Icíar Bollaín", "property": "director"}, "tags": ["informal", "short"]}
+{"id": "es-0448", "text": "que peliculas ha dirigido fernando trueba", "lang": "es", "intent": "entities.works", "slots": {"person": "fernando trueba", "property": "director"}, "tags": ["no-accents"]}

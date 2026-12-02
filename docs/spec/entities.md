@@ -10,7 +10,8 @@ the intent kept, as `define` does without a dictionary.
 The pack holds films and literary works, countries, cities, first- and
 second-level divisions, municipalities, people, chemical elements,
 languages, rivers and islands (ADR 0019, amendment). Each family of
-question is its own intent: `entities.work`, `entities.place`,
+question is its own intent: `entities.work` and its inverse
+`entities.works`, `entities.place`,
 `entities.figure`, `entities.life`, `entities.country`, `entities.element`.
 
 ## Behaviour shared by the skill
@@ -100,9 +101,65 @@ language's when it has none), its year when known, and the people:
   skill answers only questions that name what they ask for (director,
   author, and later birth, capital…), never "who is".
 - «¿de qué trata X?», plots, casts, ratings: not held; unhandled.
-- «¿qué películas dirigió X?» (the inverse): later.
+- «¿qué películas dirigió X?» (the inverse): `entities.works`, below.
 - A title the pack does not hold: said to be unknown (see above), never
   guessed.
+
+## entities.works
+
+**Recognises** — the films or books of a person, the inverse of
+`entities.work`: «¿qué libros / novelas / obras escribió X?», «¿qué ha
+escrito X?», «¿qué películas dirigió / ha dirigido X?», «¿qué dirigió X?»,
+«libros escritos por X», «películas dirigidas por X», «bibliografía /
+filmografía de X», «libros de X», «películas de X». English: "what books
+did X write?", "what has X written?", "which films did X direct?", "books
+by X", "films directed by X", "X's books", "X's films", "bibliography /
+filmography of X".
+
+**Slots**
+- `person` — `term`, required: the person as typed.
+- `property` — `choice` (`director` | `author`), internal, set by the
+  pattern.
+- `loose` — internal, set by the patterns that also read a topic
+  («libros de X», «películas de X»).
+
+**Answers** — the five most popular of the person's works, in the order
+they came out (a work without a year last), each with its year; «Algunas
+películas de X: …» / "Some films by X: …" when the pack holds more than
+five, «X dirigió …» / "X directed …" when it holds no more. Titles are
+quoted (a title may hold a comma: «Yo, Robot»), without the note Wikidata
+adds to tell one apart ("(obra de teatro)"). The person is named as the
+pack names them ("Cervantes" → Miguel de Cervantes).
+
+```text
+[es] U: ¿qué películas dirigió Christopher Nolan?
+     T: Algunas películas de Christopher Nolan: «Batman Begins» (2005),
+        «The Dark Knight» (2008), «Inception» (2010), «Interstellar» (2014)
+        y «Oppenheimer» (2023).          → answered · entities.works · person=Christopher Nolan
+[en] U: what did Miguel de Cervantes write?
+     T: Miguel de Cervantes wrote "Don Quixote" (1605), "Exemplary Novels"
+        (1613) and "Galatea".
+[es] U: qué libros ha escrito Christopher Nolan
+     T: No sé qué escribió «Christopher Nolan».   → unhandled · entities.works
+```
+
+- **The kind asked decides**, as in `entities.work`: books for «escribió»,
+  films for «dirigió». A classifier's guess («¿qué obras hizo
+  Kubrick?») has no kind: the one the person has more of answers, books on
+  a tie.
+- **Did you mean?**, as in the rest of the skill: «No sé qué películas
+  dirigió «Cristopher Nolan». ¿Quizá quisiste decir «Christopher
+  Nolan»?».
+- **A topic is not a person.** «películas de miedo», «libros de cocina»:
+  when a loose pattern («libros de X») reads a name the pack does not hold
+  and has nothing close to offer, the skill declines and the turn goes on
+  as if no rule had matched (no «No sé qué películas dirigió «miedo»»).
+- **"What did you write?"** is not about a person: declined.
+
+**Does not**
+- List every work, or count them: the pack holds the most linked works
+  only, so neither "all" nor a number would be true.
+- Read roles other than director and author (actor, composer, producer).
 
 ## entities.place
 
