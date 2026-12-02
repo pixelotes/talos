@@ -284,6 +284,14 @@ Prove the claim the project exists for, and freeze the interfaces.
 
 Not planned, only noted so they have somewhere to live:
 
+- **Folding the letters that do not decompose** — the match form drops
+  diacritics by Unicode decomposition, so ø, ł, đ, ı, æ, œ and ß stay as
+  they are ("Lodz" does not find "Łódź", though "did you mean?" catches it
+  as one edit). An explicit map in `normalise::fold_char` (ø→o, ł→l, đ→d,
+  ı→i, æ→ae, œ→oe, ß→ss) fixes it, but changes the stored keys, so every
+  pack must be rebuilt and redeployed. Deferred by the owner on 2026-12-02
+  until the next pack rebuild.
+
 - **Knowing things** — reasoning over the relations the vocabulary pack
   already holds, and teaching facts. Moved here by the owner on 2026-11-26:
   what the owner asks of Talos is direct requests and lookups, and none of them
