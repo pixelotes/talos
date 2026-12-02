@@ -64,3 +64,49 @@ Given: hint = none
 [es] U: quién fue Drácula
      T: No tengo acceso a la red, así que no puedo consultar Wikipedia.
                                                   → unhandled · wikipedia.about · subject=Drácula
+
+# A miss offers a close name the pack holds with what was asked
+# (docs/spec/entities.md, "Did you mean?"): yes asks again with it.
+[es] U: ¿quién dirigió Interestellar?
+     T: No sé quién dirigió «Interestellar». ¿Quizá quisiste decir «Interstellar»?
+                                                  → asks · entities.work · confirm
+[es] U: sí
+     T: Interstellar (2014) es una película de Christopher Nolan.
+                                                  → answered · entities.work · confirm=yes work=Interstellar
+
+# No ends it.
+[es] U: quién dirigió Interstelar
+     T: No sé quién dirigió «Interstelar». ¿Quizá quisiste decir «Interstellar»?
+                                                  → asks · entities.work · confirm
+[es] U: no
+     T: Vale, entonces no lo sé.                  → answered · entities.work · confirm=no work=Interstellar
+
+# Two close names about as popular: which one.
+[es] U: quién dirigió Alienz
+     T: No sé quién dirigió «Alienz». ¿Quizá quisiste decir «Alien» o «Aliens»?
+                                                  → asks · entities.work · work
+[es] U: Aliens
+     T: Aliens: el regreso (1986) es una película de James Cameron.
+                                                  → answered · entities.work · work=Aliens: el regreso
+
+[es] U: quién dirigió Alienz
+     T: No sé quién dirigió «Alienz». ¿Quizá quisiste decir «Alien» o «Aliens»?
+                                                  → asks · entities.work · work
+[es] U: ninguna
+     T: Vale, lo dejo.                            → answered · cancelled
+
+# Nothing close: unknown, nothing offered. Short names are not corrected.
+[es] U: quién dirigió Mi peli casera
+     T: No sé quién dirigió «Mi peli casera».     → unhandled · entities.work · work=Mi peli casera
+[es] U: who directed Ali
+     T: No sé quién dirigió «Ali».                → unhandled · entities.work · work=Ali
+
+Given: hint = en
+
+[en] U: who wrote Draculla
+     T: I don't know who wrote Draculla. Did you mean Dracula?
+                                                  → asks · entities.work · confirm
+[en] U: yes
+     T: Dracula (1897) was written by Bram Stoker.
+                                                  → answered · entities.work · confirm=yes work=Dracula
+

@@ -31,6 +31,20 @@ question is its own intent: `entities.work`, `entities.place`,
   something without what was asked, gets «No sé quién dirigió «X».» /
   "I don't know who wrote X." (unhandled, intent kept); nothing is
   guessed.
+- **Did you mean?** After a miss, a close name the pack holds is offered
+  as a question, never answered unasked: «No sé quién dirigió
+  «Interestellar». ¿Quizá quisiste decir «Interstellar»?». Close is a
+  bounded edit distance (insertions, deletions, substitutions, swaps of two
+  neighbours) over the name as keyed: none for names of up to 3 letters,
+  one up to 7, two beyond. Only things that have what was asked count (a
+  film for "who directed"). The closest names win, then the most popular,
+  then a main name over another name; the name is offered as written in the
+  pack («Luis Gómez», an alias of Luis Guzmán). One name asks yes or no;
+  a second is offered beside it ("¿«Alien» o «Aliens»?") only when it is
+  about as popular (rank within a factor of 10); never more than two. Yes,
+  or the chosen name, asks the question again with it, and offers nothing
+  a second time; no or "ninguna" leaves it unknown. The search scans every
+  name of the pack, only on a miss (about 40 ms on a laptop).
 - **Source.** The data is Wikidata's (CC0). A figure that changes
   (population, speakers) is answered with the snapshot's year («según
   Wikidata (2026)»); one that does not (a director, a birth date) carries no
@@ -73,6 +87,11 @@ language's when it has none), its year when known, and the people:
      T: The Matrix (1999) es una película de Lana Wachowski y Lilly Wachowski.
 [es] U: quién escribió Interstellar
      T: No sé quién escribió «Interstellar».   → unhandled · entities.work
+[es] U: ¿quién dirigió Interestellar?
+     T: No sé quién dirigió «Interestellar». ¿Quizá quisiste decir «Interstellar»?
+                                                → asks · entities.work
+[es] U: sí
+     T: Interstellar (2014) es una película de Christopher Nolan.
 ```
 
 **Does not**

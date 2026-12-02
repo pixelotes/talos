@@ -59,6 +59,9 @@ const REPLIES: &[&str] = &[
     "p_year_only",
     "p_bc",
     "word_and",
+    "did_you_mean",
+    "did_you_mean_two",
+    "suggestion_declined",
 ];
 
 impl Skill for Entities {
@@ -99,13 +102,23 @@ fn work(cx: &mut Context<'_>, call: &Call<'_>) -> SkillResult {
     let Some(title) = text(call.slots, "work").map(crate::dict::unquote) else {
         return SkillResult::Ask(Expectation::slot("work"), Message::new("ask_work"));
     };
+    // The answer to "did you mean?": no is the end of it; yes asks again
+    // with the offered name, and offers nothing a second time.
+    let confirmed = call.slots.get("confirm").and_then(talos_core::Value::as_confirm);
+    if confirmed == Some(false) || title == imp::NEITHER {
+        return SkillResult::Answer(Message::new("suggestion_declined"));
+    }
+    let offer = imp::Offer {
+        allowed: confirmed.is_none(),
+        property: call.slots.get("property").cloned(),
+    };
     // Set by a rule; a classifier's guess has none, and then either fits.
     let wanted: &[bool] = match text(call.slots, "property") {
         Some("author") => &[true],
         Some("director") => &[false],
         _ => &[false, true],
     };
-    imp::answer_work(cx, call.lang, &title, wanted)
+    imp::answer_work(cx, call.lang, &title, wanted, &offer)
         .unwrap_or_else(|e| SkillResult::Fail(talos_core::SkillError(e.to_string())))
 }
 
@@ -118,6 +131,14 @@ fn fact(cx: &mut Context<'_>, call: &Call<'_>) -> SkillResult {
     let Some(subject) = text(call.slots, "subject").map(crate::dict::unquote) else {
         return SkillResult::Ask(Expectation::slot("subject"), Message::new("ask_subject"));
     };
+    let confirmed = call.slots.get("confirm").and_then(talos_core::Value::as_confirm);
+    if confirmed == Some(false) || subject == imp::NEITHER {
+        return SkillResult::Answer(Message::new("suggestion_declined"));
+    }
+    let offer = imp::Offer {
+        allowed: confirmed.is_none(),
+        property: call.slots.get("property").cloned(),
+    };
     let wanted: Vec<&imp::Property> = match text(call.slots, "property") {
         Some(name) => imp::PROPERTIES.iter().filter(|p| p.name == name).collect(),
         // A guess has no property: any of the intent's, in table order.
@@ -126,14 +147,14 @@ fn fact(cx: &mut Context<'_>, call: &Call<'_>) -> SkillResult {
             .filter(|p| p.intent == call.intent.as_str())
             .collect(),
     };
-    imp::answer_fact(cx, call.lang, &subject, &wanted)
+    imp::answer_fact(cx, call.lang, &subject, &wanted, &offer)
         .unwrap_or_else(|e| SkillResult::Fail(talos_core::SkillError(e.to_string())))
 }
 
 #[cfg(feature = "knowledge")]
 mod imp {
     use talos_core::knowledge::{ConceptId, Knowledge};
-    use talos_core::{Context, Error, Lang, Message, SkillResult, Value};
+    use talos_core::{Choice, Context, Error, Expectation, Lang, Message, SkillResult, Value};
 
     use super::SKILL;
     use crate::dict::{capitalise, join, piece};
@@ -250,6 +271,7 @@ mod imp {
         lang: Lang,
         title: &str,
         wanted: &[bool],
+        offer: &Offer,
     ) -> Result<SkillResult, Error> {
         let Some(k) = store(cx) else {
             return Ok(SkillResult::Unable(Message::new("no_pack")));
@@ -271,7 +293,19 @@ mod imp {
             [true] => "unknown_author",
             _ => "unknown_work",
         };
-        Ok(SkillResult::Unable(Message::new(id).var("work", title)))
+        let predicates: Vec<&str> = wanted
+            .iter()
+            .map(|&author| if author { "written_by" } else { "directed_by" })
+            .collect();
+        let has = |thing: &ConceptId| -> Result<bool, Error> {
+            for predicate in &predicates {
+                if !k.entity_objects(thing, predicate)?.is_empty() {
+                    return Ok(true);
+                }
+            }
+            Ok(false)
+        };
+        suggest(cx, k, lang, title, "work", id, offer, has)
     }
 
     fn names(k: &Knowledge, things: &[ConceptId], lang: Lang) -> Result<Vec<String>, Error> {
@@ -319,6 +353,7 @@ mod imp {
         lang: Lang,
         subject: &str,
         wanted: &[&Property],
+        offer: &Offer,
     ) -> Result<SkillResult, Error> {
         let Some(k) = store(cx) else {
             return Ok(SkillResult::Unable(Message::new("no_pack")));
@@ -332,9 +367,155 @@ mod imp {
                 }
             }
         }
-        Ok(SkillResult::Unable(
-            Message::new("unknown_fact").var("subject", subject),
-        ))
+        let has = |thing: &ConceptId| -> Result<bool, Error> {
+            for property in wanted {
+                let held = if property.shape == Shape::Items {
+                    !k.entity_objects(thing, property.predicate)?.is_empty()
+                } else {
+                    !k.entity_literals(thing, property.predicate)?.is_empty()
+                };
+                if held {
+                    return Ok(true);
+                }
+            }
+            Ok(false)
+        };
+        suggest(cx, k, lang, subject, "subject", "unknown_fact", offer, has)
+    }
+
+    /// Whether a miss may offer a close name, and what the question keeps
+    /// for the answer that takes it up.
+    pub(super) struct Offer {
+        /// Not when the user already took up an offer.
+        pub(super) allowed: bool,
+        /// The asked property, carried to that answer.
+        pub(super) property: Option<Value>,
+    }
+
+    /// The value of "neither" to a which-one offer, and how it is said.
+    pub(super) const NEITHER: &str = "-";
+    const NEITHER_NAMES: [&str; 10] = [
+        "no", "ninguna", "ninguno", "ninguna de las dos", "ninguno de los dos", "no gracias",
+        "neither", "none", "no thanks", "neither of them",
+    ];
+
+    /// How an offered name may be chosen: whole, or its title before a
+    /// subtitle ("Alien" for "Alien, el octavo pasajero").
+    fn choice_names(name: &str) -> Vec<String> {
+        let mut out = vec![name.to_owned()];
+        if let Some(head) = name.split([',', ':', '(']).next().map(str::trim)
+            && !head.is_empty()
+            && head != name
+        {
+            out.push(head.to_owned());
+        }
+        out
+    }
+
+    /// A second name is offered beside the first only when its popularity
+    /// rank is within this factor of the first's: "Titanic" alone, not
+    /// "Titanic" or "Titane".
+    const SECOND: i64 = 10;
+
+    /// Edits allowed between a typed name and a held one, by length: none
+    /// for short names, where one edit is another name.
+    fn tolerance(name: &str) -> usize {
+        match talos_core::knowledge::key(name).chars().count() {
+            0..=3 => 0,
+            4..=7 => 1,
+            _ => 2,
+        }
+    }
+
+    /// A miss: unknown, said; and, when a close name the pack holds has
+    /// what was asked, offered as a question: the most popular of the
+    /// closest names, as written in the pack, yes or no; with the next one, which, when that is
+    /// about as popular ([`SECOND`]). Never more than two, never answered
+    /// unasked.
+    #[allow(clippy::too_many_arguments)]
+    fn suggest(
+        cx: &mut Context<'_>,
+        k: &Knowledge,
+        lang: Lang,
+        typed: &str,
+        slot: &str,
+        unknown_id: &'static str,
+        offer: &Offer,
+        has: impl Fn(&ConceptId) -> Result<bool, Error>,
+    ) -> Result<SkillResult, Error> {
+        let unknown = Message::new(unknown_id).var(slot, typed);
+        let max = tolerance(typed);
+        if !offer.allowed || max == 0 {
+            return Ok(SkillResult::Unable(unknown));
+        }
+        // The closest names that have what was asked, most popular first.
+        let mut best: Option<usize> = None;
+        let mut close: Vec<(i64, String)> = Vec::new();
+        let mut seen: Vec<ConceptId> = Vec::new();
+        for reading in readings(typed).iter().filter(|r| !r.starts_with("el ")) {
+            for (distance, rank, thing, name) in k.entities_near(reading, max)? {
+                if best.is_some_and(|b| distance > b) || !has(&thing)? {
+                    continue;
+                }
+                if best.is_none_or(|b| distance < b) {
+                    best = Some(distance);
+                    close.clear();
+                    seen.clear();
+                }
+                // One name per thing ("The Shawshank Redemption" and
+                // "Shawshank Redemption" are one film).
+                if seen.contains(&thing) {
+                    continue;
+                }
+                seen.push(thing.clone());
+                // The name as written that was close ("Luis Gómez"), not
+                // the thing's main name ("Luis Guzmán"): the answer that
+                // takes it up gives that.
+                let folded = talos_core::knowledge::key(&name);
+                if !close
+                    .iter()
+                    .any(|(_, n)| talos_core::knowledge::key(n) == folded)
+                {
+                    close.push((rank, name));
+                }
+            }
+        }
+        close.sort();
+        let offered: Vec<String> = match close.as_slice() {
+            [] => Vec::new(),
+            [(first, a), (second, b), ..] if *second < (first + 1) * SECOND => {
+                vec![a.clone(), b.clone()]
+            }
+            [(_, a), ..] => vec![a.clone()],
+        };
+        let text = piece(cx, SKILL, lang, unknown_id, &[(slot, typed)]);
+        let keep = |e: Expectation| match &offer.property {
+            Some(p) => e.keeping("property", p.clone()),
+            None => e,
+        };
+        Ok(match offered.as_slice() {
+            [one] => SkillResult::Ask(
+                keep(Expectation::confirm("confirm").keeping(slot, Value::Text(one.clone()))),
+                Message::new("did_you_mean")
+                    .var("unknown", text)
+                    .var("suggestion", one.clone()),
+            ),
+            [a, b] => SkillResult::Ask(
+                keep(Expectation::choice(
+                    slot,
+                    vec![
+                        Choice::new(a.clone(), choice_names(a)),
+                        Choice::new(b.clone(), choice_names(b)),
+                        Choice::new(NEITHER, NEITHER_NAMES),
+                    ],
+                )),
+                Message::new("did_you_mean_two")
+                    .var("unknown", text)
+                    .var("a", a.clone())
+                    .var("b", b.clone()),
+            ),
+            _ => SkillResult::Unable(unknown),
+        })
     }
 
     /// The reply for one property of one thing, when the thing has it.

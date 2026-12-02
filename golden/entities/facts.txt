@@ -77,3 +77,16 @@ Given: hint = en
 [en] U: who was Marie Curie?
      T: I have no network access, so I can't look that up on Wikipedia.
                                                   → unhandled · wikipedia.about · subject=Marie Curie
+
+# A misspelt name: the close one is offered.
+Given: hint = none
+
+[es] U: cuándo nació Frida Kalho
+     T: No tengo ese dato de «Frida Kalho». ¿Quizá quisiste decir «Frida Kahlo»?
+                                                  → asks · entities.life · confirm
+[es] U: vale
+     T: Frida Kahlo nació el 6 de julio de 1907.  → answered · entities.life · confirm=yes subject=Frida Kahlo
+[es] U: capital de Australya
+     T: No tengo ese dato de «Australya». ¿Quizá quisiste decir «Australia»?
+                                                  → asks · entities.place · confirm
+

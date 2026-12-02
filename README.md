@@ -85,6 +85,10 @@ With the entities pack, Talos answers questions that name what they ask for:
 - **Countries**: currency and official languages.
 - **Chemical elements**: symbol and atomic number.
 
+A misspelt name gets a suggestion, never a guessed answer: «No sé quién
+dirigió «Interestellar». ¿Quizá quisiste decir «Interstellar»?»; "sí" answers
+it.
+
 It does not answer:
 
 - **"Who is / was X?"** That is Wikipedia's, with the network; offline Talos
