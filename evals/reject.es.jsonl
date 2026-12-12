@@ -97,3 +97,8 @@
 {"id": "es-r097", "text": "Que sepas que la ballena azul es el animal más grande", "lang": "es", "intent": null, "kind": "statement", "status": "deflected", "trace": "assertion"}
 {"id": "es-r098", "text": "Para que lo sepas, las arañas no son insectos", "lang": "es", "intent": null, "kind": "statement", "status": "deflected", "trace": "assertion"}
 {"id": "es-r099", "text": "Soy de Bilbao, que no se te olvide", "lang": "es", "intent": null, "kind": "statement", "status": "deflected", "trace": "self"}
+{"id": "es-r100", "text": "pues yo opino lo contrario", "lang": "es", "intent": null, "kind": "near_miss", "status": "deflected"}
+{"id": "es-r101", "text": "eres un tipo de lo más raro", "lang": "es", "intent": null, "kind": "near_miss", "status": "deflected"}
+{"id": "es-r102", "text": "en parte tienes razón", "lang": "es", "intent": null, "kind": "near_miss", "status": "deflected"}
+{"id": "es-r103", "text": "la ballena es un mamífero", "lang": "es", "intent": null, "kind": "statement", "status": "deflected", "trace": "assertion"}
+{"id": "es-r104", "text": "¿eso es un problema?", "lang": "es", "intent": null, "kind": "near_miss", "status": "unhandled"}

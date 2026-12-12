@@ -97,3 +97,8 @@
 {"id": "en-r097", "text": "For your information, the blue whale is the biggest animal", "lang": "en", "intent": null, "kind": "statement", "status": "deflected", "trace": "assertion"}
 {"id": "en-r098", "text": "FYI spiders aren't insects", "lang": "en", "intent": null, "kind": "statement", "status": "deflected", "trace": "assertion"}
 {"id": "en-r099", "text": "I'm from Bristol, don't forget", "lang": "en", "intent": null, "kind": "statement", "status": "deflected", "trace": "self"}
+{"id": "en-r100", "text": "well I think the opposite", "lang": "en", "intent": null, "kind": "near_miss", "status": "deflected"}
+{"id": "en-r101", "text": "you're a strange kind of bot", "lang": "en", "intent": null, "kind": "near_miss", "status": "deflected"}
+{"id": "en-r102", "text": "partly true I guess", "lang": "en", "intent": null, "kind": "near_miss", "status": "deflected"}
+{"id": "en-r103", "text": "a whale is a mammal", "lang": "en", "intent": null, "kind": "statement", "status": "deflected", "trace": "assertion"}
+{"id": "en-r104", "text": "is that a problem?", "lang": "en", "intent": null, "kind": "near_miss", "status": "unhandled"}

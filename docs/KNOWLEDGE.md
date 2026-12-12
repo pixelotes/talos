@@ -209,8 +209,10 @@ Writing them (or taking them from an attribution-only source) is open.
 
 Reasoning is deliberately modest and always bounded.
 
-- **Transitivity** for predicates flagged `transitive`, as a recursive query
-  with a depth limit (default 6) and cycle protection.
+- **Transitivity** for predicates flagged `transitive`, as a bounded
+  breadth-first climb with a depth limit (12 since v0.8, for `is_a`:
+  WordNet's taxonomy needs seven links from "dog" to "animal"), a cap on
+  concepts visited, and cycle protection.
 - **Inheritance**: properties of a class apply to its subclasses and instances
   unless a more specific claim says otherwise.
 - **Inverse and symmetric** predicates are answered from one stored direction.
@@ -588,6 +590,40 @@ the English one unasked.
 
 Inflected forms come from rules plus exception lists maintained in the
 project, not from an external dictionary.
+
+### What Spanish can and cannot answer: relations (v0.8)
+
+`relations` (kinds, parts, is-a, synonyms, antonyms) reads the vocabulary
+pack's claims and words; it never translates an English word to fill a
+Spanish gap. Measured on the built pack (2026-12-01 sources):
+
+| | Concepts or claims | With Spanish words (both ends) |
+|---|---|---|
+| Concepts | 120 511 | 78 189 (65 %) |
+| Concepts with two or more words (synonyms) | 54 987 in English | 36 039 in Spanish |
+| `is_a` claims | 93 330 | 56 116 (60 %) |
+| `instance_of` claims | 8 599 | 6 059 (70 %) |
+| `part_of` claims | 9 194 | 5 920 (64 %) |
+| `antonym_of` claims | 7 612 | 5 084 (67 %) |
+| `similar_to` claims | 23 176 | 12 960 (56 %) |
+
+So, in Spanish:
+
+- **Is X a Y?** answers whenever both words are Spanish lemmas: the climb
+  runs over concepts, which do not depend on the language, and only the
+  path's names do; a class on the path with no Spanish word is named in
+  English, quoted and marked («"bowed stringed instrument" (en inglés)»).
+- **Kinds and parts** list only the items with a Spanish word and count
+  the others («(y 12 sin nombre en español)»): about a third of a list may
+  be counted rather than named.
+- **Synonyms** exist for 36 039 concepts (two thirds of the English
+  figure); a Spanish word alone in its synset gets "no conozco sinónimos"
+  even where English has some.
+- **Antonyms** are concept claims, so they cross languages, but a third of
+  them lead to a concept with no Spanish word; that is said, not
+  translated ("generoso" has an antonym only in English, *stingy*).
+- Some Spanish lemmas of the MCR are English or Latin words copied over
+  ("Klavier", taxon names): Talos gives them as the pack has them.
 
 ## 8. Deliberately left out
 

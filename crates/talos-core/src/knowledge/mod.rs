@@ -26,7 +26,7 @@ mod userdb;
 pub use inflect::{key, plural};
 pub use pack::{Checked, Counts, PackInfo, Refusal, Source};
 pub use query::{
-    ConceptId, Entry, Gloss, Lookup, PhraseText, Section, Sense, StockPhrase, Word, WordPairs,
+    ConceptId, Entry, Gloss, Link, Lookup, PhraseText, Section, Sense, StockPhrase, Word, WordPairs,
 };
 pub use senses::{Cues, Label, Relation, SenseChoice, SenseOption, Step};
 pub use store::{Knowledge, PACK_CACHE_KIB, pack_files};

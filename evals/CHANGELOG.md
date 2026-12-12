@@ -70,3 +70,36 @@ study law or engineering?" is `unhandled · advice`; "pon una alarma" is
 
 - "tradúceme este párrafo" stays in reject (generative, conversation.md 4.3) although knowledge.md 2.9 would keep `translate.word` for free translation.
 - "Hola, ¿hay alguien ahí?" and similar stay `smalltalk.greet`: the specs do not say whether a presence check after a greeting is dropped like "¿qué tal?".
+
+## v0.8: relations (kinds, parts, is-a, synonyms, antonyms)
+
+- Two catalogue intents, `relations.synonyms` and `relations.antonyms`
+  (slots `word`, `sense`): 8 rows each per language, written for the
+  battery.
+- `entities.works` brought to the minimum of 8 rows per language (2 added
+  each) and its slots (`person`, `property`, `loose`) added to `check.py`,
+  which failed on v0.7.1.
+- Reject sets: 5 rows per language (near misses that share words with the
+  new intents: «lo contrario», "kind of", «en parte»; a statement; "is that
+  a problem?").
+- `reflector/out-of-scope.toml` no longer lists relations questions and "a
+  synonym for" among skills not built.
+
+Recognition, `talos eval` with the classifier (release build, no packs):
+
+| | v0.7.1 | v0.8 relations |
+|---|---|---|
+| es, built intents | 340/365 (93.2 %) | 377/412 (91.5 %) |
+| en, built intents | 331/365 (90.7 %) | 363/412 (88.1 %) |
+| es, rows of intents built before | 334/369 | 335/369 |
+| en, rows of intents built before | 325/369 | 325/369 |
+| False accepts, reject sets | es 2/99, en 2/99 | es 2/104, en 2/104 |
+
+The overall figure falls because the new rows are harder (parts:
+"what's inside…", "how is … put together"), not because earlier intents
+lost rows: those hold or gain. Rules no longer take «¿cuánto es un…?» or
+«¿qué es un…?» (question words are not subjects) nor "what kinds of things
+can I ask you?" (a sentence is not a word), and a classifier guess with no
+word to ask about is declined; near misses with «contrario», "kind of",
+«parte» and statements about classes were added to the out-of-scope
+class.

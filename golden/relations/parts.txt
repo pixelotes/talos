@@ -1,0 +1,48 @@
+# relations.parts (docs/spec/knowledge.md, relations.parts), from the seed
+# pack: the whole's own parts, and those of its nearest class that has
+# some, minus the parts a negated claim excludes.
+
+Given: pack = knowledge/seed.toml
+
+[es] U: ¿qué partes tiene una guitarra?
+     T: Partes de «guitarra»: mástil, caja de resonancia y cuerda.
+                                                  → answered · relations.parts · whole=guitarra
+
+[es] U: ¿de qué partes consta un violín?
+     T: Partes de «violín»: cuerda y caja de resonancia.
+                                                  → answered · relations.parts · whole=violín
+
+# Own pickups; neck and strings inherited; the sound box excluded.
+[es] U: ¿qué partes tiene la guitarra eléctrica?
+     T: Partes de «guitarra eléctrica»: pastilla. Por ser «guitarra», también: mástil y cuerda.
+                                                  → answered · relations.parts · whole=guitarra eléctrica
+
+# Nothing of its own: inherited only.
+[es] U: partes de la guitarra clásica
+     T: Por ser «guitarra», «guitarra clásica» tiene: mástil, caja de resonancia y cuerda.
+                                                  → answered · relations.parts · whole=guitarra clásica
+
+[es] U: ¿de qué se compone el sistema solar?
+     T: Partes de «sistema solar»: Tierra, Marte y Plutón.
+                                                  → answered · relations.parts · whole=sistema solar
+
+[es] U: ¿qué partes tiene un tambor?
+     T: No conozco las partes de «tambor».        → unhandled · relations.parts · whole=tambor
+
+[en] U: what are the parts of a guitar?
+     T: Parts of "guitar": neck, sound box and string.
+                                                  → answered · relations.parts · whole=guitar
+
+[en] U: what parts does a violin have?
+     T: Parts of "violin": string and sound box.  → answered · relations.parts · whole=violin
+
+[en] U: what's an electric guitar made up of?
+     T: Parts of "electric guitar": pickup. Like any guitar, also: neck and string.
+                                                  → answered · relations.parts · whole=electric guitar
+
+[en] U: parts of a drum
+     T: I don't know the parts of "drum".         → unhandled · relations.parts · whole=drum
+
+[es] U: /parts solar system
+     T: Partes de «solar system»: Tierra, Marte y Plutón.
+                                                  → answered · relations.parts · whole=solar system

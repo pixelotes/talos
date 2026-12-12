@@ -45,6 +45,7 @@ skills! {
     random::Random,
     fortune::Fortune,
     define::Define,
+    relations::Relations,
     teach::Teach,
     translate::Translate,
     wikipedia::Wikipedia,

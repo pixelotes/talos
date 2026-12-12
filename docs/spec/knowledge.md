@@ -347,13 +347,13 @@ which:
 |---|---|---|---|
 | **Contradicted** | a negated claim (direct, inherited or more specific) applies | "No", and gives the contradicting claim | `answered` |
 | **Nothing known** | the search finished within the depth limit and found nothing either way | "nothing I know says so", plus the nearest true fact when there is one | `unhandled`, intent kept |
-| **Beyond depth** | no path within six links, and the search was cut by the depth limit with links still unexplored from **both** ends (upward from the subject and downward from the class) | "I can't find it within six steps; the link may be further" | `unhandled`, intent kept |
+| **Beyond depth** | no path within twelve links, and the search was cut by the depth limit with links still unexplored from **both** ends (upward from the subject and downward from the class) | "I can't find it within twelve steps; the link may be further" | `unhandled`, intent kept |
 
 Talos never turns "nothing known" into "no". Not knowing that a drum is a
 string instrument is not knowing that it is not one.
 
 If either end is exhausted within the limit, the answer is "nothing known":
-«¿la guitarra es un animal?» climbs six links from *guitarra* without reaching
+«¿la guitarra es un animal?» climbs every link from *guitarra* without reaching
 the top, but everything below *animal* is reached in two, so no longer path
 can exist.
 
@@ -674,12 +674,48 @@ Questions about how concepts relate: is X a kind of Y, what kinds of X there
 are, what X is made of and what it is part of, what causes what, everything
 known about X, and how sure Talos is of an answer and where it came from.
 Answers come only from claims in the store and the bounded reasoning in
-KNOWLEDGE.md §4: transitivity up to six links, inheritance with more specific
+KNOWLEDGE.md §4: transitivity up to twelve links (six until v0.8: too few
+for WordNet, where "dog" reaches "animal" in seven), inheritance with more specific
 exceptions, inverse readings, validity in time. Every derived answer states
 its path (2.3); every negative says which kind of "no" it is (2.4). It does
 not answer comparisons ("¿qué es más grande…?"), quantities, properties that
 are not relations ("¿de qué color es…?"), or "why" questions that are not
 about causes.
+
+### Built so far (v0.8)
+
+`relations.is_a`, `relations.kinds`, `relations.parts` (the list form) and
+two lexical intents, `relations.synonyms` and `relations.antonyms`, answer
+from the vocabulary pack and the fixture. What the sections below describe
+and v0.8 does not do yet, so that its goldens leave it out:
+
+- reference times other than `now` (past tenses, «en 1990»): claims are
+  filtered at `now`, and a claim that held until a date before it is said
+  as «ya no… hasta agosto de 2006»;
+- voicing confidence (2.5) and attributing taught claims: answers rest on
+  pack claims only;
+- the yes/no form of `relations.parts` («¿la guitarra tiene trastes?»),
+  `depth = all`, and the intents `part_of`, `causes`, `about` and
+  `provenance`;
+- the two-option question («¿de cuerda o de viento?»).
+
+Wording, v0.8: the store records no gender, so Spanish replies never put an
+article Talos would have to guess: a class is «de la clase «mamífero»», a
+derived answer gives its path as a chain («Sí: violín › instrumento de
+cuerda › instrumento musical.»; more than three links: the first two, «…»,
+the last and the count). Lists are capped at 8 items and say how many more
+there are; kinds are ordered by how many kinds each has of its own (the
+pack has no frequencies, and a broad class is the one people name), parts
+in the pack's order. A sense is chosen as 2.2 says, but only among the
+senses that have an answer (structural fit first): «¿qué tipos de banco
+hay?» has none with kinds, so nothing is asked and nothing is known. When
+more than four senses have an answer and nothing decides, the best ranked
+one answers and is named.
+
+An is-a question whose subject the store does not know («¿Talos es un
+robot?»), or that only points («is it a good idea?»), is declined: it is
+not a question about words. A singular question whose subject was read as
+a plural («Talos» as *talo*) is declined too.
 
 ### relations.is_a
 
@@ -1593,6 +1629,51 @@ Given: U2.
 ```
 
 ---
+
+### relations.synonyms
+
+**Recognises** — other words for a word: «sinónimos de X», «un sinónimo
+de X», «otra palabra para X», «otra forma de decir X»; "synonyms for X",
+"another word for X", "another way to say X".
+
+**Slots**
+- `word` — `term`, required; the topic (2.8) when missing, else asked.
+- `sense` — `term`, the concept chosen in answer to "which one?".
+
+**Answers** — the other words of the chosen sense in the word's own
+language, best ranked first, then the words of the senses it is
+`similar_to` (WordNet's satellite adjectives); at most 8, then how many
+more. A sense with no other word in that language is skipped; with none
+left, "no synonyms known" (`unhandled`). Never words of the other
+language: "rápido" is not answered with "fast".
+
+**Does not**
+- «¿cómo se dice X en inglés?» → `translate.word`; «¿qué significa X?» →
+  `define.word`.
+- Rhymes, words that start with…, crosswords: `unhandled`, no intent.
+
+### relations.antonyms
+
+**Recognises** — the opposite of a word: «antónimo de X», «lo contrario de
+X», «el opuesto de X», «¿qué palabra significa lo contrario de X?»;
+"opposite of X", "antonym of X", "what word means the opposite of X?".
+
+**Slots**
+- `word` — `term`, required; the topic when missing, else asked.
+- `sense` — `term`.
+
+**Answers** — the words, in the word's language, of the concepts the
+chosen sense has an `antonym_of` claim with (either direction); for a
+sense with none, those of the head adjective it is `similar_to` («veloz»
+is similar to «rápido», whose antonym is «lento»). An antonym concept with
+no word in that language is not translated: "no antonym known in Spanish"
+(`unhandled`), as when there is none.
+
+**Does not**
+- «pues yo opino lo contrario», "the opposite is true": statements, not
+  this intent.
+
+Examples for both are in `golden/relations/lexical.txt`.
 
 ## teach
 
