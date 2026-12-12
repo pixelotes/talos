@@ -897,3 +897,52 @@ fn the_binary_serves_and_refuses_an_open_bind_without_a_token() {
     let message = String::from_utf8_lossy(&output.stderr);
     assert!(message.contains("without a token"), "{message}");
 }
+
+/// A server with the entities fixture installed.
+#[cfg(feature = "knowledge")]
+fn start_with_entities() -> SocketAddr {
+    let settings = settings();
+    let mut engine = talos_skills::engine(Config::default()).unwrap();
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let source = std::fs::read_to_string(root.join("knowledge/test-entities.toml")).unwrap();
+    engine.use_knowledge(talos_core::knowledge::Knowledge::from_source(&source).unwrap());
+    let server = Server::bind(engine, settings).unwrap();
+    let addr = server.local_addr().unwrap();
+    std::thread::spawn(move || server.run());
+    addr
+}
+
+/// The subject of an entities answer carries to the next request of the
+/// same conversation, found by its transcript; an earlier message edited
+/// or regenerated makes another conversation, which has no subject
+/// (docs/spec/entities.md, follow-ups).
+#[cfg(feature = "knowledge")]
+#[test]
+fn an_entity_follow_up_across_two_requests() {
+    let addr = start_with_entities();
+    let first = "¿cuál es la capital de Australia?";
+    let reply = chat(addr, &user(first)).content();
+    assert_eq!(reply, "La capital de Australia es Canberra.");
+    let follow = |said: &str| {
+        json!({
+            "model": "talos",
+            "messages": [
+                { "role": "user", "content": first },
+                { "role": "assistant", "content": said },
+                { "role": "user", "content": "¿y cuántos habitantes tiene?" },
+            ],
+        })
+    };
+    let second = chat(addr, &follow(&reply));
+    assert_eq!(second.header("x-talos-status"), Some("answered"));
+    assert!(
+        second.content().starts_with("Australia tiene "),
+        "{}",
+        second.content()
+    );
+    // A regenerated or edited reply is a fork: nothing is inherited, and
+    // the subject is asked for.
+    let forked = chat(addr, &follow("La capital es Canberra."));
+    assert_eq!(forked.json()["talos"]["pending"], true);
+    assert_eq!(forked.content(), "¿Sobre qué lugar, persona o cosa?");
+}

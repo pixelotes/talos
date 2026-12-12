@@ -247,3 +247,68 @@ atomic number of X?".
 [es] U: ¿cuál es el símbolo del oro?
      T: El símbolo del oro es Au.
 ```
+
+## Follow-ups (v0.8)
+
+A question that names no subject takes the one of the last **answered**
+entities turn of the conversation: the thing answered about (the work, for
+`entities.work`; the person, for `entities.works`), remembered in the
+conversation's memory only, never written to disk, for `RECENT_TURNS` (3)
+turns. A turn that was not answered («No tengo ese dato de «Narnia».»)
+remembers nothing; nor does a question.
+
+**Recognises** — without a subject, in the forms each intent's rules give:
+
+- «¿y …?» and possessives: «¿y cuántos habitantes tiene?», «¿cuál es su
+  capital?», «¿y su superficie?», «¿sus habitantes?», «¿y su moneda?»;
+  "and its population?", "what about its capital?", "how many people live
+  there?".
+- Pronouns: «¿cuándo nació?», «¿y dónde murió?», «¿quién la dirigió?»,
+  «¿quién lo escribió?», «¿qué más ha escrito?»; "when was she born?",
+  "where did he die?", "who directed it?", "who wrote it?", "what else did
+  he direct?". A pronoun typed where the name goes ("when was *she* born")
+  counts as no name.
+- **Subject swap**: «¿y de Francia?», «¿y del Ebro?», «¿y sobre Lyon?»;
+  "what about France?", "how about Lyon?", "and for Japan?". The last turn's
+  question is asked again about the subject named, only when the last turn
+  was an answered fact about a place, figure, life, country or element, and
+  only when the pack holds the name: otherwise it is not this skill's (so
+  «¿y en Londres?» after the time stays `timezones`'), and a name the pack
+  does not hold falls to whatever else takes it. Works and people are asked
+  about by name: "what about The Matrix?" after a director is not read as a
+  question about its director. The one rule for swaps is
+  `entities.place`'s, so a swap's outcome carries that intent while its
+  reply is the last question's. A bare «¿y Francia?» is not a swap (it
+  would take too many other skills' follow-ups).
+
+**Behaviour**
+
+- **The reply names the thing**, as any entities answer does: «Australia
+  tiene 27.614.411 habitantes…», never «Tiene…».
+- **A property the thing does not have is said**, and nothing else is
+  looked for: «¿cuál es su capital?» after Frida Kahlo is «No tengo ese
+  dato de «Frida Kahlo».» (unhandled). After a work, «¿qué más ha
+  escrito?» lists the works of its one author (or director).
+- **Nothing remembered, or expired**: the subject is asked for, as before
+  («¿Sobre qué lugar, persona o cosa?»).
+- **A conversation is what `talos serve` finds by key, `user` or transcript
+  fingerprint** (docs/API.md 2.2): an edited or regenerated earlier message
+  is another conversation, and inherits no subject.
+- A classifier's guess with no subject is never answered from memory: only
+  the rules above are.
+
+Out of scope: follow-ups on `wikipedia`, `define` and `translate`, and
+keeping the subject across restarts.
+
+```text
+[es] U: ¿cuál es la capital de Australia?
+     T: La capital de Australia es Canberra.
+[es] U: ¿y cuántos habitantes tiene?
+     T: Australia tiene 27.614.411 habitantes, según Wikidata (2026).
+[es] U: ¿y de Francia?
+     T: Francia tiene … habitantes, según Wikidata (2026).
+[en] U: who directed Interstellar?
+     T: Interstellar (2014) was directed by Christopher Nolan.
+[en] U: what else did he direct?
+     T: Some films by Christopher Nolan: …
+```

@@ -51,7 +51,7 @@ pub use outcome::{Fallback, IntentId, Outcome, Reason, Status, Trace, TraceStep}
 pub use random::{Coin, Draw, Random};
 pub use safety::{DEFAULT_EMERGENCY, Emergency, SPAIN};
 pub use skill::{
-    Call, Choice, Context, Expectation, Expects, Message, PreferenceChange, Preferences,
+    Call, Choice, Context, Entity, Expectation, Expects, Message, PreferenceChange, Preferences,
     Recognition, Registration, Skill, SkillError, SkillResult, Understood, Units,
 };
 pub use state::ConversationState;

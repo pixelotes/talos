@@ -103,3 +103,16 @@ can I ask you?" (a sentence is not a word), and a classifier guess with no
 word to ask about is declined; near misses with «contrario», "kind of",
 «parte» and statements about classes were added to the out-of-scope
 class.
+
+## v0.8: entity follow-ups
+
+- Conversations: 2 per language (`es-c26`, `es-c27`, `en-c26`, `en-c27`):
+  a possessive or a pronoun after an entities answer, and a subject swap
+  («¿y de Goya?») or "what else did he write?". They need an entities pack,
+  so they carry `given` and the scorer skips them, as it does the
+  dictionary ones; the golden file `golden/entities/follow.txt` and a
+  server test cover the same with the fixture.
+- Reject sets: 1 row per language («¿y de postre qué hay?», "and for
+  dessert?"): a follow-up with nothing to follow.
+- No intent row changed result: es 377/412, en 363/412 as with relations;
+  false accepts unchanged (es 2/105, en 2/105).

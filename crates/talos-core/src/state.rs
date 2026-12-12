@@ -48,6 +48,8 @@ struct Memory {
     mentions: Vec<(u32, String)>,
     /// The word of the last dictionary answer.
     topic: Option<String>,
+    /// The thing of the last answered entities question, and its turn.
+    entity: Option<(u32, crate::skill::Entity)>,
 }
 
 /// How many turns back the recent context reaches (docs/spec/knowledge.md
@@ -63,6 +65,7 @@ impl Memory {
         senses: BTreeMap::new(),
         mentions: Vec::new(),
         topic: None,
+        entity: None,
     };
 }
 
@@ -224,6 +227,15 @@ impl ConversationState {
         self.memory.topic.as_deref()
     }
 
+    /// The thing the last answered entities question was about, when it
+    /// was answered within the previous [`RECENT_TURNS`] turns: what a
+    /// question that names no subject refers to.
+    #[must_use]
+    pub fn last_entity(&self) -> Option<&crate::skill::Entity> {
+        let (turn, entity) = self.memory.entity.as_ref()?;
+        (*turn < self.turns && *turn + RECENT_TURNS >= self.turns).then_some(entity)
+    }
+
     /// Applies what a handler asked to remember about this turn.
     pub(crate) fn apply_memos(&mut self, memos: Vec<crate::skill::Memo>) {
         use crate::skill::Memo;
@@ -241,6 +253,7 @@ impl ConversationState {
                 }
                 Memo::Mention(concept) => self.memory.mentions.push((turn, concept)),
                 Memo::Topic(word) => self.memory.topic = Some(word),
+                Memo::Entity(entity) => self.memory.entity = Some((turn, entity)),
             }
         }
         let from = turn.saturating_sub(RECENT_TURNS);
@@ -465,6 +478,32 @@ mod tests {
     fn turn(store: &Conversations, id: &str, now: i64) -> u32 {
         let state = store.enter(&ConvId::new(id), at(now));
         lock_state(&state).begin_turn()
+    }
+
+    #[test]
+    fn the_last_entity_is_kept_for_recent_turns_only() {
+        let store = Conversations::new(10, 60);
+        let state = store.enter(&ConvId::new("a"), at(0));
+        let mut state = lock_state(&state);
+        state.begin_turn();
+        assert!(state.last_entity().is_none());
+        state.apply_memos(vec![crate::skill::Memo::Entity(crate::skill::Entity {
+            concept: "wd:Q408".to_owned(),
+            name: "Australia".to_owned(),
+            intent: "entities.place".to_owned(),
+            property: Some("capital".to_owned()),
+        })]);
+        // Not during the turn that answered it.
+        assert!(state.last_entity().is_none());
+        for _ in 0..RECENT_TURNS {
+            state.begin_turn();
+            assert_eq!(
+                state.last_entity().map(|e| e.name.as_str()),
+                Some("Australia")
+            );
+        }
+        state.begin_turn();
+        assert!(state.last_entity().is_none());
     }
 
     #[test]
