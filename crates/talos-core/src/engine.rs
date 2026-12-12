@@ -628,6 +628,7 @@ impl Engine {
             corrections,
             lists,
             notes,
+            rates,
         } = self.user().clone();
         let cx = Context::new(
             turn.now,
@@ -638,7 +639,8 @@ impl Engine {
             &self.manifests,
         )
         .with_engine(self, &corrections)
-        .with_lists(&lists, &notes);
+        .with_lists(&lists, &notes)
+        .with_rates(rates.as_ref());
         #[cfg(feature = "knowledge")]
         let cx = match &self.knowledge {
             Some(knowledge) => cx.with_knowledge(knowledge),
@@ -861,6 +863,7 @@ impl Engine {
                     data.uncorrect(key);
                 }
                 Change::List(change) => data.apply_list(change, now.unix_seconds),
+                Change::Rates(rates) => data.rates = Some(rates.clone()),
             }
         }
         if *user == data {
@@ -1920,7 +1923,9 @@ impl Engine {
         };
         // A guess changes nothing without the user's yes (DESIGN.md
         // section 11): the handler must have asked, and been answered.
-        if guessed && !changes.is_empty() && !slots.values().any(|v| *v == Value::Confirm(true)) {
+        // Rates just fetched are a cache, not a change (ADR 0021).
+        let changing = changes.iter().any(|c| !matches!(c, Change::Rates(_)));
+        if guessed && changing && !slots.values().any(|v| *v == Value::Confirm(true)) {
             return failed(
                 trace,
                 format!("{intent_id} changed something on a guess without a confirmation"),

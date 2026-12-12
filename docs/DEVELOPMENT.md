@@ -819,6 +819,8 @@ Given: draw = 3, 5
   | `stored` | `stored name = Raúl, place = Sevilla, units = metric` (any of the three), or `stored = none`: the preferences at the start of each conversation | `none` |
   | `phrase` | `phrase = flip it -> random.coin` or `phrase = tira -> random.dice count=2 sides=20`, one per line, adding to the table; `phrase = none` empties it: the user-correction table at the start of each conversation | empty |
   | `pack` | `pack = knowledge/seed.toml` (a pack source, relative to the directory that holds `golden/`), or `pack = none`: built in memory and given to the engine as its knowledge store. A build without the `knowledge` feature skips the turns that need one (`Summary::skipped`) | `none` |
+  | `rates` | `rates = 2027-03-12 USD=1.0820 JPY=174.42` (the day and each currency's rate per euro, as checked at 16:00 UTC that day), or `rates = none`: the exchange rates stored at the start of each conversation (ADR 0021) | `none` |
+  | `network` | `network = down` (every request fails), `network = <file>` (that file, relative to the directory that holds `golden/`, answers every address), or `network = none`: the network given to the engine, as `--net` would | `none` |
 
   Anything else after `Given:` is an error, so a spec line such as "Given:
   a conversation that has been in Spanish" must be expressed with turns.

@@ -246,7 +246,22 @@ fn counterpart(from: &Unit, units: Units) -> Option<&'static str> {
     Some(to)
 }
 
+/// The `amount` slot as a value, or the reply that says why it is not one.
+pub(super) fn amount_of(raw: &str, lang: Lang) -> Result<Rat, SkillResult> {
+    match parse_amount(raw, lang) {
+        Ok(amount) => Ok(amount.value),
+        Err(AmountError::Unreadable(raw)) => Err(SkillResult::Unable(
+            Message::new("convert_bad_number").var("raw", raw),
+        )),
+        Err(AmountError::TooLarge) => Err(unable("convert_too_large")),
+    }
+}
+
 pub(super) fn handle(cx: &mut Context<'_>, call: &Call<'_>) -> SkillResult {
+    // Money: at the ECB's rates (ADR 0021).
+    if let Some(result) = super::currency::handle(cx, call) {
+        return result;
+    }
     // No target named: the remembered units choose one (docs/spec/state.md).
     let mut slots;
     let mut call = *call;

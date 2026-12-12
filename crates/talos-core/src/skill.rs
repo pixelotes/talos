@@ -334,6 +334,9 @@ pub(crate) enum Change {
     Untaught(String),
     /// A list or a note (ADR 0020).
     List(crate::user::ListChange),
+    /// Exchange rates just fetched, replacing the stored ones (ADR 0021):
+    /// a cache, kept even on a classifier's guess.
+    Rates(crate::user::Rates),
 }
 
 /// Something to remember about this conversation, applied by the engine
@@ -415,6 +418,7 @@ pub struct Context<'a> {
     /// The user's lists and notes as of the turn's start.
     lists: &'a [crate::user::List],
     notes: &'a [crate::user::Note],
+    rates: Option<&'a crate::user::Rates>,
     /// The engine, to read a text as a message ([`Context::understand`]).
     engine: Option<&'a crate::Engine>,
     /// Slots the handler reported for the outcome.
@@ -451,6 +455,7 @@ impl<'a> Context<'a> {
             corrections: &[],
             lists: &[],
             notes: &[],
+            rates: None,
             engine: None,
             reported: Slots::new(),
             guessed: false,
@@ -635,6 +640,27 @@ impl<'a> Context<'a> {
     /// under the same conditions as [`Context::remember`].
     pub fn change_list(&mut self, change: crate::user::ListChange) {
         self.changes.push(Change::List(change));
+    }
+
+    /// The exchange rates stored as of the turn's start (ADR 0021).
+    #[must_use]
+    pub const fn rates(&self) -> Option<&'a crate::user::Rates> {
+        self.rates
+    }
+
+    /// Gives the context the stored exchange rates.
+    #[must_use]
+    pub const fn with_rates(mut self, rates: Option<&'a crate::user::Rates>) -> Self {
+        self.rates = rates;
+        self
+    }
+
+    /// Asks the engine to keep rates just fetched, replacing the stored
+    /// ones; applied, and saved, under the same conditions as
+    /// [`Context::remember`], but also on a guess: a cache is not a change
+    /// the user asked for.
+    pub fn store_rates(&mut self, rates: crate::user::Rates) {
+        self.changes.push(Change::Rates(rates));
     }
 
     /// Asks the engine to remove the taught phrase with this key

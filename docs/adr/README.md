@@ -28,6 +28,7 @@ decision that changes gets a new record that supersedes the old one.
 | [0018](0018-outbound-https-client.md) | The network skills read pages through `ureq` with rustls, in the binary only | Accepted |
 | [0019](0019-entities-pack.md) | An entities pack from Wikidata, in the knowledge schema | Accepted |
 | [0020](0020-lists-and-notes-in-user-db.md) | Lists and notes in `user.db`, with the user tables versioned apart | Accepted |
+| [0021](0021-currency-rates-in-user-db.md) | Currency conversion at the ECB's reference rates, kept in `user.db` | Accepted |
 
 **Proposed** means written down and awaiting the owner's review. **Accepted**
 means agreed. Later states: **Superseded by NNNN**, **Rejected**.

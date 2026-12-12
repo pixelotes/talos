@@ -154,3 +154,19 @@ class.
   smalltalk.thanks +1 each; es-r070 («los porcentajes…») is again taken
   by `help.skill`, as at v0.7.1.
 
+
+## v0.8: currency conversion
+
+- `calc.convert` rows for currencies: 6 per language (direct, inverse,
+  cross pairs; names, not codes), written for the battery. The battery runs
+  with no rates and no network, so they score the intent and slots
+  (`from=USD to=EUR`) while the reply says there are no rates. calc.convert
+  16/16 in both languages.
+- Reject sets: 3 near misses per language (changing money at the airport,
+  a rent in euros, why the dollar is strong); none taken.
+- Totals (rules + classifier, built skills): es 463/503 (92.0 %), en
+  450/503 (89.5 %); false accepts es 1/113, en 0/113 (rules + classifier
+  2/113 each). Against the entities-gaps release: en clock.until,
+  smalltalk.thanks and timezones.time_in −1 each (classifier guesses now
+  under the threshold after retraining: "ta very much", a birthday
+  countdown, "check the clock in Lima"); recovered in the next entry.

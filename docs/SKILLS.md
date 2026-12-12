@@ -258,7 +258,7 @@ all the same and answers that it has no network access (`unhandled`).
 | `help` | what it can do, generated from manifests | no |
 | `clock` | time, date, weekday, "how long until" | no |
 | `timezones` | the time in another place, the time difference between two | no |
-| `calc` | arithmetic, percentages, unit conversion | no |
+| `calc` | arithmetic, percentages, unit conversion; currencies at the ECB's reference rates (v0.8, ADR 0021) | only to fetch the rates, with `--net` |
 | `random` | dice, coin, pick one, random number | no |
 | `fortune` | a saying from a bundled list | no |
 | `define` | what a word means: a dictionary pack's entry when one is installed, else a concept's definition with sense disambiguation | no |

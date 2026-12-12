@@ -1206,6 +1206,16 @@ last note", "delete all my notes". «borra la nota» asks which number.
 «…».»); a number with no note is said («No hay nota 7: tienes 2 notas.»);
 all of them asks first, as a yes/no.
 
+## Exchange rates (v0.8)
+
+The ECB reference rates `calc.convert` uses for currencies ([basics.md](basics.md),
+*Currencies*; ADR 0021) are kept with the user's data: their day, when they
+were last checked, and each currency's rate per euro as published. In
+`user.db` they are the `rates` and `rate` tables (user schema version 3).
+They are a cache, not something the user said: refreshing them is the only
+change a turn may make on a guessed intent, and fresh rates write nothing.
+"Olvida todo" does not clear them.
+
 ## Assumptions made where the design is silent
 
 1. **Remembered place vs the caller's place.** The turn carries an optional
