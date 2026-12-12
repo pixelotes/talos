@@ -85,6 +85,8 @@ With the entities pack, Talos answers questions that name what they ask for:
   occupation.
 - **Countries**: currency and official languages.
 - **Chemical elements**: symbol and atomic number.
+- **Works of a person**: the films a director made or the books an author
+  wrote («¿qué películas dirigió Nolan?»).
 
 A misspelt name gets a suggestion, never a guessed answer: «No sé quién
 dirigió «Interestellar». ¿Quizá quisiste decir «Interstellar»?»; "sí" answers
@@ -96,7 +98,7 @@ It does not answer:
   says it cannot look it up.
 - **Anything after the snapshot** (2026-12-01), plots, casts, ratings,
   office holders (presidents, mayors), sports results, prices.
-- **Inverse questions** ("which films did Nolan direct?"), comparisons
+- **Other inverse questions** (which countries use the euro?), comparisons
   ("which is bigger?"), and reasoning over relations ("is a whale a
   mammal?"): planned, not built.
 - **When two things share a name**, the most popular one answers and the
