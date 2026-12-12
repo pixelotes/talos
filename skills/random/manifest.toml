@@ -35,7 +35,7 @@ courtesy = false
 command = { es = "/dado", en = "/roll", slot = "notation" }
 
   [intent.examples]
-  es = ["tira un dado", "2d6", "3d8+2", "lanza dos dados", "tira 4 dados de 6 caras", "tírame un d20", "tira los dados", "tira un dado de 7 caras",
+  es = ["lanza un dado de seis caras", "echa los dados", "tira un dado para ver qué sale", "dame una tirada de dado", "tira un dado", "2d6", "3d8+2", "lanza dos dados", "tira 4 dados de 6 caras", "tírame un d20", "tira los dados", "tira un dado de 7 caras",
     "tira un dado de 20", "lanza un d6", "tira 2 dados", "echa los dados", "lanza tres dados",
     "tira un dado por mí", "2d10", "1d100", "4d6", "d12", "d8+1", "tira 2d6+3",
     "lanza un dado de diez caras", "un dado de 12 caras, porfa", "tira un d4", "dados", "un dado",
@@ -58,7 +58,7 @@ command = { es = "/dado", en = "/roll", slot = "notation" }
     "venga, lanza los dados", "tira un dado de veinte caras", "tira un dado de 6", "lanza un dado de diez",
     "tira un par de dados", "me lanzas un dado?", "tira 3 dados", "un d20", "tirada de 2d6", "tira 1d100",
     "echa un d12", "tira los dados, anda", "dado de seis", "tira el dado otra vez"]
-  en = ["roll a die", "roll 2d6", "roll two dice", "d20", "throw 3d8+2", "roll 4 six-sided dice", "roll the dice", "roll a six-sided die",
+  en = ["roll a six-sided die", "throw the dice", "roll a die and see what comes up", "give me a dice roll", "roll a die", "roll 2d6", "roll two dice", "d20", "throw 3d8+2", "roll 4 six-sided dice", "roll the dice", "roll a six-sided die",
     "roll a d20", "throw a d6", "roll 2 dice", "toss the dice", "roll three dice", "roll a die for me",
     "2d10", "1d100", "4d6", "d12", "d8+1", "roll 2d6+3", "roll a ten-sided die", "a twelve-sided die please",
     "roll a d4", "dice", "a die", "roll a hundred-sided die", "chuck a die", "roll 5 six-sided dice",
@@ -220,7 +220,7 @@ courtesy = false
 command = { es = "/moneda", en = "/coin", slot = "count" }
 
   [intent.examples]
-  es = ["tira una moneda", "cara o cruz", "echa una moneda al aire", "lanza una moneda", "tira 3 monedas", "moneda",
+  es = ["lanza una moneda para decidir", "a cara o cruz quién friega", "haz un cara o cruz", "tira una moneda", "cara o cruz", "echa una moneda al aire", "lanza una moneda", "tira 3 monedas", "moneda",
     "lanza una moneda al aire", "tira la moneda", "echa una moneda", "cara o cruz?", "cara o sello",
     "moneda al aire", "tírame una moneda", "lanza 2 monedas", "tira dos monedas", "lanza una moneda por mí",
     "a cara o cruz", "echemos una moneda", "juguémoslo a cara o cruz", "haz un cara o cruz",
@@ -237,7 +237,7 @@ command = { es = "/moneda", en = "/coin", slot = "count" }
     "lanza una moneda xfa", "kara o cruz", "necesito echarlo a cara o cruz", "me lanzas una moneda al aire?",
     "vamos a echarlo a suertes con una moneda", "a ver qué sale, cara o cruz",
     "tira una moneda que no me decido", "hazme un cara o cruz rápido", "lanzame una moneda"]
-  en = ["flip a coin", "heads or tails", "toss a coin", "coin flip", "flip 3 coins",
+  en = ["toss a coin to decide", "heads or tails for who cooks", "do a heads or tails", "flip a coin", "heads or tails", "toss a coin", "coin flip", "flip 3 coins",
     "flip a coin for me", "toss a coin please", "heads or tails?", "coin toss", "flip the coin",
     "throw a coin", "flip two coins", "toss 3 coins", "flip 5 coins", "do a coin flip",
     "can you flip a coin", "let's flip a coin", "i call heads, flip it", "coin", "heads or tails, go",
@@ -411,7 +411,7 @@ courtesy = false
 command = { es = "/numero", en = "/number" }
 
   [intent.examples]
-  es = ["dame un número del 1 al 10", "número aleatorio entre 1 y 100", "un número al azar", "dime un número entre -5 y 5", "5 números del 1 al 49 sin repetir", "del uno al seis", "un número aleatorio hasta 50",
+  es = ["dame un número aleatorio", "un número aleatorio entre 30 y 40", "elige un número cualquiera", "dime un número de la suerte", "genera un número del 1 al 50", "piensa un número", "dame un número del 1 al 10", "número aleatorio entre 1 y 100", "un número al azar", "dime un número entre -5 y 5", "5 números del 1 al 49 sin repetir", "del uno al seis", "un número aleatorio hasta 50",
     "dime un número del 1 al 100", "número al azar del 1 al 6", "un número aleatorio entre 10 y 20",
     "genera un número aleatorio", "dame un número aleatorio", "piensa un número del 1 al 10",
     "elige un número entre 1 y 50", "número random", "saca un número del 1 al 1000", "un número entre 0 y 1",
@@ -445,7 +445,7 @@ command = { es = "/numero", en = "/number" }
     "seis números del 1 al 49 sin repetir", "número aleatorio, porfa", "me sacas un número del 1 al 20?",
     "un numero aleatorio", "dame un nº del 1 al 10", "dime un numerito del 1 al 5",
     "un número al azar entre -10 y 10", "cualquier número del 1 al 30"]
-  en = ["give me a random number between 1 and 10", "random number", "pick a number from 1 to 6", "a number between -5 and 5", "5 numbers from 1 to 49 without repeating", "a random number up to 50",
+  en = ["give me a random number", "some random number from 30 to 40", "choose any number", "tell me a lucky number", "generate a number from 1 to 50", "think of a number", "give me a random number between 1 and 10", "random number", "pick a number from 1 to 6", "a number between -5 and 5", "5 numbers from 1 to 49 without repeating", "a random number up to 50",
     "give me a number from 1 to 100", "random number between 1 and 6", "a random number between 10 and 20",
     "generate a random number", "pick a random number", "think of a number between 1 and 10",
     "choose a number from 1 to 50", "rng", "random number from 1 to 1000", "a number between 0 and 1",

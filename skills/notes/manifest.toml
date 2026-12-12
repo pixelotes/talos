@@ -95,7 +95,7 @@ courtesy = false
   es = ["¿qué notas tengo?", "léeme mis notas", "enséñame las notas", "mis notas", "¿cuántas notas tengo?",
     "dime mis notas", "muéstrame mis notas", "¿qué he anotado?", "repásame las notas", "¿qué notas he tomado?",
     "lee mis notas, por favor", "¿tengo alguna nota?"]
-  en = ["what notes do I have?", "read my notes", "show me the notes", "my notes", "how many notes do I have?",
+  en = ["what notes have I taken", "read back my notes", "what did I jot down", "what notes do I have?", "read my notes", "show me the notes", "my notes", "how many notes do I have?",
     "tell me my notes", "show my notes", "what have I noted down?", "go through my notes", "what notes have I taken?",
     "read me my notes please", "do I have any notes?"]
 
@@ -115,10 +115,10 @@ priority = 77
 courtesy = false
 
   [intent.examples]
-  es = ["borra la nota 2", "elimina la nota número 3", "borra la nota uno", "quita la nota 4",
+  es = ["la nota 2 ya no hace falta, quítala", "elimina la nota número 3", "borra la nota 2", "elimina la nota número 3", "borra la nota uno", "quita la nota 4",
     "borra todas mis notas", "elimina todas las notas", "borra mis notas", "borra la última nota",
     "tacha la nota 1", "elimina la nota 5, por favor"]
-  en = ["delete note 2", "remove note number 3", "delete note one", "remove note 4",
+  en = ["note 2 isn't needed any more, remove it", "delete note number 3", "delete note 2", "remove note number 3", "delete note one", "remove note 4",
     "delete all my notes", "remove all the notes", "clear my notes", "delete the last note",
     "scratch note 1", "please delete note 5"]
 

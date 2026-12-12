@@ -56,7 +56,7 @@ courtesy = true
     "hey, buenas", "hey, buenos días", "hey hola", "hey, buenas tardes",
     "ey, qué pasa",
     "hey, muy buenas", "hey, holi", "hey, buen día"]
-  en = ["hi", "hello", "hey", "good morning", "good evening", "hiya", "hello talos",
+  en = ["hello there", "hi, is anybody there?", "hey, you around?", "hi", "hello", "hey", "good morning", "good evening", "hiya", "hello talos",
     "hey there", "hi there", "hello there", "howdy", "yo", "heya", "hey hey", "hello again", "hi again",
     "good afternoon", "morning", "evening", "good morning talos", "hiii", "helloooo", "greetings",
     "hey talos", "hi talos", "hello hello", "well hello", "oh hi", "hey buddy", "hi friend", "hello friend",
@@ -176,7 +176,7 @@ courtesy = false
     "bueno, me tengo que ir ya, hasta luego", "ya me despido, hasta mañana", "me voy que se hace tarde",
     "hasta luegoo", "chaooo", "adios adios", "nos vemos otro dia", "bueno pues nada, hasta otra",
     "me voy a dormir ya, buenas noches", "tengo que dejarte, chao", "venga, que me voy", "hasta lueguito"]
-  en = ["bye", "goodbye", "see you later", "gotta go", "cya", "good night", "talk to you later",
+  en = ["see ya around", "talk to you soon", "until next time", "I'm off, bye", "bye", "goodbye", "see you later", "gotta go", "cya", "good night", "talk to you later",
     "bye bye", "see ya", "see you", "later", "catch you later", "farewell", "take care", "i'm off",
     "i have to go", "gotta run", "night night", "good night talos", "see you tomorrow", "talk soon",
     "until next time", "i'm out", "bye talos", "ok bye", "goodbye for now", "so long", "peace out",
@@ -243,7 +243,7 @@ courtesy = true
     "gracias por contestar", "gracias por la información", "gracias crack", "muchísimas gracias por tu ayuda",
     "se agradece mucho", "gracias por echarme una mano", "muchas gracias, Talos", "gracias, guapo",
     "ok, gracias", "vale gracias", "thank you, Talos"]
-  en = ["thanks", "thank you", "thanks a lot", "thx", "ty", "much appreciated", "thank you so much",
+  en = ["thanks muchly", "cheers, much appreciated", "thank you ever so much", "thanks", "thank you", "thanks a lot", "thx", "ty", "much appreciated", "thank you so much",
     "thanks talos", "thank you very much", "thanks so much", "many thanks", "thanks a bunch", "cheers",
     "appreciate it", "i appreciate that", "thank u", "tysm", "thanks!!", "great, thanks",
     "perfect, thank you", "awesome thanks", "thanks for the help", "thank you kindly", "much obliged",

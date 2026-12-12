@@ -46,7 +46,7 @@ command = { es = "/ayuda", en = "/help" }
     "explícame para qué sirves", "quiero saber qué funciones tienes", "me enseñas lo que sabes hacer?",
     "a ver, ¿y tú qué haces exactamente?", "necesito ayuda, no sé qué puedes hacer",
     "me dices qué cosas te puedo preguntar"]
-  en = ["help", "what can you do", "what are your features", "list your skills", "what are you able to do", "help me",
+  en = ["tell me all the things you can do", "what are all your functions", "show me what you're capable of", "help", "what can you do", "what are your features", "list your skills", "what are you able to do", "help me",
     "what do you do", "what else can you do", "how can you help me", "what can i ask you",
     "what are you good for", "what can you help with", "show me what you can do", "list your features",
     "what are your skills", "what are your abilities", "menu", "help please", "i need help", "commands",

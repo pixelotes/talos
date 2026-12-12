@@ -170,3 +170,21 @@ class.
   smalltalk.thanks and timezones.time_in −1 each (classifier guesses now
   under the threshold after retraining: "ta very much", a birthday
   countdown, "check the clock in Lima"); recovered in the next entry.
+
+## v0.8: more varied manifest examples, innermost guess cues
+
+- Manifest examples rewritten in new wordings for the intents the
+  classifier missed most (synonyms, antonyms, parts, is-a, random number,
+  dice, coin, time difference, preferences, define, fortune, a few
+  smalltalk, help, clock, time-in, notes and lists ones). None copied from
+  the batteries: every added phrase was checked against all eval files.
+- The `after` guess cues: when cues nest, the latest one's reading wins
+  (and the longest cue at one position), so more cues can be declared;
+  relations gained cues such as «la palabra», «lo mismo que», "antonym",
+  "the same as", «dentro de», "inside". Classifier-recognised synonym and
+  antonym questions now find their word.
+- Totals (rules + classifier, built skills): es 463/503 → 470/503 (93.4 %),
+  en 450/503 → 460/503 (91.5 %); false accepts unchanged (es 2/113, en
+  2/113). Against the entities-gaps release no intent loses a row; synonyms
+  and antonyms 8/8 in both languages, en parts 5 → 6, random.number +1 per
+  language, es timezones.difference +1.

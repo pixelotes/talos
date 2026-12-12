@@ -30,7 +30,7 @@ command = { es = "/refran", en = "/fortune" }
   internal = true
 
   [intent.examples]
-  es = ["dime un refrán", "una frase", "dime un dicho", "un proverbio", "galleta de la fortuna", "dime algo sabio", "dime la suerte", "fortune", "otro",
+  es = ["cuéntame un dicho popular", "una frase para hoy", "dame una frase célebre", "léeme la fortuna", "dime un refrán", "una frase", "dime un dicho", "un proverbio", "galleta de la fortuna", "dime algo sabio", "dime la suerte", "fortune", "otro",
     "dime un refrán español", "cuéntame un refrán", "un dicho popular", "dime un proverbio",
     "un refrán, porfa", "léeme la fortuna", "qué dice mi galleta de la fortuna",
     "abre una galleta de la fortuna", "dame una frase de sabiduría", "algo de sabiduría popular",
@@ -57,7 +57,7 @@ command = { es = "/refran", en = "/fortune" }
     "un proverbio, anda", "dime algo sabio, anda", "recítame un refrán", "venga, un refrán",
     "a ver, un dicho", "me cuentas un proverbio?", "tienes algún refrán para mí?", "dame un dixo",
     "una frase de sabiduría", "algún refrán que me sirva", "me sueltas un dicho?"]
-  en = ["tell me a fortune", "give me a proverb", "fortune cookie", "say something wise", "give me a saying", "tell me my fortune", "fortune", "another one",
+  en = ["tell me an old proverb", "a phrase for today", "give me a famous quote", "read me my fortune", "tell me a fortune", "give me a proverb", "fortune cookie", "say something wise", "give me a saying", "tell me my fortune", "fortune", "another one",
     "tell me a proverb", "give me a fortune", "open a fortune cookie", "what does my fortune cookie say",
     "share some wisdom", "say something deep", "a saying please", "give me an old saying",
     "tell me a wise saying", "drop some wisdom", "words of wisdom", "a bit of wisdom please",

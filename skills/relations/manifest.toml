@@ -36,7 +36,7 @@ priority = 42
 courtesy = false
 
   [intent.examples]
-  es = ["¿la ballena es un mamífero?", "¿el violín es un instrumento musical?", "¿es la guitarra un instrumento de cuerda?",
+  es = ["el tomate es una fruta", "es la ballena un pez", "un pingüino es un ave o no", "podemos considerar el pan un cereal", "se considera la patata una verdura", "un delfín cuenta como mamífero", "¿la ballena es un mamífero?", "¿el violín es un instrumento musical?", "¿es la guitarra un instrumento de cuerda?",
     "¿las ballenas son peces?", "los murciélagos son aves?", "¿una lechuga es una verdura?", "¿el tiburón es un pez?",
     "¿es el pingüino un ave?", "¿la fresa es una fruta?", "¿un sofá es un mueble?", "¿el oro es un metal?",
     "¿la rosa es una flor?", "¿el roble es un árbol?", "¿el águila es un ave rapaz?", "¿es el delfín un pez?",
@@ -49,7 +49,7 @@ courtesy = false
     "¿el trigo es un cereal?", "¿una moto es un vehículo?", "¿el arroz es un cereal?", "¿el aguacate es una fruta?",
     "¿la foca es un tipo de pez?", "¿el bambú es una clase de hierba?", "¿el camello es un rumiante?",
     "¿Plutón es un planeta?", "¿la Tierra es un planeta?", "¿el ratón es un roedor?", "¿la cobra es una serpiente?"]
-  en = ["is a whale a mammal?", "is a violin a musical instrument?", "are whales fish?", "are bats birds?",
+  en = ["is a peanut a nut", "is the whale a fish", "is a penguin a bird or not", "can we consider bread a cereal", "is a potato considered a vegetable", "does a dolphin count as a mammal", "is a whale a mammal?", "is a violin a musical instrument?", "are whales fish?", "are bats birds?",
     "is a penguin a bird?", "is a strawberry a fruit?", "is a sofa a piece of furniture?", "is gold a metal?",
     "is a rose a flower?", "is an oak a tree?", "is a shark a fish?", "is a dolphin a fish?", "are octopuses molluscs?",
     "are mushrooms plants?", "is a pig a mammal?", "is a carrot a vegetable?", "is a piano a percussion instrument?",
@@ -196,7 +196,7 @@ courtesy = false
 command = { es = "/partes", en = "/parts", slot = "whole" }
 
   [intent.examples]
-  es = ["partes de un laúd", "¿qué partes tiene un violín?", "¿de qué partes consta un camión?", "partes de la rosa",
+  es = ["de qué partes consta una bicicleta", "qué piezas tiene un motor", "qué lleva dentro un reloj", "de qué se compone una flor", "qué elementos forman un coche", "qué partes tiene el corazón", "cómo se compone un árbol", "partes de un violín", "partes de un laúd", "¿qué partes tiene un violín?", "¿de qué partes consta un camión?", "partes de la rosa",
     "dime las partes de un árbol", "¿cuáles son las partes de un patinete?", "¿de qué partes se compone el ojo?",
     "¿qué partes tiene el cuerpo humano?", "partes de un ordenador", "¿qué partes tiene una casa?",
     "dime qué partes tiene un barco", "partes del corazón", "¿qué piezas tiene un reloj?", "¿de qué se compone un avión?",
@@ -207,7 +207,7 @@ command = { es = "/partes", en = "/parts", slot = "whole" }
     "partes de un tren", "¿qué partes tiene un insecto?", "las partes de una hoja", "partes del sistema solar",
     "¿de qué se compone una iglesia?", "dime las partes de un cuchillo", "¿qué partes tiene la cabeza?",
     "componentes de una lavadora", "¿qué componentes tiene una impresora?", "los componentes de una radio"]
-  en = ["parts of a lute", "what parts does a violin have?", "what are the parts of a truck?", "parts of a tulip",
+  en = ["what parts does a bicycle have", "what pieces make up an engine", "what's inside a watch", "what is a flower composed of", "what components make up a car", "which parts does the heart have", "how is a tree made up", "parts of a violin", "parts of a lute", "what parts does a violin have?", "what are the parts of a truck?", "parts of a tulip",
     "tell me the parts of a tree", "what are the parts of a scooter?", "what is an eye made up of?",
     "what parts does the human body have?", "parts of a computer", "what parts does a house have?",
     "tell me what parts a ship has", "parts of the heart", "what pieces does a clock have?", "what is a plane made up of?",
@@ -223,7 +223,7 @@ command = { es = "/partes", en = "/parts", slot = "whole" }
   name = "whole"
   type = "term"
   required = true
-  guess = { after = ["partes de", "partes del", "piezas de", "parts of", "pieces of"] }
+  guess = { after = ["dentro de", "inside", "inside of", "made up of", "compone", "componen", "forman", "partes de", "partes del", "piezas de", "parts of", "pieces of"] }
 
   [[intent.slot]]
   name = "sense"
@@ -260,7 +260,7 @@ courtesy = false
 command = { es = "/sinonimos", en = "/synonyms", slot = "word" }
 
   [intent.examples]
-  es = ["sinónimos de rápido", "dime un sinónimo de feliz", "¿qué sinónimos tiene casa?", "otra palabra para decir bonito",
+  es = ["sinónimos de alegre", "dame un sinónimo para bonito", "otra palabra para decir grande", "cómo puedo decir feliz de otra forma", "palabras parecidas a caminar", "qué sinónimo tiene veloz", "busca sinónimos de enorme", "sinónimo lento", "qué palabras significan lo mismo que mirar", "necesito un sinónimo de difícil", "sinónimos de rápido", "dime un sinónimo de feliz", "¿qué sinónimos tiene casa?", "otra palabra para decir bonito",
     "sinónimo de grande", "un sinónimo para difícil", "dame sinónimos de triste", "¿un sinónimo de coche?",
     "sinónimos de empezar", "otra forma de decir cansado", "¿hay algún sinónimo de enfadado?", "dime sinónimos de alegre",
     "palabras parecidas a tranquilo", "sinónimos para inteligente", "¿qué otra palabra significa lo mismo que rápido?",
@@ -269,7 +269,7 @@ command = { es = "/sinonimos", en = "/synonyms", slot = "word" }
     "otra manera de decir enorme", "sinónimos de comer", "¿qué palabra significa lo mismo que hermoso?",
     "dame un sinónimo de casa", "sinónimos de mirar", "sinónimo de idea", "¿cómo puedo decir feo de otra manera?",
     "palabras con el mismo significado que lento", "sinónimos de amigo", "sinónimo de usar"]
-  en = ["synonyms for happy", "give me a synonym for fast", "what's another word for big?", "synonym of beautiful",
+  en = ["synonyms of happy", "give me a synonym for pretty", "another word for big", "how else can I say glad", "words similar to walk", "what synonym does fast have", "look up synonyms of huge", "synonym slow", "which words mean the same as look", "i need a synonym for difficult", "synonyms for happy", "give me a synonym for fast", "what's another word for big?", "synonym of beautiful",
     "another word for tired", "other words for sad", "what's a synonym for car?", "synonyms of begin",
     "is there another word for angry?", "words that mean the same as quiet", "synonyms for intelligent",
     "a synonym for important please", "synonym for good", "another way to say talk", "synonyms for fear",
@@ -283,7 +283,7 @@ command = { es = "/sinonimos", en = "/synonyms", slot = "word" }
   name = "word"
   type = "term"
   required = true
-  guess = { after = ["sinonimos de", "sinonimo de", "sinonimos para", "otra palabra para", "otra forma de decir", "synonyms for", "synonym for", "synonyms of", "synonym of", "another word for", "other words for", "another way to say"] }
+  guess = { after = ["sinonimos", "sinonimo", "sinonimos tiene", "sinonimo tiene", "sinonimos hay para", "la palabra", "lo mismo que", "parecidas a", "synonyms", "synonym", "the word", "the same as", "similar to", "sinonimos de", "sinonimo de", "sinonimos para", "otra palabra para", "otra forma de decir", "synonyms for", "synonym for", "synonyms of", "synonym of", "another word for", "other words for", "another way to say"] }
 
   [[intent.slot]]
   name = "sense"
@@ -316,7 +316,7 @@ courtesy = false
 command = { es = "/antonimos", en = "/antonyms", slot = "word" }
 
   [intent.examples]
-  es = ["antónimo de frío", "¿cuál es el antónimo de alto?", "lo contrario de rápido", "¿qué es lo contrario de feliz?",
+  es = ["antónimos de alegre", "dame el antónimo de grande", "lo contrario de caliente", "cuál es el opuesto de subir", "qué palabra significa lo contrario de lleno", "antónimo frío", "busca el contrario de valiente", "qué es lo opuesto a ruidoso", "dime un antónimo para rápido", "el contrario de abrir", "antónimo de frío", "¿cuál es el antónimo de alto?", "lo contrario de rápido", "¿qué es lo contrario de feliz?",
     "dime el antónimo de bueno", "el opuesto de grande", "antónimos de fácil", "¿lo contrario de caliente?",
     "dime lo contrario de abrir", "antónimo de generoso", "¿cuál es lo opuesto de lento?", "contrario de claro",
     "¿qué palabra significa lo contrario de triste?", "antonimo de viejo", "dime el contrario de subir",
@@ -324,7 +324,7 @@ command = { es = "/antonimos", en = "/antonyms", slot = "word" }
     "¿cuál es la palabra contraria a duro?", "lo contrario de pesado", "dame un antónimo de limpio",
     "antónimo de comprar", "¿qué es lo opuesto a seco?", "dime antónimos de alegre", "contrario de ganar",
     "el antónimo de mejor", "¿y lo contrario de rico?", "antónimo de vivo", "opuesto de dentro"]
-  en = ["opposite of generous", "what's the opposite of tall?", "antonym of fast", "what is the opposite of happy?",
+  en = ["antonyms of happy", "give me the antonym of big", "the opposite of hot", "what's the opposite of rise", "which word means the reverse of full", "antonym cold", "find the opposite of brave", "what is opposite to noisy", "tell me an antonym for fast", "opposite of open", "opposite of generous", "what's the opposite of tall?", "antonym of fast", "what is the opposite of happy?",
     "tell me the antonym of good", "the opposite of big", "antonyms for easy", "opposite of hot?",
     "tell me the opposite of open", "antonym for cold", "what's the opposite of slow?", "opposite of light",
     "what word means the opposite of sad?", "antonym of old", "give me the opposite of rise", "what's the opposite of long?",
@@ -336,7 +336,7 @@ command = { es = "/antonimos", en = "/antonyms", slot = "word" }
   name = "word"
   type = "term"
   required = true
-  guess = { after = ["antonimo de", "antonimos de", "lo contrario de", "el contrario de", "lo opuesto a", "el opuesto de", "opposite of", "antonym of", "antonym for", "antonyms for", "antonyms of"] }
+  guess = { after = ["antonimo", "antonimos", "antonimo tiene", "antonimos tiene", "la palabra", "opuesto de", "opuesto a", "contraria de", "contrario de", "antonym", "antonyms", "the word", "opposite to", "reverse of", "antonimo de", "antonimos de", "lo contrario de", "el contrario de", "lo opuesto a", "el opuesto de", "opposite of", "antonym of", "antonym for", "antonyms for", "antonyms of"] }
 
   [[intent.slot]]
   name = "sense"

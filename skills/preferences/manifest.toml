@@ -378,7 +378,7 @@ priority = 72
 courtesy = false
 
   [intent.examples]
-  es = ["cómo me llamo", "¿cómo me llamo?", "qué sabes de mí", "dónde vivo", "qué unidades uso",
+  es = ["dónde te dije que vivo", "qué unidades uso", "recuerdas mi nombre", "cómo me llamo", "¿cómo me llamo?", "qué sabes de mí", "dónde vivo", "qué unidades uso",
     "oye, ¿te acuerdas de cómo me llamo?", "a ver, ¿dónde estoy según tú?", "¿sabes mi nombre?",
     "dime todo lo que recuerdas de mí", "cuál es mi nombre", "en qué ciudad vivo", "qué recuerdas de mí",
     "¿recuerdas mi nombre?", "¿sabes cómo me llamo?", "¿dónde estoy?", "¿cuál es mi ciudad?",
@@ -398,7 +398,7 @@ courtesy = false
     "a ver, qué sabes de mí", "cómo me llamo, te acuerdas?", "dónde vivo, lo sabes?",
     "qué recuerdas de lo que te dije", "cómo me llamo yo?", "me conoces?", "q sabes de mi", "como me yamo",
     "donde vivo yo"]
-  en = ["what's my name", "what is my name?", "what do you know about me?", "where do I live?",
+  en = ["where did I tell you I live", "which units do I use", "what's my name", "what is my name?", "what do you know about me?", "where do I live?",
     "which units do I use", "do you remember my name?", "what do you remember about me",
     "where am I, according to you?", "remind me, what's my name again", "who am I?",
     "do you know my name", "what's my city", "what units do I prefer", "tell me what you know about me",

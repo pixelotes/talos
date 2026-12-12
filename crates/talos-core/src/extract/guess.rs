@@ -115,6 +115,24 @@ pub fn guess(decl: &SlotDecl, message: &Normalised, lang: Lang, now: Timestamp) 
     };
     let mut found: Vec<Value> = Vec::new();
     let end = without_courtesies(text, &words);
+    // The value after a cue runs to the end of the message, so readings
+    // after several cues nest: the latest one is the value («sinónimos para
+    // la palabra rápido» is «rápido», after «la palabra», not «la palabra
+    // rápido», after «sinónimos para»). At one position, the longest cue.
+    let mut trailing: Option<Value> = None;
+    for at in 0..words.len() {
+        let longest = after
+            .iter()
+            .filter_map(|cue| cue_at(text, &words, at, cue))
+            .max()
+            .filter(|n| at + n < end);
+        if let Some(n) = longest
+            && let Some(value) = read(words[at + n].start..words[end - 1].end)
+        {
+            trailing = Some(value);
+        }
+    }
+    found.extend(trailing);
     for at in 0..words.len() {
         for cue in before {
             if cue_at(text, &words, at, cue).is_some() {
@@ -125,13 +143,6 @@ pub fn guess(decl: &SlotDecl, message: &Normalised, lang: Lang, now: Timestamp) 
                     .filter(|&n| !ARTICLES.contains(&&text[words[at - n].clone()]))
                     .find_map(|n| read(words[at - n].start..words[at - 1].end));
                 found.extend(value);
-            }
-        }
-        for cue in after {
-            if let Some(n) = cue_at(text, &words, at, cue)
-                && at + n < end
-            {
-                found.extend(read(words[at + n].start..words[end - 1].end));
             }
         }
     }
@@ -275,6 +286,26 @@ mod tests {
         assert_eq!(
             run(&name, "you can call me Sam", Lang::En).as_deref(),
             Some("Sam")
+        ); // Nested cues: the latest one; at one position, the longest.
+        let word = decl(
+            SlotType::Term,
+            Guess {
+                after: cues(&[
+                    "sinonimos",
+                    "sinonimos tiene",
+                    "sinonimos para",
+                    "la palabra",
+                ]),
+                ..Guess::default()
+            },
+        );
+        assert_eq!(
+            run(&word, "qué sinónimos hay para la palabra rápido", Lang::Es).as_deref(),
+            Some("rápido")
+        );
+        assert_eq!(
+            run(&word, "qué sinónimos tiene veloz", Lang::Es).as_deref(),
+            Some("veloz")
         );
     }
 
