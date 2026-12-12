@@ -125,4 +125,6 @@ Given: hint = en
         · tell you what Wikipedia says about something or someone (/wiki)
         · facts about films, books, places, people, languages and chemical elements
         · remember your name, where you live and your units
+        · lists: shopping and any other
+        · notes: jot down what you tell me and read it back
                                                   → answered · help.capabilities

@@ -460,3 +460,68 @@
 {"id": "en-0464", "text": "and the opposite of near?", "lang": "en", "intent": "relations.antonyms", "slots": {"word": "near"}, "tags": ["informal"]}
 {"id": "en-0465", "text": "which novels did Toni Morrison write?", "lang": "en", "intent": "entities.works", "slots": {"person": "Toni Morrison", "property": "author"}}
 {"id": "en-0466", "text": "list some films by Akira Kurosawa", "lang": "en", "intent": "entities.works", "slots": {"person": "Akira Kurosawa", "property": "director"}}
+{"id": "en-0467", "text": "add sugar to the shopping list", "lang": "en", "intent": "lists.add", "slots": {"items": "sugar", "list": "shopping"}}
+{"id": "en-0468", "text": "add to my shopping list: potatoes, carrots and leeks", "lang": "en", "intent": "lists.add", "slots": {"items": "potatoes, carrots and leeks", "list": "shopping"}}
+{"id": "en-0469", "text": "put a tin of chopped tomatoes on the list", "lang": "en", "intent": "lists.add", "slots": {"items": "a tin of chopped tomatoes"}}
+{"id": "en-0470", "text": "add buy flowers to the to-do list", "lang": "en", "intent": "lists.add", "slots": {"items": "buy flowers", "list": "to-do"}}
+{"id": "en-0471", "text": "add a storybook for Lucy to the gift list", "lang": "en", "intent": "lists.add", "slots": {"items": "a storybook for Lucy", "list": "gift"}}
+{"id": "en-0472", "text": "stick napkins on my shopping list", "lang": "en", "intent": "lists.add", "slots": {"items": "napkins", "list": "shopping"}}
+{"id": "en-0473", "text": "hey, add bleach to the list", "lang": "en", "intent": "lists.add", "slots": {"items": "bleach"}, "tags": ["informal"]}
+{"id": "en-0474", "text": "add toothpaste to my list please", "lang": "en", "intent": "lists.add", "slots": {"items": "toothpaste"}}
+{"id": "en-0475", "text": "remove sugar from the shopping list", "lang": "en", "intent": "lists.remove", "slots": {"items": "sugar", "list": "shopping"}}
+{"id": "en-0476", "text": "take the potatoes off the list", "lang": "en", "intent": "lists.remove", "slots": {"items": "the potatoes"}}
+{"id": "en-0477", "text": "I've bought the bleach, take it off the list", "lang": "en", "intent": "lists.remove", "slots": {"items": "the bleach"}}
+{"id": "en-0478", "text": "remove buy flowers from the to-do list", "lang": "en", "intent": "lists.remove", "slots": {"items": "buy flowers", "list": "to-do"}}
+{"id": "en-0479", "text": "cross napkins and bread off the shopping list", "lang": "en", "intent": "lists.remove", "slots": {"items": "napkins and bread", "list": "shopping"}}
+{"id": "en-0480", "text": "delete the storybook from the gift list", "lang": "en", "intent": "lists.remove", "slots": {"items": "the storybook", "list": "gift"}}
+{"id": "en-0481", "text": "take leeks off my list", "lang": "en", "intent": "lists.remove", "slots": {"items": "leeks"}}
+{"id": "en-0482", "text": "remove toothpaste from my shopping list", "lang": "en", "intent": "lists.remove", "slots": {"items": "toothpaste", "list": "shopping"}}
+{"id": "en-0483", "text": "what have I got on the shopping list?", "lang": "en", "intent": "lists.show", "slots": {"list": "shopping"}}
+{"id": "en-0484", "text": "read out the to-do list", "lang": "en", "intent": "lists.show", "slots": {"list": "to-do"}}
+{"id": "en-0485", "text": "what do we need to buy?", "lang": "en", "intent": "lists.show", "slots": {"list": "shopping"}}
+{"id": "en-0486", "text": "tell me what's on my list", "lang": "en", "intent": "lists.show"}
+{"id": "en-0487", "text": "what does the gift list say?", "lang": "en", "intent": "lists.show", "slots": {"list": "gift"}}
+{"id": "en-0488", "text": "show me the shopping list", "lang": "en", "intent": "lists.show", "slots": {"list": "shopping"}}
+{"id": "en-0489", "text": "what's still on my list?", "lang": "en", "intent": "lists.show"}
+{"id": "en-0490", "text": "read me what's on the list", "lang": "en", "intent": "lists.show"}
+{"id": "en-0491", "text": "clear the to-do list", "lang": "en", "intent": "lists.clear", "slots": {"list": "to-do"}}
+{"id": "en-0492", "text": "wipe my whole shopping list", "lang": "en", "intent": "lists.clear", "slots": {"list": "shopping"}}
+{"id": "en-0493", "text": "empty the gift list", "lang": "en", "intent": "lists.clear", "slots": {"list": "gift"}}
+{"id": "en-0494", "text": "delete the list", "lang": "en", "intent": "lists.clear"}
+{"id": "en-0495", "text": "I've done the shopping, clear the list", "lang": "en", "intent": "lists.clear"}
+{"id": "en-0496", "text": "I want to start my shopping list again from scratch", "lang": "en", "intent": "lists.clear", "slots": {"list": "shopping"}}
+{"id": "en-0497", "text": "remove everything from my list", "lang": "en", "intent": "lists.clear"}
+{"id": "en-0498", "text": "erase my shopping list", "lang": "en", "intent": "lists.clear", "slots": {"list": "shopping"}}
+{"id": "en-0499", "text": "how many lists have I got saved?", "lang": "en", "intent": "lists.which"}
+{"id": "en-0500", "text": "which lists have I got?", "lang": "en", "intent": "lists.which"}
+{"id": "en-0501", "text": "show me all the lists", "lang": "en", "intent": "lists.which"}
+{"id": "en-0502", "text": "what lists are there?", "lang": "en", "intent": "lists.which"}
+{"id": "en-0503", "text": "have I got any lists saved?", "lang": "en", "intent": "lists.which"}
+{"id": "en-0504", "text": "tell me which lists exist", "lang": "en", "intent": "lists.which"}
+{"id": "en-0505", "text": "what lists have I made?", "lang": "en", "intent": "lists.which"}
+{"id": "en-0506", "text": "list all my lists", "lang": "en", "intent": "lists.which"}
+{"id": "en-0507", "text": "take a note: the boiler engineer comes on Monday", "lang": "en", "intent": "notes.add", "slots": {"text": "the boiler engineer comes on Monday"}}
+{"id": "en-0508", "text": "make a note: Martha's size is 10", "lang": "en", "intent": "notes.add", "slots": {"text": "Martha's size is 10"}}
+{"id": "en-0509", "text": "note: return the drill to Luke", "lang": "en", "intent": "notes.add", "slots": {"text": "return the drill to Luke"}}
+{"id": "en-0510", "text": "make a note that the insurance runs out in June", "lang": "en", "intent": "notes.add", "slots": {"text": "the insurance runs out in June"}}
+{"id": "en-0511", "text": "create a note saying book a table for Saturday", "lang": "en", "intent": "notes.add", "slots": {"text": "book a table for Saturday"}}
+{"id": "en-0512", "text": "add to my notes: the bike lock code is 0815", "lang": "en", "intent": "notes.add", "slots": {"text": "the bike lock code is 0815"}}
+{"id": "en-0513", "text": "save a note: Ivan's birthday is on the 12th", "lang": "en", "intent": "notes.add", "slots": {"text": "Ivan's birthday is on the 12th"}}
+{"id": "en-0514", "text": "new note: look at flights to Lisbon", "lang": "en", "intent": "notes.add", "slots": {"text": "look at flights to Lisbon"}}
+{"id": "en-0515", "text": "what have I written down?", "lang": "en", "intent": "notes.show"}
+{"id": "en-0516", "text": "read the notes", "lang": "en", "intent": "notes.show"}
+{"id": "en-0517", "text": "how many notes have I saved?", "lang": "en", "intent": "notes.show"}
+{"id": "en-0518", "text": "show me the notes I have", "lang": "en", "intent": "notes.show"}
+{"id": "en-0519", "text": "can you read me my notes?", "lang": "en", "intent": "notes.show"}
+{"id": "en-0520", "text": "tell me the notes", "lang": "en", "intent": "notes.show"}
+{"id": "en-0521", "text": "are there any notes?", "lang": "en", "intent": "notes.show"}
+{"id": "en-0522", "text": "go over my notes", "lang": "en", "intent": "notes.show"}
+{"id": "en-0523", "text": "delete note 3", "lang": "en", "intent": "notes.remove", "slots": {"number": 3}}
+{"id": "en-0524", "text": "remove note number two", "lang": "en", "intent": "notes.remove", "slots": {"number": 2}}
+{"id": "en-0525", "text": "delete the latest note", "lang": "en", "intent": "notes.remove", "slots": {"pick": "last"}}
+{"id": "en-0526", "text": "delete all the notes", "lang": "en", "intent": "notes.remove", "slots": {"pick": "all"}}
+{"id": "en-0527", "text": "I don't need note 1 any more, delete it", "lang": "en", "intent": "notes.remove", "slots": {"number": 1}}
+{"id": "en-0528", "text": "remove all my notes", "lang": "en", "intent": "notes.remove", "slots": {"pick": "all"}}
+{"id": "en-0529", "text": "scratch note four", "lang": "en", "intent": "notes.remove", "slots": {"number": 4}}
+{"id": "en-0530", "text": "erase the most recent note", "lang": "en", "intent": "notes.remove", "slots": {"pick": "last"}}
+{"id": "en-0531", "text": "add milk to my shopping list", "lang": "en", "intent": "lists.add", "slots": {"items": "milk", "list": "shopping"}, "tags": ["moved-from-reject"]}

@@ -69,6 +69,11 @@ pub const SIDE_EFFECTS: &[&str] = &[
     "teach.phrase",
     "preferences.set",
     "preferences.forget",
+    "lists.add",
+    "lists.remove",
+    "lists.clear",
+    "notes.add",
+    "notes.remove",
 ];
 
 /// The out-of-scope training corpus, embedded so that the engine can hash

@@ -17,6 +17,13 @@ use crate::Error;
 /// The schema version this Talos writes and reads.
 pub const SCHEMA_VERSION: u32 = 1;
 
+/// The version of `user.db`'s own tables (preferences, corrections, lists,
+/// notes), kept apart from [`SCHEMA_VERSION`] in `meta.user_schema_version`
+/// (ADR 0020): packs are built for exactly one knowledge schema, and a
+/// change to the user's tables must not make every installed pack stale.
+/// Version 1 is what the knowledge schema's version 1 created.
+pub const USER_SCHEMA_VERSION: u32 = 2;
+
 /// `PRAGMA application_id` of every Talos database: "TLOS".
 pub const APPLICATION_ID: i32 = 0x544C_4F53;
 
@@ -158,6 +165,37 @@ CREATE TABLE @.correction_slot (
 );
 ";
 
+/// `user.db`'s version 2 (ADR 0020): the user's lists and notes. Names and
+/// items keep the text as written and a key (the match form without edge
+/// punctuation) that duplicates are found by; order is the row order, so
+/// the oldest first.
+const USER_V2: &str = "
+CREATE TABLE @.list (
+  id         INTEGER PRIMARY KEY,
+  name       TEXT    NOT NULL,
+  name_key   TEXT    NOT NULL UNIQUE,
+  created_at INTEGER NOT NULL
+);
+
+CREATE TABLE @.list_item (
+  list_id  INTEGER NOT NULL REFERENCES list(id),
+  text     TEXT    NOT NULL,
+  text_key TEXT    NOT NULL,
+  added_at INTEGER NOT NULL,
+  UNIQUE (list_id, text_key)
+);
+
+CREATE TABLE @.note (
+  id       INTEGER PRIMARY KEY,
+  text     TEXT    NOT NULL,
+  added_at INTEGER NOT NULL
+);
+";
+
+/// The steps of `user.db`'s own tables after version 1, by the version
+/// they take it to.
+const USER_MIGRATIONS: &[(u32, &str)] = &[(2, USER_V2)];
+
 /// One step forward: the statements that take a database from `to - 1` to
 /// `to`. Steps are never edited once released; a change is a new step.
 struct Migration {
@@ -260,7 +298,19 @@ pub fn migrate(conn: &Connection, schema: &str, kind: DbKind) -> Result<bool, Er
             "schema version {from} is newer than {SCHEMA_VERSION}, the one this Talos knows"
         )));
     }
-    if from == SCHEMA_VERSION {
+    let user_from = if kind == DbKind::User {
+        let user = user_version(conn, schema)?;
+        if user > USER_SCHEMA_VERSION {
+            return Err(Error::Knowledge(format!(
+                "user schema version {user} is newer than {USER_SCHEMA_VERSION}, the one this \
+                 Talos knows"
+            )));
+        }
+        user
+    } else {
+        USER_SCHEMA_VERSION
+    };
+    if from == SCHEMA_VERSION && user_from == USER_SCHEMA_VERSION {
         return Ok(false);
     }
     if from == 0 {
@@ -290,6 +340,14 @@ pub fn migrate(conn: &Connection, schema: &str, kind: DbKind) -> Result<bool, Er
         )
         .map_err(|e| sql_error(&e))
     };
+    if kind == DbKind::User {
+        // Version 1 of the user's tables came with the knowledge schema.
+        let user_from = user_from.max(1);
+        for (_, sql) in USER_MIGRATIONS.iter().filter(|(to, _)| *to > user_from) {
+            run(conn, schema, sql)?;
+        }
+        set("user_schema_version", &USER_SCHEMA_VERSION.to_string())?;
+    }
     set("schema_version", &SCHEMA_VERSION.to_string())?;
     set("kind", kind.as_str())?;
     run(
@@ -298,6 +356,34 @@ pub fn migrate(conn: &Connection, schema: &str, kind: DbKind) -> Result<bool, Er
         &format!("PRAGMA @.application_id = {APPLICATION_ID}"),
     )?;
     Ok(true)
+}
+
+/// The version of `user.db`'s own tables ([`USER_SCHEMA_VERSION`]): 0 for
+/// a new, empty file; 1 for one written before the key existed (v0.7.1 and
+/// earlier), whose user tables are version 1's.
+///
+/// # Errors
+///
+/// [`Error::Knowledge`] when the file cannot be read or the value is not a
+/// number.
+pub fn user_version(conn: &Connection, schema: &str) -> Result<u32, Error> {
+    if version(conn, schema)? == 0 {
+        return Ok(0);
+    }
+    let value: Option<String> = conn
+        .query_row(
+            &format!("SELECT value FROM {schema}.meta WHERE key = 'user_schema_version'"),
+            [],
+            |row| row.get(0),
+        )
+        .optional()
+        .map_err(|e| sql_error(&e))?;
+    match value {
+        None => Ok(1),
+        Some(v) => v
+            .parse()
+            .map_err(|_| Error::Knowledge(format!("user schema version `{v}` is not a number"))),
+    }
 }
 
 /// The tables every Talos knowledge database must have, for the structural

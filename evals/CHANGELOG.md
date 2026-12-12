@@ -116,3 +116,23 @@ class.
   dessert?"): a follow-up with nothing to follow.
 - No intent row changed result: es 377/412, en 363/412 as with relations;
   false accepts unchanged (es 2/105, en 2/105).
+
+## v0.8: lists and notes
+
+- Eight catalogue intents (`lists.add`, `lists.remove`, `lists.show`,
+  `lists.clear`, `lists.which`, `notes.add`, `notes.show`,
+  `notes.remove`): 8 rows each per language, written for the battery.
+- Moved from reject to intents: «añade leche a mi lista de la compra» / "add
+  milk to my shopping list" (were `future_skill`), tagged
+  `moved-from-reject`.
+- Reject sets: 3 rows per language (a statement about shopping, a waiting
+  list, a mark in an exam).
+
+- Classifier: 52 classes; the intent model now trains 60 passes (was 40),
+  which keeps every older intent's row as before (built skills, rules +
+  classifier: es 377/412 → 377, en 363/412 → 363 on the v0.7 rows) while the
+  new intents score 62/65 per language. Totals: es 439/477 (92.0 %), en
+  425/477 (89.1 %); false accepts es 1/107, en 2/107.
+- «toma nota: …» / "take note that …" rows labelled `teach.assert`
+  (es-0383, en-0305, en-0307, en-0383) are now noted by `notes.add`: those
+  cues are shared until `teach.assert` is built (docs/spec/state.md).

@@ -460,3 +460,68 @@
 {"id": "es-0464", "text": "y lo contrario de cerca?", "lang": "es", "intent": "relations.antonyms", "slots": {"word": "cerca"}, "tags": ["informal"]}
 {"id": "es-0465", "text": "¿qué novelas escribió Almudena Grandes?", "lang": "es", "intent": "entities.works", "slots": {"person": "Almudena Grandes", "property": "author"}}
 {"id": "es-0466", "text": "dime algunas películas de Pedro Almodóvar", "lang": "es", "intent": "entities.works", "slots": {"person": "Pedro Almodóvar", "property": "director"}}
+{"id": "es-0467", "text": "añade azúcar a la lista de la compra", "lang": "es", "intent": "lists.add", "slots": {"items": "azúcar", "list": "compra"}}
+{"id": "es-0468", "text": "apúntame en la lista de la compra: patatas, zanahorias y puerros", "lang": "es", "intent": "lists.add", "slots": {"items": "patatas, zanahorias y puerros", "list": "compra"}}
+{"id": "es-0469", "text": "mete un bote de tomate frito en la lista", "lang": "es", "intent": "lists.add", "slots": {"items": "un bote de tomate frito"}}
+{"id": "es-0470", "text": "pon comprar flores en la lista de tareas", "lang": "es", "intent": "lists.add", "slots": {"items": "comprar flores", "list": "tareas"}}
+{"id": "es-0471", "text": "agrega un cuento para Lucía a la lista de regalos", "lang": "es", "intent": "lists.add", "slots": {"items": "un cuento para Lucía", "list": "regalos"}}
+{"id": "es-0472", "text": "añade servilletas a la compra", "lang": "es", "intent": "lists.add", "slots": {"items": "servilletas", "list": "compra"}}
+{"id": "es-0473", "text": "oye, apunta lejía en la lista", "lang": "es", "intent": "lists.add", "slots": {"items": "lejía"}, "tags": ["informal"]}
+{"id": "es-0474", "text": "anota pasta de dientes en la lista de la compra", "lang": "es", "intent": "lists.add", "slots": {"items": "pasta de dientes", "list": "compra"}}
+{"id": "es-0475", "text": "quita el azúcar de la lista de la compra", "lang": "es", "intent": "lists.remove", "slots": {"items": "el azúcar", "list": "compra"}}
+{"id": "es-0476", "text": "borra las patatas de la lista", "lang": "es", "intent": "lists.remove", "slots": {"items": "las patatas"}}
+{"id": "es-0477", "text": "ya he comprado la lejía, quítala de la lista", "lang": "es", "intent": "lists.remove", "slots": {"items": "la lejía"}}
+{"id": "es-0478", "text": "elimina comprar flores de la lista de tareas", "lang": "es", "intent": "lists.remove", "slots": {"items": "comprar flores", "list": "tareas"}}
+{"id": "es-0479", "text": "tacha servilletas y pan de la compra", "lang": "es", "intent": "lists.remove", "slots": {"items": "servilletas y pan", "list": "compra"}}
+{"id": "es-0480", "text": "saca el cuento de la lista de regalos", "lang": "es", "intent": "lists.remove", "slots": {"items": "el cuento", "list": "regalos"}}
+{"id": "es-0481", "text": "quítame los puerros de la lista", "lang": "es", "intent": "lists.remove", "slots": {"items": "los puerros"}}
+{"id": "es-0482", "text": "borra la pasta de dientes de mi lista de la compra", "lang": "es", "intent": "lists.remove", "slots": {"items": "la pasta de dientes", "list": "compra"}}
+{"id": "es-0483", "text": "¿qué tengo apuntado en la lista de la compra?", "lang": "es", "intent": "lists.show", "slots": {"list": "compra"}}
+{"id": "es-0484", "text": "lee la lista de tareas", "lang": "es", "intent": "lists.show", "slots": {"list": "tareas"}}
+{"id": "es-0485", "text": "¿qué hay que comprar?", "lang": "es", "intent": "lists.show", "slots": {"list": "compra"}}
+{"id": "es-0486", "text": "dime qué hay en mi lista", "lang": "es", "intent": "lists.show"}
+{"id": "es-0487", "text": "¿qué pone en la lista de regalos?", "lang": "es", "intent": "lists.show", "slots": {"list": "regalos"}}
+{"id": "es-0488", "text": "enséñame la lista de la compra", "lang": "es", "intent": "lists.show", "slots": {"list": "compra"}}
+{"id": "es-0489", "text": "¿qué me queda por comprar?", "lang": "es", "intent": "lists.show"}
+{"id": "es-0490", "text": "léeme lo que hay en la lista", "lang": "es", "intent": "lists.show"}
+{"id": "es-0491", "text": "vacía la lista de tareas", "lang": "es", "intent": "lists.clear", "slots": {"list": "tareas"}}
+{"id": "es-0492", "text": "borra entera la lista de la compra", "lang": "es", "intent": "lists.clear", "slots": {"list": "compra"}}
+{"id": "es-0493", "text": "limpia la lista de regalos", "lang": "es", "intent": "lists.clear", "slots": {"list": "regalos"}}
+{"id": "es-0494", "text": "elimina la lista", "lang": "es", "intent": "lists.clear"}
+{"id": "es-0495", "text": "ya he hecho la compra, vacía la lista", "lang": "es", "intent": "lists.clear"}
+{"id": "es-0496", "text": "quiero empezar la lista de la compra desde cero", "lang": "es", "intent": "lists.clear", "slots": {"list": "compra"}}
+{"id": "es-0497", "text": "borra todo lo que hay en la lista", "lang": "es", "intent": "lists.clear"}
+{"id": "es-0498", "text": "vacía mi lista de la compra", "lang": "es", "intent": "lists.clear", "slots": {"list": "compra"}}
+{"id": "es-0499", "text": "¿cuántas listas tengo guardadas?", "lang": "es", "intent": "lists.which"}
+{"id": "es-0500", "text": "¿qué listas tienes mías?", "lang": "es", "intent": "lists.which"}
+{"id": "es-0501", "text": "enséñame todas las listas", "lang": "es", "intent": "lists.which"}
+{"id": "es-0502", "text": "¿cuáles son las listas que tengo?", "lang": "es", "intent": "lists.which"}
+{"id": "es-0503", "text": "¿tengo listas guardadas?", "lang": "es", "intent": "lists.which"}
+{"id": "es-0504", "text": "dime qué listas hay", "lang": "es", "intent": "lists.which"}
+{"id": "es-0505", "text": "¿qué listas he creado?", "lang": "es", "intent": "lists.which"}
+{"id": "es-0506", "text": "muéstrame las listas", "lang": "es", "intent": "lists.which"}
+{"id": "es-0507", "text": "toma nota: el lunes viene el técnico de la caldera", "lang": "es", "intent": "notes.add", "slots": {"text": "el lunes viene el técnico de la caldera"}}
+{"id": "es-0508", "text": "apunta una nota: la talla de Marta es la 38", "lang": "es", "intent": "notes.add", "slots": {"text": "la talla de Marta es la 38"}}
+{"id": "es-0509", "text": "nota: devolver el taladro a Luis", "lang": "es", "intent": "notes.add", "slots": {"text": "devolver el taladro a Luis"}}
+{"id": "es-0510", "text": "toma nota de que el seguro vence en junio", "lang": "es", "intent": "notes.add", "slots": {"text": "el seguro vence en junio"}}
+{"id": "es-0511", "text": "crea una nota que diga reservar mesa para el sábado", "lang": "es", "intent": "notes.add", "slots": {"text": "reservar mesa para el sábado"}}
+{"id": "es-0512", "text": "anota en mis notas: el pin de la bici es 0815", "lang": "es", "intent": "notes.add", "slots": {"text": "el pin de la bici es 0815"}}
+{"id": "es-0513", "text": "guárdame una nota: cumpleaños de Iván el 12", "lang": "es", "intent": "notes.add", "slots": {"text": "cumpleaños de Iván el 12"}}
+{"id": "es-0514", "text": "nueva nota: mirar vuelos a Lisboa", "lang": "es", "intent": "notes.add", "slots": {"text": "mirar vuelos a Lisboa"}}
+{"id": "es-0515", "text": "¿qué tengo anotado?", "lang": "es", "intent": "notes.show"}
+{"id": "es-0516", "text": "léeme las notas", "lang": "es", "intent": "notes.show"}
+{"id": "es-0517", "text": "¿cuántas notas he guardado?", "lang": "es", "intent": "notes.show"}
+{"id": "es-0518", "text": "muéstrame las notas que tengo", "lang": "es", "intent": "notes.show"}
+{"id": "es-0519", "text": "¿me lees mis notas?", "lang": "es", "intent": "notes.show"}
+{"id": "es-0520", "text": "dime las notas", "lang": "es", "intent": "notes.show"}
+{"id": "es-0521", "text": "¿hay alguna nota?", "lang": "es", "intent": "notes.show"}
+{"id": "es-0522", "text": "repasa mis notas", "lang": "es", "intent": "notes.show"}
+{"id": "es-0523", "text": "borra la nota 3", "lang": "es", "intent": "notes.remove", "slots": {"number": 3}}
+{"id": "es-0524", "text": "elimina la nota número dos", "lang": "es", "intent": "notes.remove", "slots": {"number": 2}}
+{"id": "es-0525", "text": "quita la última nota", "lang": "es", "intent": "notes.remove", "slots": {"pick": "last"}}
+{"id": "es-0526", "text": "borra todas las notas", "lang": "es", "intent": "notes.remove", "slots": {"pick": "all"}}
+{"id": "es-0527", "text": "ya no necesito la nota 1, bórrala", "lang": "es", "intent": "notes.remove", "slots": {"number": 1}}
+{"id": "es-0528", "text": "elimina todas mis notas", "lang": "es", "intent": "notes.remove", "slots": {"pick": "all"}}
+{"id": "es-0529", "text": "tacha la nota cuatro", "lang": "es", "intent": "notes.remove", "slots": {"number": 4}}
+{"id": "es-0530", "text": "borra la nota más reciente", "lang": "es", "intent": "notes.remove", "slots": {"pick": "last"}}
+{"id": "es-0531", "text": "añade leche a mi lista de la compra", "lang": "es", "intent": "lists.add", "slots": {"items": "leche", "list": "compra"}, "tags": ["moved-from-reject"]}

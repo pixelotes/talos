@@ -529,7 +529,7 @@ impl Settings {
     pub fn user_data(&self) -> UserData {
         let mut stored = UserData {
             preferences: self.stored.clone(),
-            corrections: Vec::new(),
+            ..UserData::default()
         };
         for phrase in &self.phrases {
             stored.correct(phrase.clone());

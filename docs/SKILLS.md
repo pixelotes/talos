@@ -174,7 +174,8 @@ the installed manifests (`skills()`, for generated answers such as help),
 `report()` to put a slot on the outcome (a default the handler applied),
 `guessed()` (whether the classifier, not a rule, recognised the request) and
 `remember()` to ask the engine to store or forget a preference, applied only
-if the handler answers. A handler that changes something asks the user to
+if the handler answers; `lists()`, `notes()` and `change_list()` do the same
+for the user's lists and notes (ADR 0020). A handler that changes something asks the user to
 confirm before acting on a guess; the engine drops a change made on a guess
 without a `confirm` slot answered yes. A handler reads no system clock,
 environment, file or global state. The knowledge store, and an HTTP client
@@ -265,6 +266,8 @@ all the same and answers that it has no network access (`unhandled`).
 | `teach` | teach, correct, forget, list what was taught (v0.3: the user's phrases) | no |
 | `translate` | words and stock phrases between es and en | no |
 | `preferences` | remember the user's name, place, units | no |
+| `lists` | the user's lists: add, remove, read, clear, which lists (v0.8, ADR 0020) | no |
+| `notes` | short notes: take, read back newest first, delete (v0.8, ADR 0020) | no |
 | `games` | chess; small games (hangman, guess the number) | no |
 | `weather` | current and forecast for a place | yes |
 | `search` | a short factual summary from a configured source | yes |

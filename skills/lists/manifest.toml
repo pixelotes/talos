@@ -1,0 +1,408 @@
+# lists: the user's lists ("la lista de la compra"), kept in user.db and
+# shared by every conversation (docs/spec/state.md, lists; ADR 0020).
+#
+# Patterns match the match form (lower case, no accents). A list is named
+# after "lista de" («la lista de la compra» is `compra`, "my packing list"
+# is `packing`); with no name, the only list there is, else the default
+# (`word_default`: `compra` / `shopping`). Several items are split on
+# commas, «y» / "and" by the handler.
+#
+# Slots:
+# - `items`: what to add or remove, as typed; asked for when missing.
+# - `list`: the list's name, as typed; the default when missing.
+# - `confirm`: the yes/no to «¿Vacío la lista?».
+#
+# `lists.add`, `lists.remove` and `lists.clear` change something: the
+# classifier never dispatches them alone (talos_core::classifier::
+# SIDE_EFFECTS), and their handlers decline a guess: only a rule writes
+# (`clear` always asks first). Priorities: `clear` (76) and
+# `remove` (75) sit above `preferences.forget` (74), whose «borra mi X» /
+# "delete my X" would take «borra mi lista de la compra»; their patterns
+# all name a list. `clear` is above `remove`, whose «borra X de la compra»
+# would read «borra la lista de la compra» as removing «la lista»; a list
+# name of one or two words keeps "delete eggs from my list" `remove`'s.
+#
+# The `p_*` and `word_*` replies are pieces the handler composes a reply
+# from; they are never answered on their own.
+
+[skill]
+id = "lists"
+summary.es = "listas: la de la compra y las que quieras"
+summary.en = "lists: shopping and any other"
+names.es = ["listas", "lista de la compra"]
+names.en = ["lists", "shopping list"]
+help.es = ["apunta leche y pan en la lista de la compra", "¿qué hay en la lista de la compra?", "quita el pan de la lista", "vacía la lista de la compra", "¿qué listas tengo?"]
+help.en = ["add milk and bread to the shopping list", "what's on my shopping list?", "remove bread from the list", "clear the shopping list", "what lists do I have?"]
+capabilities = []
+
+# ---------------------------------------------------------------- add
+
+[[intent]]
+id = "lists.add"
+priority = 65
+courtesy = false
+
+  [intent.examples]
+  es = ["apunta leche en la lista de la compra", "añade pan a la lista", "pon huevos en la lista de la compra",
+    "añade tomates, cebollas y ajos a la lista de la compra", "apúntame café en la lista", "mete papel higiénico en la lista de la compra",
+    "agrega yogures a la compra", "pon detergente en la compra", "añade a la lista de la compra: arroz y lentejas",
+    "apunta llamar al banco en la lista de tareas", "añade una bufanda a la lista de regalos", "pon el cargador en la lista de la maleta",
+    "agrega naranjas a mi lista", "incluye aceite en la lista de la compra", "añádeme galletas a la lista",
+    "apunta pilas en la lista de la ferretería", "pon chocolate en mi lista de la compra", "añade queso y jamón a la compra",
+    "anota harina en la lista", "mete cervezas en la lista de la fiesta", "apunta en la lista de la compra champú",
+    "añade sal a la lista de la compra, por favor", "pon vino y pan en la lista", "agrega manzanas a la lista de la compra"]
+  en = ["add milk to the shopping list", "put bread on the list", "add eggs to my shopping list",
+    "add tomatoes, onions and garlic to the shopping list", "put coffee on my list", "add toilet paper to the shopping list",
+    "add yoghurt to the groceries list", "stick detergent on the shopping list", "add to the shopping list: rice and lentils",
+    "add call the bank to my to-do list", "add a scarf to the gift list", "put the charger on my packing list",
+    "add oranges to my list", "please add olive oil to the shopping list", "pop some biscuits on the list",
+    "add batteries to the hardware list", "put chocolate on my shopping list", "add cheese and ham to the shopping list",
+    "write flour on the list", "add beer to the party list", "add shampoo to my shopping list please",
+    "add salt to the shopping list", "put wine and bread on the list", "add apples to the grocery list"]
+
+  [[intent.slot]]
+  name = "items"
+  type = "term"
+  required = true
+
+  [[intent.slot]]
+  name = "list"
+  type = "term"
+
+  [[intent.slot]]
+  name = "confirm"
+  type = "confirm"
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:por\s+favor,?\s+)?(?:anade|agrega|apunta|anota|pon|mete|incluye)(?:me|nos)?\s+(?:a|en)\s+(?:la\s+|mi\s+)?lista(?:\s+de(?:\s+la|\s+los|\s+las|\s+mis)?\s+(?<list>[^:]+?))?\s*:\s*(?<items>.+?)[\s.!]*$'''
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:por\s+favor,?\s+)?(?:anade|agrega|apunta|anota|pon|mete|incluye)(?:me|nos)?\s+en\s+(?:la\s+|mi\s+)?lista(?:\s+de(?:\s+la|\s+los|\s+las)?\s+(?<list>compra|tareas|regalos))?\s+(?<items>.+?)[\s.!]*$'''
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:por\s+favor,?\s+)?(?:anade|agrega|apunta|anota|pon|mete|incluye)(?:me|nos)?\s+(?<items>.+?)\s+(?:a|en)\s+(?:la\s+|mi\s+)?lista(?:\s+de(?:\s+la|\s+los|\s+las|\s+mis)?\s+(?<list>.+?))?(?:,?\s+por\s+favor)?[\s.!]*$'''
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:por\s+favor,?\s+)?(?:anade|agrega|apunta|anota|pon|mete|incluye)(?:me|nos)?\s+(?<items>.+?)\s+(?:a|en)\s+la\s+compra(?:,?\s+por\s+favor)?[\s.!]*$'''
+  slots = { list = "compra" }
+
+  # Nothing named: asked.
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:anade|agrega|apunta|anota|pon|mete)(?:me)?\s+(?:algo\s+|una\s+cosa\s+)?(?:a|en)\s+(?:la\s+|mi\s+)?lista(?:\s+de(?:\s+la|\s+los|\s+las|\s+mis)?\s+(?<list>.+?))?[\s.!]*$'''
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:please\s+)?(?:add|put)\s+(?:something\s+)?(?:to|on)\s+(?:the\s+|my\s+)?(?:(?<list>[a-z0-9-]+(?:\s+[a-z0-9-]+)?)\s+)?list[\s.!]*$'''
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:please\s+)?(?:add|put|stick|pop|write)\s+(?:to|on)\s+(?:the\s+|my\s+)?(?:(?<list>[^:]+?)\s+)?list\s*:\s*(?<items>.+?)[\s.!]*$'''
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:please\s+)?(?:add|put|stick|pop|write)\s+(?<items>.+?)\s+(?:to|on|onto|in)\s+(?:the\s+|my\s+)?(?:(?<list>.+?)\s+)?list(?:,?\s+please)?[\s.!]*$'''
+
+# ---------------------------------------------------------------- remove
+
+[[intent]]
+id = "lists.remove"
+priority = 75
+courtesy = false
+
+  [intent.examples]
+  es = ["quita la leche de la lista", "borra el pan de la lista de la compra", "elimina los huevos de la lista",
+    "tacha el café de la lista de la compra", "saca los yogures de la compra", "quita tomates y cebollas de la lista",
+    "borra llamar al banco de la lista de tareas", "quítame el detergente de la lista", "elimina la bufanda de la lista de regalos",
+    "quita el arroz de mi lista", "borra las galletas de la lista de la compra", "saca el champú de la lista",
+    "quita el vino de la compra", "tacha las pilas de la lista de la ferretería", "elimina el queso de la lista de la compra",
+    "borra la sal de mi lista de la compra", "quita las manzanas de la lista, por favor", "saca las cervezas de la lista de la fiesta",
+    "elimina naranjas y limones de la lista", "borra harina de la lista"]
+  en = ["remove milk from the list", "take bread off the shopping list", "delete eggs from my list",
+    "cross coffee off the shopping list", "remove the yoghurt from the shopping list", "take tomatoes and onions off the list",
+    "remove call the bank from my to-do list", "delete the detergent from the list", "remove the scarf from the gift list",
+    "take rice off my list", "remove biscuits from the shopping list", "delete shampoo from the list",
+    "take the wine off the shopping list", "cross batteries off the hardware list", "remove cheese from my shopping list",
+    "delete salt from my shopping list", "please remove apples from the list", "take the beer off the party list",
+    "remove oranges and lemons from the list", "scratch flour off the list"]
+
+  [[intent.slot]]
+  name = "items"
+  type = "term"
+  required = true
+
+  [[intent.slot]]
+  name = "list"
+  type = "term"
+
+  [[intent.slot]]
+  name = "confirm"
+  type = "confirm"
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:por\s+favor,?\s+)?(?:quita|borra|elimina|saca|tacha)(?:me|nos)?\s+(?<items>.+?)\s+de\s+(?:la\s+|mi\s+)?lista(?:\s+de(?:\s+la|\s+los|\s+las|\s+mis)?\s+(?<list>.+?))?(?:,?\s+por\s+favor)?[\s.!]*$'''
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:por\s+favor,?\s+)?(?:quita|borra|elimina|saca|tacha)(?:me|nos)?\s+(?<items>.+?)\s+de\s+la\s+compra(?:,?\s+por\s+favor)?[\s.!]*$'''
+  slots = { list = "compra" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:please\s+)?(?:remove|delete|take|cross|scratch|strike)\s+(?<items>.+?)\s+(?:from|off|out\s+of)\s+(?:the\s+|my\s+)?(?:(?<list>.+?)\s+)?list(?:,?\s+please)?[\s.!]*$'''
+
+# ---------------------------------------------------------------- show
+
+[[intent]]
+id = "lists.show"
+priority = 63
+courtesy = false
+
+  [intent.examples]
+  es = ["¿qué hay en la lista de la compra?", "léeme la lista", "dime qué hay en la lista de la compra",
+    "¿qué tengo en la lista?", "enséñame la lista de tareas", "muéstrame mi lista de la compra",
+    "¿qué llevo apuntado en la lista?", "lee la lista de regalos", "repásame la lista de la compra",
+    "¿qué tengo que comprar?", "la lista de la compra", "¿qué queda en la lista de la compra?",
+    "¿me lees la lista de la maleta?", "¿qué pone en la lista?", "dime la lista de la compra",
+    "¿qué había en la lista de tareas?", "¿me dices qué tengo en la lista?", "lista de la compra, por favor",
+    "¿qué falta por comprar?", "recuérdame qué hay en la lista"]
+  en = ["what's on the shopping list?", "read me the list", "tell me what's on my shopping list",
+    "what do I have on my list?", "show me the to-do list", "show my shopping list",
+    "what's on my list?", "read the gift list", "go through the shopping list",
+    "what do I need to buy?", "the shopping list", "what's left on the shopping list?",
+    "can you read me my packing list?", "what does the list say?", "tell me the shopping list",
+    "what was on my to-do list?", "could you tell me what's on my list?", "shopping list please",
+    "what do I still need to buy?", "remind me what's on the list"]
+
+  [[intent.slot]]
+  name = "list"
+  type = "term"
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:(?:me\s+)?(?:dices|recuerdas)\s+|dime\s+|recuerdame\s+)?(?:que\s+(?:hay|tengo|llevo(?:\s+apuntado)?|queda|pone|habia)\s+en)\s+(?:la\s+|mi\s+)?lista(?:\s+de(?:\s+la|\s+los|\s+las|\s+mis)?\s+(?<list>.+?))?[\s?.!]*$'''
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:(?:me\s+)?(?:lees|ensenas|muestras|dices)|leeme|lee|ensename|muestrame|muestra|repasame|repasa|dime)\s+(?:la\s+|mi\s+)?lista(?:\s+de(?:\s+la|\s+los|\s+las|\s+mis)?\s+(?<list>.+?))?(?:,?\s+por\s+favor)?[\s?.!]*$'''
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:que\s+(?:tengo|hay)\s+que\s+comprar|que\s+(?:me\s+)?falta\s+por\s+comprar|(?:la\s+)?lista\s+de\s+la\s+compra(?:,?\s+por\s+favor)?)[\s?.!]*$'''
+  slots = { list = "compra" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:(?:can|could)\s+you\s+)?(?:tell\s+me\s+|remind\s+me\s+)?(?:what(?:\x27s|s|\s+is|\s+was|\s+do\s+i\s+have|\s+have\s+i\s+got)\s+(?:left\s+)?on|read(?:\s+me)?|show(?:\s+me)?|tell\s+me|go\s+through)\s+(?:the\s+|my\s+)?(?:(?<list>.+?)\s+)?list(?:,?\s+please)?[\s?.!]*$'''
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:what\s+do\s+i\s+(?:still\s+)?need\s+to\s+buy|(?:the\s+)?shopping\s+list(?:,?\s+please)?)[\s?.!]*$'''
+  slots = { list = "shopping" }
+
+# ---------------------------------------------------------------- clear
+
+[[intent]]
+id = "lists.clear"
+priority = 76
+courtesy = false
+
+  [intent.examples]
+  es = ["vacía la lista de la compra", "borra la lista", "borra toda la lista de la compra",
+    "limpia la lista", "elimina la lista de tareas", "vacía mi lista",
+    "borra la lista de la compra entera", "empieza la lista de la compra de cero", "vacía la compra",
+    "borra la lista de regalos", "limpia mi lista de la compra", "elimina toda la lista",
+    "vacíame la lista de la maleta", "borra todo lo de la lista", "quita todo de la lista de la compra",
+    "deja la lista de la compra vacía", "elimina mi lista de la compra", "borra la lista de la fiesta"]
+  en = ["clear the shopping list", "delete the list", "clear my whole shopping list",
+    "empty the list", "delete my to-do list", "clear my list",
+    "wipe the shopping list", "start the shopping list from scratch", "empty my shopping list",
+    "delete the gift list", "clear out my shopping list", "erase the whole list",
+    "empty my packing list", "remove everything from the list", "take everything off the shopping list",
+    "clear the entire shopping list", "delete my shopping list", "wipe the party list"]
+
+  [[intent.slot]]
+  name = "list"
+  type = "term"
+
+  [[intent.slot]]
+  name = "confirm"
+  type = "confirm"
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:por\s+favor,?\s+)?(?:vacia|limpia|borra|elimina)(?:me)?\s+(?:toda\s+)?(?:la\s+|mi\s+)?lista(?:\s+de(?:\s+la|\s+los|\s+las|\s+mis)?\s+(?<list>.+?))?(?:\s+entera|\s+completa)?(?:,?\s+por\s+favor)?[\s.!]*$'''
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:borra|quita|elimina)\s+todo\s+(?:lo\s+)?de\s+(?:la\s+|mi\s+)?lista(?:\s+de(?:\s+la|\s+los|\s+las|\s+mis)?\s+(?<list>.+?))?[\s.!]*$'''
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:vacia|limpia|borra)(?:me)?\s+(?:toda\s+)?la\s+compra[\s.!]*$'''
+  slots = { list = "compra" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:please\s+)?(?:clear|empty|wipe|delete|erase)(?:\s+out)?\s+(?:the\s+|my\s+)?(?:whole\s+|entire\s+)?(?:(?<list>[a-z0-9-]+(?:\s+[a-z0-9-]+)?)\s+)?list(?:,?\s+please)?[\s.!]*$'''
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:remove|take|delete)\s+everything\s+(?:from|off)\s+(?:the\s+|my\s+)?(?:(?<list>.+?)\s+)?list[\s.!]*$'''
+
+# ---------------------------------------------------------------- which
+
+[[intent]]
+id = "lists.which"
+priority = 63
+courtesy = false
+
+  [intent.examples]
+  es = ["¿qué listas tengo?", "¿cuántas listas tengo?", "dime mis listas", "enséñame mis listas",
+    "¿qué listas hay?", "¿cuáles son mis listas?", "muéstrame todas mis listas", "¿tengo alguna lista?",
+    "¿qué listas me has guardado?", "lista mis listas"]
+  en = ["what lists do I have?", "how many lists do I have?", "tell me my lists", "show me my lists",
+    "which lists are there?", "what are my lists?", "show all my lists", "do I have any lists?",
+    "what lists have you saved for me?", "list my lists"]
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:(?:que|cuales|cuantas)\s+listas\s+(?:tengo|hay|me\s+has\s+guardado)|cuales\s+son\s+mis\s+listas|tengo\s+(?:alguna\s+lista|listas)|(?:dime|ensename|muestrame|lista)\s+(?:todas\s+)?mis\s+listas)[\s?.!]*$'''
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:(?:what|which|how\s+many)\s+lists\s+(?:do\s+i\s+have|have\s+i\s+got|are\s+there|have\s+you\s+saved(?:\s+for\s+me)?)|what\s+are\s+my\s+lists|do\s+i\s+have\s+any\s+lists|(?:show|tell|list)(?:\s+me)?\s+(?:all\s+)?my\s+lists)[\s?.!]*$'''
+
+# ---------------------------------------------------------------- replies
+
+[reply.added]
+es = ["Apuntado en la lista «{list}»: {items}."]
+en = ["Added to the {list} list: {items}."]
+
+[reply.added_some]
+es = ["Apuntado en la lista «{list}»: {items}. {already}"]
+en = ["Added to the {list} list: {items}. {already}"]
+
+[reply.already]
+es = ["Ya estaba en la lista «{list}»: {items}."]
+en = ["Already on the {list} list: {items}."]
+
+[reply.full]
+es = ["La lista «{list}» está llena ({max} cosas): no he apuntado {items}."]
+en = ["The {list} list is full ({max} items): I didn't add {items}."]
+
+[reply.too_long]
+es = ["Eso es demasiado largo para una lista: como mucho {max} caracteres por cosa."]
+en = ["That's too long for a list: {max} characters per item at most."]
+
+[reply.too_many_lists]
+es = ["Ya tienes {max} listas, el máximo: no puedo empezar la lista «{list}»."]
+en = ["You already have {max} lists, the most I keep: I can't start a {list} list."]
+
+[reply.ask_add]
+es = ["¿Qué apunto en la lista?"]
+en = ["What should I add to the list?"]
+
+
+[reply.declined]
+es = ["Vale, la lista se queda como estaba."]
+en = ["Okay, the list stays as it was."]
+
+[reply.removed]
+es = ["Quitado de la lista «{list}»: {items}."]
+en = ["Removed from the {list} list: {items}."]
+
+[reply.removed_some]
+es = ["Quitado de la lista «{list}»: {items}. {missing}"]
+en = ["Removed from the {list} list: {items}. {missing}"]
+
+[reply.not_there]
+es = ["No está en la lista «{list}»: {items}."]
+en = ["Not on the {list} list: {items}."]
+
+[reply.no_list]
+es = ["No tienes ninguna lista «{list}»."]
+en = ["You don't have a {list} list."]
+
+[reply.ask_remove]
+es = ["¿Qué quito de la lista?"]
+en = ["What should I remove from the list?"]
+
+
+[reply.show]
+es = ["En la lista «{list}» hay {count}: {items}."]
+en = ["The {list} list has {count}: {items}."]
+
+[reply.empty]
+es = ["La lista «{list}» está vacía."]
+en = ["The {list} list is empty."]
+
+[reply.clear_ask]
+es = ["¿Vacío la lista «{list}»? Tiene {count}."]
+en = ["Shall I clear the {list} list? It has {count}."]
+
+[reply.cleared]
+es = ["Hecho: la lista «{list}» está vacía."]
+en = ["Done: the {list} list is empty."]
+
+[reply.which]
+es = ["Tienes {count}: {lists}."]
+en = ["You have {count}: {lists}."]
+
+[reply.which_none]
+es = ["No tienes ninguna lista. Prueba con «apunta leche en la lista de la compra»."]
+en = ["You don't have any lists. Try \"add milk to the shopping list\"."]
+
+[reply.p_already_one]
+es = ["{items} ya estaba."]
+en = ["{items} was already there."]
+
+[reply.p_already_many]
+es = ["{items} ya estaban."]
+en = ["{items} were already there."]
+
+[reply.p_missing_one]
+es = ["{items} no estaba."]
+en = ["{items} wasn't there."]
+
+[reply.p_missing_many]
+es = ["{items} no estaban."]
+en = ["{items} weren't there."]
+
+[reply.p_things_one]
+es = ["1 cosa"]
+en = ["1 item"]
+
+[reply.p_things]
+es = ["{n} cosas"]
+en = ["{n} items"]
+
+[reply.p_lists_one]
+es = ["1 lista"]
+en = ["1 list"]
+
+[reply.p_lists]
+es = ["{n} listas"]
+en = ["{n} lists"]
+
+[reply.p_entry]
+es = ["«{list}» ({count})"]
+en = ["{list} ({count})"]
+
+[reply.p_more]
+es = ["{n} más"]
+en = ["{n} more"]
+
+[reply.word_and]
+es = ["y"]
+en = ["and"]
+
+# The list a request without a name goes to, when there is not exactly one.
+[reply.word_default]
+es = ["compra"]
+en = ["shopping"]

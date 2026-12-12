@@ -165,6 +165,7 @@ const PRONOUNS: &[&str] = &[
     "usted", "yo", "el", "él", "ella", "ellos", "ellas",
 ];
 
+#[cfg(feature = "knowledge")]
 /// Words that point at the last answer's subject («¿cuándo nació él?»,
 /// "who directed it?") rather than name one.
 const POINTERS: &[&str] = &[
@@ -172,6 +173,7 @@ const POINTERS: &[&str] = &[
     "ella", "ellos", "ellas", "eso", "esto", "esa", "ese",
 ];
 
+#[cfg(feature = "knowledge")]
 /// The named slot, unless it only points back («he», «ella»).
 fn named<'a>(slots: &'a talos_core::Slots, slot: &str) -> Option<&'a str> {
     crate::dict::text(slots, slot)
