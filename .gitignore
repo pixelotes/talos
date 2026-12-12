@@ -14,3 +14,4 @@ __pycache__/
 # committed (docs/DEVELOPMENT.md, "Local packs and sources").
 /packs/
 /knowledge/downloads/
+!crates/talos-core/tests/data/*.db
