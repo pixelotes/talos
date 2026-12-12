@@ -525,3 +525,23 @@
 {"id": "es-0529", "text": "tacha la nota cuatro", "lang": "es", "intent": "notes.remove", "slots": {"number": 4}}
 {"id": "es-0530", "text": "borra la nota más reciente", "lang": "es", "intent": "notes.remove", "slots": {"pick": "last"}}
 {"id": "es-0531", "text": "añade leche a mi lista de la compra", "lang": "es", "intent": "lists.add", "slots": {"items": "leche", "list": "compra"}, "tags": ["moved-from-reject"]}
+{"id": "es-0532", "text": "¿en qué países se paga con yenes?", "lang": "es", "intent": "entities.inverse", "slots": {"object": "yenes", "property": "currency"}}
+{"id": "es-0533", "text": "¿qué países utilizan el peso argentino?", "lang": "es", "intent": "entities.inverse", "slots": {"object": "el peso argentino", "property": "currency"}}
+{"id": "es-0534", "text": "dime qué países usan el franco suizo", "lang": "es", "intent": "entities.inverse", "slots": {"object": "el franco suizo", "property": "currency"}}
+{"id": "es-0535", "text": "¿en qué países es oficial el neerlandés?", "lang": "es", "intent": "entities.inverse", "slots": {"object": "el neerlandés", "property": "official_language"}}
+{"id": "es-0536", "text": "¿qué países hablan sueco?", "lang": "es", "intent": "entities.inverse", "slots": {"object": "sueco", "property": "official_language"}}
+{"id": "es-0537", "text": "¿dónde se habla el árabe?", "lang": "es", "intent": "entities.inverse", "slots": {"object": "el árabe", "property": "official_language", "loose": "yes"}}
+{"id": "es-0538", "text": "¿qué ríos van a parar al Atlántico?", "lang": "es", "intent": "entities.inverse", "slots": {"object": "Atlántico", "property": "mouth"}}
+{"id": "es-0539", "text": "afluentes del Tajo", "lang": "es", "intent": "entities.inverse", "slots": {"object": "Tajo", "property": "mouth"}}
+{"id": "es-0540", "text": "¿qué elemento químico tiene el símbolo K?", "lang": "es", "intent": "entities.inverse", "slots": {"object": "K", "property": "symbol"}}
+{"id": "es-0541", "text": "¿qué elemento tiene número atómico 6?", "lang": "es", "intent": "entities.inverse", "slots": {"object": "6", "property": "atomic_number"}}
+{"id": "es-0542", "text": "¿qué tiene más población, Sevilla o Málaga?", "lang": "es", "intent": "entities.compare", "slots": {"a": "Sevilla", "b": "Málaga", "property": "population"}}
+{"id": "es-0543", "text": "¿dónde vive más gente, en Oslo o en Estocolmo?", "lang": "es", "intent": "entities.compare", "slots": {"a": "Oslo", "b": "Estocolmo", "property": "population"}}
+{"id": "es-0544", "text": "¿es Brasil más grande que Argentina?", "lang": "es", "intent": "entities.compare", "slots": {"a": "Brasil", "b": "Argentina", "property": "area"}}
+{"id": "es-0545", "text": "¿cuál es más extensa, Galicia o Asturias?", "lang": "es", "intent": "entities.compare", "slots": {"a": "Galicia", "b": "Asturias", "property": "area"}}
+{"id": "es-0546", "text": "¿qué está más alto, La Paz o Cuzco?", "lang": "es", "intent": "entities.compare", "slots": {"a": "La Paz", "b": "Cuzco", "property": "elevation"}}
+{"id": "es-0547", "text": "¿qué río es más largo, el Danubio o el Rin?", "lang": "es", "intent": "entities.compare", "slots": {"a": "el Danubio", "b": "el Rin", "property": "length"}}
+{"id": "es-0548", "text": "¿nació Cervantes antes que Shakespeare?", "lang": "es", "intent": "entities.compare", "slots": {"a": "Cervantes", "b": "Shakespeare", "property": "born_on"}}
+{"id": "es-0549", "text": "¿quién era más viejo, Mozart o Beethoven?", "lang": "es", "intent": "entities.compare", "slots": {"a": "Mozart", "b": "Beethoven", "property": "born_on"}}
+{"id": "es-0550", "text": "¿quién nació más tarde, Lorca o Machado?", "lang": "es", "intent": "entities.compare", "slots": {"a": "Lorca", "b": "Machado", "property": "born_on", "order": "later"}}
+{"id": "es-0551", "text": "compara la población de Bilbao y San Sebastián", "lang": "es", "intent": "entities.compare", "slots": {"a": "Bilbao", "b": "San Sebastián", "property": "population"}}

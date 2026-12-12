@@ -72,6 +72,35 @@ const REPLIES: &[&str] = &[
     "unknown_films",
     "unknown_works",
     "ask_person",
+    "which_one",
+    "p_option",
+    "inverse_currency",
+    "inverse_official_language",
+    "inverse_mouth",
+    "inverse_symbol",
+    "inverse_atomic_number",
+    "unknown_inverse_currency",
+    "unknown_inverse_official_language",
+    "unknown_inverse_mouth",
+    "unknown_inverse_symbol",
+    "unknown_inverse_atomic_number",
+    "ask_object",
+    "p_more",
+    "compare_population",
+    "compare_area",
+    "compare_elevation",
+    "compare_length",
+    "compare_born_on",
+    "compare_born_later",
+    "compare_same",
+    "compare_same_born",
+    "compare_unknown",
+    "ask_compare",
+    "p_population",
+    "p_area",
+    "p_length",
+    "p_elevation",
+    "p_born",
 ];
 
 impl Skill for Entities {
@@ -89,6 +118,8 @@ impl Skill for Entities {
             "entities.works" => works(cx, call),
             "entities.place" | "entities.figure" | "entities.life" | "entities.country"
             | "entities.element" => fact(cx, call),
+            "entities.inverse" => inverse(cx, call),
+            "entities.compare" => compare(cx, call),
             _ => SkillResult::Decline,
         }
     }
@@ -110,6 +141,22 @@ fn works(_cx: &mut Context<'_>, call: &Call<'_>) -> SkillResult {
         return SkillResult::Decline;
     }
     SkillResult::Unable(talos_core::Message::new("no_pack"))
+}
+
+#[cfg(not(feature = "knowledge"))]
+fn inverse(_cx: &mut Context<'_>, call: &Call<'_>) -> SkillResult {
+    // «¿dónde se habla X?» may be about anything: another skill's, if any.
+    if call.slots.contains_key("loose") {
+        return SkillResult::Decline;
+    }
+    SkillResult::Unable(talos_core::Message::new("no_pack"))
+}
+
+#[cfg(not(feature = "knowledge"))]
+fn compare(_cx: &mut Context<'_>, _call: &Call<'_>) -> SkillResult {
+    // «¿qué es más grande, un elefante o una ballena?» is not about the
+    // pack's things: another skill's, if any.
+    SkillResult::Decline
 }
 
 #[cfg(not(feature = "knowledge"))]
@@ -148,6 +195,11 @@ fn work(cx: &mut Context<'_>, call: &Call<'_>) -> SkillResult {
     let confirmed = call.slots.get("confirm").and_then(talos_core::Value::as_confirm);
     if confirmed == Some(false) || title == imp::NEITHER {
         return SkillResult::Answer(Message::new("suggestion_declined"));
+    }
+    // The answer to "which one?": the thing chosen.
+    if let Some(thing) = imp::chosen(&title, "entities.work") {
+        return imp::answer_work_of(cx, call.lang, &thing, wanted)
+            .unwrap_or_else(|e| SkillResult::Fail(talos_core::SkillError(e.to_string())));
     }
     let offer = imp::Offer {
         allowed: confirmed.is_none(),
@@ -272,6 +324,11 @@ fn fact(cx: &mut Context<'_>, call: &Call<'_>) -> SkillResult {
     if confirmed == Some(false) || subject == imp::NEITHER {
         return SkillResult::Answer(Message::new("suggestion_declined"));
     }
+    // The answer to "which one?": the thing chosen.
+    if let Some(thing) = imp::chosen(&subject, call.intent.as_str()) {
+        return imp::answer_fact_of(cx, call.lang, &thing, &wanted)
+            .unwrap_or_else(|e| SkillResult::Fail(talos_core::SkillError(e.to_string())));
+    }
     let offer = imp::Offer {
         allowed: confirmed.is_none(),
         property: call.slots.get("property").cloned(),
@@ -292,6 +349,10 @@ fn follow_swap(cx: &mut Context<'_>, call: &Call<'_>) -> Option<SkillResult> {
     use crate::dict::text;
 
     text(call.slots, "follow")?;
+    // The answer to the "which one?" a swap asked: not a swap any more.
+    if text(call.slots, "subject").is_some_and(|s| imp::chosen(s, "").is_some()) {
+        return None;
+    }
     let Some(last) = cx.conversation().last_entity().cloned() else {
         return Some(SkillResult::Decline);
     };
@@ -321,6 +382,49 @@ fn follow_swap(cx: &mut Context<'_>, call: &Call<'_>) -> Option<SkillResult> {
         text: call.text,
     };
     Some(fact(cx, &again))
+}
+
+/// «¿qué países usan el euro?», «¿qué elemento tiene el símbolo Fe?»: the
+/// things whose claim points at the thing named (docs/spec/entities.md,
+/// entities.inverse).
+#[cfg(feature = "knowledge")]
+fn inverse(cx: &mut Context<'_>, call: &Call<'_>) -> SkillResult {
+    use talos_core::{Expectation, Message};
+
+    use crate::dict::text;
+
+    let Some(property) = text(call.slots, "property").and_then(imp::inverse_property) else {
+        // A classifier's guess says neither what is asked nor about what.
+        return SkillResult::Decline;
+    };
+    let Some(object) = named(call.slots, "object").map(crate::dict::unquote) else {
+        return SkillResult::Ask(Expectation::slot("object"), Message::new("ask_object"));
+    };
+    let loose = text(call.slots, "loose").is_some();
+    imp::answer_inverse(cx, call.lang, &object, property, loose)
+        .unwrap_or_else(|e| SkillResult::Fail(talos_core::SkillError(e.to_string())))
+}
+
+/// «¿qué tiene más habitantes, Lyon o Córdoba?»: one figure of two things
+/// (docs/spec/entities.md, entities.compare).
+#[cfg(feature = "knowledge")]
+fn compare(cx: &mut Context<'_>, call: &Call<'_>) -> SkillResult {
+    use talos_core::{Expectation, Message};
+
+    use crate::dict::text;
+
+    let Some(property) = text(call.slots, "property").and_then(imp::compare_property) else {
+        return SkillResult::Decline;
+    };
+    let (Some(a), Some(b)) = (
+        named(call.slots, "a").map(crate::dict::unquote),
+        named(call.slots, "b").map(crate::dict::unquote),
+    ) else {
+        return SkillResult::Ask(Expectation::slot("b"), Message::new("ask_compare"));
+    };
+    let later = text(call.slots, "order") == Some("later");
+    imp::answer_compare(cx, call.lang, &a, &b, property, later)
+        .unwrap_or_else(|e| SkillResult::Fail(talos_core::SkillError(e.to_string())))
 }
 
 #[cfg(feature = "knowledge")]
@@ -448,23 +552,6 @@ mod imp {
         let Some(k) = store(cx) else {
             return Ok(SkillResult::Unable(Message::new("no_pack")));
         };
-        for reading in readings(title) {
-            for thing in k.entities_named(&reading)? {
-                for &author in wanted {
-                    let predicate = if author { "written_by" } else { "directed_by" };
-                    let people = k.entity_objects(&thing, predicate)?;
-                    if !people.is_empty() {
-                        return work_reply(cx, k, lang, &thing, &people, author);
-                    }
-                }
-            }
-        }
-        // Not held, or held without what was asked: said, not guessed.
-        let id = match wanted {
-            [false] => "unknown_director",
-            [true] => "unknown_author",
-            _ => "unknown_work",
-        };
         let predicates: Vec<&str> = wanted
             .iter()
             .map(|&author| if author { "written_by" } else { "directed_by" })
@@ -476,6 +563,25 @@ mod imp {
                 }
             }
             Ok(false)
+        };
+        let found = candidates(k, title, &has)?;
+        if let Some(ask) = which_one(cx, k, lang, "work", &found, offer.property.as_ref())? {
+            return Ok(ask);
+        }
+        for (_, thing) in &found {
+            for &author in wanted {
+                let predicate = if author { "written_by" } else { "directed_by" };
+                let people = k.entity_objects(thing, predicate)?;
+                if !people.is_empty() {
+                    return work_reply(cx, k, lang, thing, &people, author);
+                }
+            }
+        }
+        // Not held, or held without what was asked: said, not guessed.
+        let id = match wanted {
+            [false] => "unknown_director",
+            [true] => "unknown_author",
+            _ => "unknown_work",
         };
         suggest(cx, k, lang, title, "work", id, offer, has)
     }
@@ -770,29 +876,157 @@ mod imp {
         let Some(k) = store(cx) else {
             return Ok(SkillResult::Unable(Message::new("no_pack")));
         };
-        for reading in readings(subject) {
-            for thing in k.entities_named(&reading)? {
-                for property in wanted {
-                    if let Some(result) = fact_reply(cx, k, lang, &thing, property)? {
-                        return Ok(result);
-                    }
-                }
-            }
-        }
         let has = |thing: &ConceptId| -> Result<bool, Error> {
             for property in wanted {
-                let held = if property.shape == Shape::Items {
-                    !k.entity_objects(thing, property.predicate)?.is_empty()
-                } else {
-                    !k.entity_literals(thing, property.predicate)?.is_empty()
-                };
-                if held {
+                if holds(k, thing, property)? {
                     return Ok(true);
                 }
             }
             Ok(false)
         };
+        let found = candidates(k, subject, &has)?;
+        if let Some(ask) = which_one(cx, k, lang, "subject", &found, offer.property.as_ref())? {
+            return Ok(ask);
+        }
+        for (_, thing) in &found {
+            for property in wanted {
+                if let Some(result) = fact_reply(cx, k, lang, thing, property)? {
+                    return Ok(result);
+                }
+            }
+        }
         suggest(cx, k, lang, subject, "subject", "unknown_fact", offer, has)
+    }
+
+    /// Whether a thing has a property, as an object or as a value.
+    fn holds(k: &Knowledge, thing: &ConceptId, property: &Property) -> Result<bool, Error> {
+        Ok(if property.shape == Shape::Items {
+            !k.entity_objects(thing, property.predicate)?.is_empty()
+        } else {
+            !k.entity_literals(thing, property.predicate)?.is_empty()
+        })
+    }
+
+    /// The thing a "which one?" answer chose: the concept the option
+    /// carried as its value ("wd:Q44210"), as the last answer's thing is
+    /// kept. Not a name anyone types.
+    pub(super) fn chosen(text: &str, intent: &str) -> Option<talos_core::Entity> {
+        let (scheme, rest) = text.split_once(':')?;
+        let id = !scheme.is_empty()
+            && scheme.chars().all(|c| c.is_ascii_lowercase())
+            && !rest.is_empty()
+            && rest.chars().all(|c| c.is_ascii_alphanumeric());
+        id.then(|| talos_core::Entity {
+            concept: text.to_owned(),
+            name: text.to_owned(),
+            intent: intent.to_owned(),
+            property: None,
+        })
+    }
+
+    /// The things a typed name names that have what was asked, with their
+    /// popularity ranks, most popular first: from the first reading of the
+    /// name ([`readings`]) that names any.
+    fn candidates(
+        k: &Knowledge,
+        typed: &str,
+        has: &impl Fn(&ConceptId) -> Result<bool, Error>,
+    ) -> Result<Vec<(i64, ConceptId)>, Error> {
+        for reading in readings(typed) {
+            let mut out = Vec::new();
+            for (rank, thing) in k.entities_named_ranked(&reading)? {
+                if has(&thing)? {
+                    out.push((rank, thing));
+                }
+            }
+            if !out.is_empty() {
+                return Ok(out);
+            }
+        }
+        Ok(Vec::new())
+    }
+
+    /// What tells a thing from another of its name: a work's year, a
+    /// place's country (or the place it is in), a person's year of birth.
+    fn describe(k: &Knowledge, thing: &ConceptId, lang: Lang) -> Result<Option<String>, Error> {
+        if let Some(year) = k
+            .entity_literals(thing, "published")?
+            .first()
+            .and_then(|d| year_of(d))
+        {
+            return Ok(Some(year));
+        }
+        for predicate in ["country", "located_in"] {
+            if let Some(place) = k
+                .entity_objects(thing, predicate)?
+                .into_iter()
+                .find(|p| p != thing)
+                && let Some(name) = k.entity_name(&place, lang)?
+            {
+                return Ok(Some(name));
+            }
+        }
+        Ok(k.entity_literals(thing, "born_on")?
+            .first()
+            .and_then(|d| year_of(d)))
+    }
+
+    /// "Which one?" when the two most popular things of a name are close
+    /// ([`SECOND`]) and can be told apart: two options, each by its name
+    /// and what tells it apart, chosen by that, by its name, or by its
+    /// place ("la primera"). `None` when one is the clear favourite, or
+    /// the two cannot be told apart: the most popular answers, as before.
+    fn which_one(
+        cx: &mut Context<'_>,
+        k: &Knowledge,
+        lang: Lang,
+        slot: &str,
+        found: &[(i64, ConceptId)],
+        property: Option<&Value>,
+    ) -> Result<Option<SkillResult>, Error> {
+        let [(first, a), (second, b), ..] = found else {
+            return Ok(None);
+        };
+        if *second >= (first + 1) * SECOND {
+            return Ok(None);
+        }
+        let (Some(name_a), Some(name_b)) = (k.entity_name(a, lang)?, k.entity_name(b, lang)?)
+        else {
+            return Ok(None);
+        };
+        let (Some(about_a), Some(about_b)) = (describe(k, a, lang)?, describe(k, b, lang)?) else {
+            return Ok(None);
+        };
+        if talos_core::knowledge::key(&about_a) == talos_core::knowledge::key(&about_b) {
+            return Ok(None);
+        }
+        let names = |name: &str, about: &str, other: &str| -> Vec<String> {
+            let mut out = vec![format!("{name} {about}"), about.to_owned()];
+            if talos_core::knowledge::key(name) != talos_core::knowledge::key(other) {
+                out.extend(choice_names(name));
+            }
+            out
+        };
+        let option = |cx: &Context<'_>, name: &str, about: &str| {
+            piece(cx, SKILL, lang, "p_option", &[("name", name), ("about", about)])
+        };
+        let text_a = option(cx, &name_a, &about_a);
+        let text_b = option(cx, &name_b, &about_b);
+        let mut expectation = Expectation::choice(
+            slot,
+            vec![
+                Choice::new(a.as_str(), names(&name_a, &about_a, &name_b)),
+                Choice::new(b.as_str(), names(&name_b, &about_b, &name_a)),
+                Choice::new(NEITHER, NEITHER_NAMES),
+            ],
+        );
+        if let Some(p) = property {
+            expectation = expectation.keeping("property", p.clone());
+        }
+        Ok(Some(SkillResult::Ask(
+            expectation,
+            Message::new("which_one").var("a", text_a).var("b", text_b),
+        )))
     }
 
     /// Whether a miss may offer a close name, and what the question keeps
@@ -1023,6 +1257,392 @@ mod imp {
         )))
     }
 
+    /// One inverse question: the things whose `predicate` points at the
+    /// thing named, or whose value is the one typed.
+    #[derive(Debug)]
+    pub(super) struct Inverse {
+        name: &'static str,
+        predicate: &'static str,
+        /// A value typed («Fe», 26), not a thing named.
+        literal: bool,
+    }
+
+    const INVERSES: &[Inverse] = &[
+        Inverse { name: "currency", predicate: "currency", literal: false },
+        Inverse { name: "official_language", predicate: "official_language", literal: false },
+        Inverse { name: "mouth", predicate: "mouth", literal: false },
+        Inverse { name: "symbol", predicate: "symbol", literal: true },
+        Inverse { name: "atomic_number", predicate: "atomic_number", literal: true },
+    ];
+
+    /// The inverse question a `property` slot names.
+    pub(super) fn inverse_property(name: &str) -> Option<&'static Inverse> {
+        INVERSES.iter().find(|i| i.name == name)
+    }
+
+    /// How many things an inverse answer names before "and N more".
+    const INVERSE_LISTED: usize = 8;
+
+    /// The things whose claim points at `object` (the countries that use
+    /// the euro, most popular first, [`INVERSE_LISTED`] and how many more),
+    /// or the element a symbol or an atomic number is. A name the pack
+    /// does not hold as such is said to be unknown; on a loose rule («¿dónde
+    /// se habla X?»), declined.
+    pub(super) fn answer_inverse(
+        cx: &mut Context<'_>,
+        lang: Lang,
+        object: &str,
+        inverse: &Inverse,
+        loose: bool,
+    ) -> Result<SkillResult, Error> {
+        let Some(k) = store(cx) else {
+            return Ok(SkillResult::Unable(Message::new("no_pack")));
+        };
+        let unknown_id: &'static str = match inverse.name {
+            "currency" => "unknown_inverse_currency",
+            "official_language" => "unknown_inverse_official_language",
+            "mouth" => "unknown_inverse_mouth",
+            "symbol" => "unknown_inverse_symbol",
+            _ => "unknown_inverse_atomic_number",
+        };
+        let unknown = |loose: bool| {
+            if loose {
+                SkillResult::Decline
+            } else {
+                SkillResult::Unable(Message::new(unknown_id).var("object", object.trim()))
+            }
+        };
+        if inverse.literal {
+            return answer_element(cx, k, lang, object, inverse).map(|r| r.unwrap_or_else(|| unknown(loose)));
+        }
+        let has = |thing: &ConceptId| -> Result<bool, Error> {
+            Ok(!k.entity_subjects(thing, inverse.predicate)?.is_empty())
+        };
+        // «el Mediterráneo» is the pack's «mar Mediterráneo».
+        let mut found = candidates(k, object, &has)?;
+        if found.is_empty() && inverse.name == "mouth" {
+            let bare = readings(object).pop().unwrap_or_default();
+            for lead in ["mar ", "océano ", "lago ", "río "] {
+                found = candidates(k, &format!("{lead}{bare}"), &has)?;
+                if !found.is_empty() {
+                    break;
+                }
+            }
+        }
+        let Some((_, thing)) = found.into_iter().next() else {
+            return Ok(unknown(loose));
+        };
+        let Some(name) = k.entity_name(&thing, lang)? else {
+            return Ok(unknown(loose));
+        };
+        let subjects = k.entity_subjects(&thing, inverse.predicate)?;
+        let mut listed: Vec<String> = Vec::new();
+        let mut counted = 0usize;
+        for subject in &subjects {
+            let Some(found) = k.entity_name(subject, lang)? else {
+                continue;
+            };
+            counted += 1;
+            if listed.len() < INVERSE_LISTED {
+                // «Río Litani» is a river called Litani.
+                let found = found
+                    .strip_prefix("Río ")
+                    .map_or_else(|| found.clone(), |rest| format!("río {rest}"));
+                let found = match (inverse.name, lang) {
+                    ("mouth", Lang::Es) if !found.chars().next().is_some_and(char::is_lowercase) => {
+                        format!("el {found}")
+                    }
+                    _ => with_article(&found, lang),
+                };
+                listed.push(found);
+            }
+        }
+        if listed.is_empty() {
+            return Ok(unknown(loose));
+        }
+        if counted > listed.len() {
+            let more = (counted - listed.len()).to_string();
+            listed.push(piece(cx, SKILL, lang, "p_more", &[("n", &more)]));
+        }
+        let and = piece(cx, SKILL, lang, "word_and", &[]);
+        // «Euro» is a common noun: «el euro», "the euro"; so is a language
+        // in Spanish («el portugués»).
+        let name = match (inverse.name, lang) {
+            ("currency", _) | ("official_language", Lang::Es) => lowercase_first(&name),
+            _ => name,
+        };
+        let object_name = match (inverse.name, lang) {
+            ("mouth", Lang::En) => the(&name),
+            (_, Lang::En) if name.chars().next().is_some_and(char::is_lowercase) => {
+                format!("the {name}")
+            }
+            _ => with_article(&name, lang),
+        };
+        let id: &'static str = match inverse.name {
+            "currency" => "inverse_currency",
+            "official_language" => "inverse_official_language",
+            _ => "inverse_mouth",
+        };
+        cx.report("object", Value::Text(name));
+        Ok(SkillResult::Answer(
+            Message::new(id)
+                .var("object", object_name.clone())
+                .var("Object", capitalise(&object_name))
+                .var("list", join(&listed, &and)),
+        ))
+    }
+
+    /// The element whose symbol («Fe») or atomic number (26) was typed.
+    fn answer_element(
+        cx: &mut Context<'_>,
+        k: &Knowledge,
+        lang: Lang,
+        typed: &str,
+        inverse: &Inverse,
+    ) -> Result<Option<SkillResult>, Error> {
+        let typed = typed.trim();
+        let values: Vec<String> = if inverse.name == "atomic_number" {
+            let Ok(n) = typed.parse::<u32>() else {
+                return Ok(None);
+            };
+            vec![n.to_string(), format!("{n}.0")]
+        } else {
+            vec![typed.to_owned()]
+        };
+        for value in &values {
+            for thing in k.entities_with_literal(inverse.predicate, value)? {
+                let Some(name) = k.entity_name(&thing, lang)? else {
+                    continue;
+                };
+                let subject = with_article(&name, lang);
+                let shown = if inverse.name == "symbol" {
+                    k.entity_literals(&thing, "symbol")?
+                        .into_iter()
+                        .find(|s| s.eq_ignore_ascii_case(typed))
+                        .unwrap_or_else(|| typed.to_owned())
+                } else {
+                    values[0].clone()
+                };
+                let id = if inverse.name == "symbol" {
+                    "inverse_symbol"
+                } else {
+                    "inverse_atomic_number"
+                };
+                cx.report("object", Value::Text(shown.clone()));
+                cx.remember_entity(talos_core::Entity {
+                    concept: thing.as_str().to_owned(),
+                    name: name.clone(),
+                    intent: "entities.element".to_owned(),
+                    property: Some(inverse.name.to_owned()),
+                });
+                return Ok(Some(SkillResult::Answer(
+                    Message::new(id)
+                        .var("value", shown)
+                        .var("subject", subject.clone())
+                        .var("of_subject", of(&subject, lang)),
+                )));
+            }
+        }
+        Ok(None)
+    }
+
+    /// The figure a comparison is about: a property of the table that has
+    /// an order.
+    pub(super) fn compare_property(name: &str) -> Option<&'static Property> {
+        PROPERTIES.iter().find(|p| {
+            p.name == name && matches!(name, "population" | "area" | "elevation" | "length" | "born_on")
+        })
+    }
+
+    /// «Euro» as «euro»; a name in capitals («CFA») is kept.
+    fn lowercase_first(name: &str) -> String {
+        let mut chars = name.chars();
+        match (chars.next(), chars.next()) {
+            (Some(first), Some(second)) if first.is_uppercase() && !second.is_uppercase() => {
+                first.to_lowercase().chain(name.chars().skip(1)).collect()
+            }
+            _ => name.to_owned(),
+        }
+    }
+
+    /// One side of a comparison: the thing's name as a reply writes it,
+    /// its value as written (with its unit), and the value to order by.
+    struct Side {
+        name: String,
+        /// As a comparison writes it: with its unit, but a count bare
+        /// (the reply says what is counted).
+        shown: String,
+        /// Alone, as the side of a comparison that cannot be made: with
+        /// what it counts, or "born" before a date.
+        alone: String,
+        order: (i64, i64, i64),
+        exact: f64,
+    }
+
+    /// A date as numbers to order by: year (negative before year 1), month,
+    /// day.
+    fn date_order(raw: &str) -> Option<(i64, i64, i64)> {
+        let (minus, rest) = raw.strip_prefix('-').map_or((false, raw), |r| (true, r));
+        let mut parts = rest.get(..10)?.split('-');
+        let year: i64 = parts.next()?.parse().ok()?;
+        let month: i64 = parts.next()?.parse().ok()?;
+        let day: i64 = parts.next()?.parse().ok()?;
+        Some((if minus { -year } else { year }, month, day))
+    }
+
+    /// The side of a comparison a typed name is: the most popular thing of
+    /// the name that has the figure. `Ok(None)` when none has it.
+    fn side(
+        cx: &Context<'_>,
+        k: &Knowledge,
+        lang: Lang,
+        typed: &str,
+        property: &Property,
+    ) -> Result<Option<Side>, Error> {
+        let has = |thing: &ConceptId| holds(k, thing, property);
+        for (_, thing) in candidates(k, typed, &has)? {
+            let Some(raw) = k.entity_literals(&thing, property.predicate)?.into_iter().next() else {
+                continue;
+            };
+            let (Some(text), Some(name)) =
+                (written(cx, &raw, property.shape, lang), k.entity_name(&thing, lang)?)
+            else {
+                continue;
+            };
+            let (order, exact) = if property.shape == Shape::Date {
+                let Some(order) = date_order(&raw) else {
+                    continue;
+                };
+                (order, 0.0)
+            } else {
+                let Ok(n) = raw.parse::<f64>() else {
+                    continue;
+                };
+                ((0, 0, 0), n)
+            };
+            let text = text.trim_end_matches('.').to_owned();
+            let unit = match property.name {
+                "population" => Some("p_population"),
+                "area" => Some("p_area"),
+                "length" => Some("p_length"),
+                "elevation" => Some("p_elevation"),
+                _ => None,
+            };
+            let with_unit =
+                unit.map_or_else(|| text.clone(), |id| piece(cx, SKILL, lang, id, &[("n", &text)]));
+            let alone = if property.shape == Shape::Date {
+                piece(cx, SKILL, lang, "p_born", &[("n", &text)])
+            } else {
+                with_unit.clone()
+            };
+            let shown = if property.name == "population" { text } else { with_unit };
+            let river = property.name == "length";
+            let name = match lang {
+                Lang::Es if river && !name.chars().next().is_some_and(char::is_lowercase) => {
+                    format!("el {name}")
+                }
+                Lang::En if river => the(&name),
+                _ => with_article(&name, lang),
+            };
+            return Ok(Some(Side {
+                name,
+                shown,
+                alone,
+                order,
+                exact,
+            }));
+        }
+        Ok(None)
+    }
+
+    /// One figure of two things: both values, which is more (or which was
+    /// born first, or last when `later`), a tie said as one; a side the
+    /// pack holds without the figure is named. Neither side with the
+    /// figure, or a side the pack does not hold at all, is not this
+    /// skill's.
+    #[allow(clippy::many_single_char_names, reason = "the two sides, as the slots name them")]
+    pub(super) fn answer_compare(
+        cx: &mut Context<'_>,
+        lang: Lang,
+        a: &str,
+        b: &str,
+        property: &Property,
+        later: bool,
+    ) -> Result<SkillResult, Error> {
+        let Some(k) = store(cx) else {
+            return Ok(SkillResult::Unable(Message::new("no_pack")));
+        };
+        let left = side(cx, k, lang, a, property)?;
+        let right = side(cx, k, lang, b, property)?;
+        let (left, right) = match (left, right) {
+            (Some(l), Some(r)) => (l, r),
+            // A side the pack holds without the figure is named; a name it
+            // does not hold at all may not be a thing (a feeling, "you").
+            (Some(known), None) if held(cx, b) => return Ok(unknown_side(b, known)),
+            (None, Some(known)) if held(cx, a) => return Ok(unknown_side(a, known)),
+            // Neither has the figure («¿qué es más grande, el amor o el
+            // miedo?»), or one is not a thing: not about the pack's things.
+            _ => return Ok(SkillResult::Decline),
+        };
+        cx.report("a", Value::Text(left.name.clone()));
+        cx.report("b", Value::Text(right.name.clone()));
+        let year: String = k
+            .entities_version()
+            .map_or_default(|v| v.chars().take(4).collect());
+        let dated = property.shape == Shape::Date;
+        let same = if dated {
+            left.order == right.order
+        } else {
+            (left.exact - right.exact).abs() < f64::EPSILON
+        };
+        if same {
+            let id = if dated { "compare_same_born" } else { "compare_same" };
+            return Ok(SkillResult::Answer(
+                Message::new(id)
+                    .var("A", capitalise(&left.name))
+                    .var("b", right.name)
+                    .var("va", left.shown),
+            ));
+        }
+        // The winner first: the larger figure; the earlier birth, or the
+        // later when that is what was asked.
+        let left_first = if dated {
+            (left.order < right.order) != later
+        } else {
+            left.exact > right.exact
+        };
+        let (first, second) = if left_first { (left, right) } else { (right, left) };
+        let id: &'static str = match property.name {
+            "population" => "compare_population",
+            "area" => "compare_area",
+            "elevation" => "compare_elevation",
+            "length" => "compare_length",
+            _ if later => "compare_born_later",
+            _ => "compare_born_on",
+        };
+        Ok(SkillResult::Answer(
+            Message::new(id)
+                .var("A", capitalise(&first.name))
+                .var("a", first.name)
+                .var("b", second.name)
+                .var("va", first.shown)
+                .var("vb", second.shown)
+                .var("year", year),
+        ))
+    }
+
+    /// A comparison with one side the pack has no figure for: named, and
+    /// the other's given.
+    fn unknown_side(missing: &str, known: Side) -> SkillResult {
+        SkillResult::Unable(
+            Message::new("compare_unknown")
+                .var("missing", missing.trim())
+                .var("other", known.name.clone())
+                .var("Other", capitalise(&known.name))
+                .var("value", known.alone),
+        )
+    }
+
     /// The country of a place, to tell apart places that share a name; not
     /// for a country itself.
     fn country_of(
@@ -1235,6 +1855,17 @@ mod imp {
             assert_eq!(of("el oro", Lang::Es), "del oro");
             assert_eq!(of("la plata", Lang::Es), "de la plata");
             assert_eq!(year_of("-0384-01-01T00:00:00Z").as_deref(), Some("-384"));
+        }
+
+        #[test]
+        fn inverse_and_comparison_helpers() {
+            assert_eq!(lowercase_first("Euro"), "euro");
+            assert_eq!(lowercase_first("CFA"), "CFA");
+            assert_eq!(date_order("1907-07-06T00:00:00Z"), Some((1907, 7, 6)));
+            assert!(date_order("-0383-01-01T00:00:00Z") < date_order("0001-01-01T00:00:00Z"));
+            assert!(chosen("wd:Q44210", "entities.figure").is_some());
+            assert!(chosen("Córdoba", "entities.figure").is_none());
+            assert!(chosen("nota: leche", "entities.figure").is_none());
         }
     }
 }

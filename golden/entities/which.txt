@@ -1,0 +1,51 @@
+# "Which one?" (docs/spec/entities.md): two things of a name about as
+# popular (within a factor of 10) are asked about, each by its name and
+# what tells it apart; answered by that, by its place or by "neither". A
+# clear favourite is answered. From the fixture knowledge/test-entities.toml.
+
+Given: pack = knowledge/test-entities.toml
+
+[es] U: ¿quién dirigió Dune?
+     T: ¿Te refieres a «Dune» (2021) o a «Dune» (1984)?
+                                                  → asks · entities.work · work
+[es] U: la de 1984
+     T: Dune (1984) es una película de David Lynch.
+                                                  → answered · entities.work · work=Dune
+
+[es] U: ¿quién dirigió Dune?
+     T: ¿Te refieres a «Dune» (2021) o a «Dune» (1984)?
+                                                  → asks · entities.work · work
+[es] U: la primera
+     T: Dune (2021) es una película de Denis Villeneuve.
+                                                  → answered · entities.work · work=Dune
+
+[es] U: ¿quién dirigió Dune?
+     T: ¿Te refieres a «Dune» (2021) o a «Dune» (1984)?
+                                                  → asks · entities.work · work
+[es] U: ninguna
+     T: Vale, lo dejo.                            → answered · cancelled
+
+[es] U: ¿quién dirigió Psicosis?
+     T: Psicosis (1960) es una película de Alfred Hitchcock.
+                                                  → answered · entities.work · work=Psicosis
+
+[es] U: ¿cuántos habitantes tiene Córdoba?
+     T: ¿Te refieres a «Córdoba» (Argentina) o a «Córdoba» (España)?
+                                                  → asks · entities.figure · subject
+[es] U: la de España
+     T: Córdoba (España) tiene 322.071 habitantes, según Wikidata (2026).
+                                                  → answered · entities.figure · subject=Córdoba
+[es] U: ¿y su superficie?
+     T: No tengo ese dato de «Córdoba».           → unhandled · entities.figure · subject=Córdoba
+
+[en] U: who directed Dune?
+     T: Do you mean Dune (2021) or Dune (1984)?   → asks · entities.work · work
+[en] U: the second one
+     T: Dune (1984) was directed by David Lynch.  → answered · entities.work · work=Dune
+
+[en] U: how many people live in Córdoba?
+     T: Do you mean Córdoba (Argentina) or Córdoba (Spain)?
+                                                  → asks · entities.figure · subject
+[en] U: Argentina
+     T: Córdoba (Argentina) has 1,329,604 inhabitants, according to Wikidata (2026).
+                                                  → answered · entities.figure · subject=Córdoba

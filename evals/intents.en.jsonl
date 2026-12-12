@@ -525,3 +525,23 @@
 {"id": "en-0529", "text": "scratch note four", "lang": "en", "intent": "notes.remove", "slots": {"number": 4}}
 {"id": "en-0530", "text": "erase the most recent note", "lang": "en", "intent": "notes.remove", "slots": {"pick": "last"}}
 {"id": "en-0531", "text": "add milk to my shopping list", "lang": "en", "intent": "lists.add", "slots": {"items": "milk", "list": "shopping"}, "tags": ["moved-from-reject"]}
+{"id": "en-0532", "text": "what countries pay in yen?", "lang": "en", "intent": "entities.inverse", "slots": {"object": "yen", "property": "currency"}}
+{"id": "en-0533", "text": "in which countries is the rupee used?", "lang": "en", "intent": "entities.inverse", "slots": {"object": "the rupee", "property": "currency"}}
+{"id": "en-0534", "text": "countries that use the Swedish krona", "lang": "en", "intent": "entities.inverse", "slots": {"object": "the Swedish krona", "property": "currency"}}
+{"id": "en-0535", "text": "which countries speak Dutch?", "lang": "en", "intent": "entities.inverse", "slots": {"object": "Dutch", "property": "official_language"}}
+{"id": "en-0536", "text": "in what countries is Arabic an official language", "lang": "en", "intent": "entities.inverse", "slots": {"object": "Arabic", "property": "official_language"}}
+{"id": "en-0537", "text": "French-speaking countries", "lang": "en", "intent": "entities.inverse", "slots": {"object": "French", "property": "official_language", "loose": "yes"}}
+{"id": "en-0538", "text": "what rivers empty into the Atlantic?", "lang": "en", "intent": "entities.inverse", "slots": {"object": "the Atlantic", "property": "mouth"}}
+{"id": "en-0539", "text": "tributaries of the Mississippi", "lang": "en", "intent": "entities.inverse", "slots": {"object": "the Mississippi", "property": "mouth"}}
+{"id": "en-0540", "text": "which element uses the symbol K?", "lang": "en", "intent": "entities.inverse", "slots": {"object": "K", "property": "symbol"}}
+{"id": "en-0541", "text": "which element is number 6?", "lang": "en", "intent": "entities.inverse", "slots": {"object": "6", "property": "atomic_number"}}
+{"id": "en-0542", "text": "which has a bigger population, Seville or Malaga?", "lang": "en", "intent": "entities.compare", "slots": {"a": "Seville", "b": "Malaga", "property": "population"}}
+{"id": "en-0543", "text": "where do more people live, in Oslo or in Stockholm?", "lang": "en", "intent": "entities.compare", "slots": {"a": "Oslo", "b": "Stockholm", "property": "population"}}
+{"id": "en-0544", "text": "is Brazil larger than Argentina?", "lang": "en", "intent": "entities.compare", "slots": {"a": "Brazil", "b": "Argentina", "property": "area"}}
+{"id": "en-0545", "text": "which is larger, Texas or Alaska?", "lang": "en", "intent": "entities.compare", "slots": {"a": "Texas", "b": "Alaska", "property": "area"}}
+{"id": "en-0546", "text": "which is at a higher altitude, La Paz or Cusco?", "lang": "en", "intent": "entities.compare", "slots": {"a": "La Paz", "b": "Cusco", "property": "elevation"}}
+{"id": "en-0547", "text": "which river is longer, the Danube or the Rhine?", "lang": "en", "intent": "entities.compare", "slots": {"a": "the Danube", "b": "the Rhine", "property": "length"}}
+{"id": "en-0548", "text": "was Cervantes born before Shakespeare?", "lang": "en", "intent": "entities.compare", "slots": {"a": "Cervantes", "b": "Shakespeare", "property": "born_on"}}
+{"id": "en-0549", "text": "who was older, Mozart or Beethoven?", "lang": "en", "intent": "entities.compare", "slots": {"a": "Mozart", "b": "Beethoven", "property": "born_on"}}
+{"id": "en-0550", "text": "who was born later, Lennon or McCartney?", "lang": "en", "intent": "entities.compare", "slots": {"a": "Lennon", "b": "McCartney", "property": "born_on", "order": "later"}}
+{"id": "en-0551", "text": "compare the populations of Bilbao and San Sebastian", "lang": "en", "intent": "entities.compare", "slots": {"a": "Bilbao", "b": "San Sebastian", "property": "population"}}

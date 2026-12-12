@@ -105,3 +105,6 @@
 {"id": "es-r106", "text": "mañana tengo que hacer la compra", "lang": "es", "intent": null, "kind": "statement", "status": "deflected"}
 {"id": "es-r107", "text": "la lista de espera del médico es larguísima", "lang": "es", "intent": null, "kind": "near_miss", "status": "deflected"}
 {"id": "es-r108", "text": "saqué buena nota en el examen", "lang": "es", "intent": null, "kind": "near_miss", "status": "deflected"}
+{"id": "es-r109", "text": "¿qué es más grande, el amor o el miedo?", "lang": "es", "intent": null, "kind": "near_miss", "status": "unhandled"}
+{"id": "es-r110", "text": "¿dónde se usa el punto y coma?", "lang": "es", "intent": null, "kind": "near_miss", "status": "unhandled"}
+{"id": "es-r111", "text": "¿quién es mayor, tú o yo?", "lang": "es", "intent": null, "kind": "near_miss", "status": "unhandled"}

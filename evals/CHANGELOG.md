@@ -136,3 +136,21 @@ class.
 - «toma nota: …» / "take note that …" rows labelled `teach.assert`
   (es-0383, en-0305, en-0307, en-0383) are now noted by `notes.add`: those
   cues are shared until `teach.assert` is built (docs/spec/state.md).
+
+## v0.8: entities gaps (inverse questions, comparisons, "which one?")
+
+- Two catalogue intents, `entities.inverse` and `entities.compare`: 10 rows
+  each per language, written for the battery (none copied from the
+  manifest). With the entities pack: inverse es 9/10, en 10/10; compare
+  10/10 in both.
+- Reject sets: 3 near misses per language ("which is bigger, love or
+  fear?", "who is older, you or me?", where a punctuation mark is used).
+  The handler declines a comparison when neither side has the figure or a
+  side is not a name the pack holds.
+- Totals (rules + classifier, built skills): es 457/497 (92.0 %), en
+  447/497 (89.9 %); false accepts es 2/110 (1.8 %), en 2/110 (1.8 %), as
+  at v0.7.1 (2/105). Against v0.8 lists: es timezones.difference −1 (a
+  classifier guess now under the threshold), en clock.until and
+  smalltalk.thanks +1 each; es-r070 («los porcentajes…») is again taken
+  by `help.skill`, as at v0.7.1.
+
