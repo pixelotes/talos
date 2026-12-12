@@ -239,10 +239,11 @@ acknowledgement ("vale", "ok", "olvídalo") is `answered · acknowledgement`.
 
 Planned for the first major version; built so far: `smalltalk`, `identity`,
 `help`, `clock`, `timezones`, `calc`, `random`, `fortune`, `define`,
+`relations` (kinds, parts, is-a, synonyms and antonyms; v0.8),
 `translate`, `teach` (the user's phrases only: `teach.phrase`, and
 `teach.list` / `teach.forget` for them; facts wait until after 1.0),
 `preferences` and `wikipedia`.
-`define` and `translate` read the knowledge store: in a build without the
+`define`, `relations` and `translate` read the knowledge store: in a build without the
 `knowledge` feature, or with no store, they are installed all the same (the
 same manifests, so the same classifier) and answer that there is no
 dictionary (`unhandled`). A network skill reads pages only when the front
@@ -260,7 +261,7 @@ all the same and answers that it has no network access (`unhandled`).
 | `random` | dice, coin, pick one, random number | no |
 | `fortune` | a saying from a bundled list | no |
 | `define` | what a word means: a dictionary pack's entry when one is installed, else a concept's definition with sense disambiguation | no |
-| `relations` | is-a, part-of, kinds-of, cause queries | no |
+| `relations` | is-a, kinds-of, parts-of, synonyms and antonyms (v0.8); part-of, cause, "what do you know" and provenance queries planned | no |
 | `teach` | teach, correct, forget, list what was taught (v0.3: the user's phrases) | no |
 | `translate` | words and stock phrases between es and en | no |
 | `preferences` | remember the user's name, place, units | no |

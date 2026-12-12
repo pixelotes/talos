@@ -45,6 +45,21 @@ impl fmt::Display for ConceptId {
     }
 }
 
+/// One claim between two concepts, as [`Knowledge::links`] gives it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Link {
+    /// The concept at the other end.
+    pub concept: ConceptId,
+    /// Whether the claim says the relation does **not** hold.
+    pub negated: bool,
+    /// Its confidence, 0 to 1.
+    pub confidence: f64,
+    /// When it starts to hold, in Unix seconds, if bounded.
+    pub valid_from: Option<i64>,
+    /// When it stops holding, in Unix seconds, if bounded.
+    pub valid_to: Option<i64>,
+}
+
 /// A word of one language (a lexeme): its lemma as written ("violín",
 /// "Plutón") and its part of speech (`n`, `v`, `adj`, `adv`; none for a
 /// word the user taught).
@@ -851,6 +866,70 @@ impl Knowledge {
         })
     }
 
+    /// The claims with `predicate` that link `concept` to other concepts,
+    /// forward (it is the subject: its classes for `is_a`) or backward (it
+    /// is the object: its kinds), negated ones included and marked, not
+    /// retracted, valid at `at` (Unix seconds) when given; in store and
+    /// claim order, one per concept and sign. For the bounded reasoning of
+    /// `relations` (docs/spec/knowledge.md, relations).
+    ///
+    /// # Errors
+    ///
+    /// [`Error::Knowledge`] when a database cannot be read.
+    pub fn links(
+        &self,
+        concept: &ConceptId,
+        predicate: &str,
+        forward: bool,
+        at: Option<i64>,
+    ) -> Result<Vec<Link>, Error> {
+        let (from, to) = if forward {
+            ("subject", "object")
+        } else {
+            ("object", "subject")
+        };
+        self.with(|conn| {
+            let mut out: Vec<Link> = Vec::new();
+            for db in &self.dbs {
+                let mut statement = conn
+                    .prepare_cached(&format!(
+                        "SELECT c.{to}, c.negated, c.confidence, c.valid_from, c.valid_to \
+                         FROM {s}.claim c JOIN {s}.predicate p ON p.id = c.predicate \
+                         WHERE c.{from} = ?1 AND p.name = ?2 AND c.retracted_at IS NULL \
+                         AND c.object IS NOT NULL ORDER BY c.id",
+                        s = db.schema
+                    ))
+                    .map_err(|e| sql_error(&e))?;
+                let rows = statement
+                    .query_map(params![concept.as_str(), predicate], |row| {
+                        Ok(Link {
+                            concept: ConceptId(row.get(0)?),
+                            negated: row.get::<_, i64>(1)? != 0,
+                            confidence: row.get(2)?,
+                            valid_from: row.get(3)?,
+                            valid_to: row.get(4)?,
+                        })
+                    })
+                    .map_err(|e| sql_error(&e))?;
+                for row in rows {
+                    let link = row.map_err(|e| sql_error(&e))?;
+                    let valid = at.is_none_or(|t| {
+                        link.valid_from.is_none_or(|f| f <= t)
+                            && link.valid_to.is_none_or(|u| t < u)
+                    });
+                    if valid
+                        && !out
+                            .iter()
+                            .any(|l| l.concept == link.concept && l.negated == link.negated)
+                    {
+                        out.push(link);
+                    }
+                }
+            }
+            Ok(out)
+        })
+    }
+
     /// The concepts one held claim away from `concept`, either direction,
     /// any predicate.
     pub(crate) fn neighbours(&self, concept: &ConceptId) -> Result<BTreeSet<ConceptId>, Error> {
@@ -984,6 +1063,27 @@ mod tests {
         );
         // A verb rule never reads a noun, nor a noun rule a verb.
         assert_eq!(k.senses_in("guitarraba", Lang::Es).unwrap().len(), 0);
+    }
+
+    #[test]
+    fn links_carry_sign_and_validity() {
+        let k = seed();
+        let whale = ConceptId::new("core:whale");
+        let up = k.links(&whale, "is_a", true, None).unwrap();
+        assert_eq!(up.len(), 2);
+        assert!(!up[0].negated && up[0].concept.as_str() == "core:mammal");
+        assert!(up[1].negated && up[1].concept.as_str() == "core:fish");
+        let pluto = ConceptId::new("core:pluto");
+        // 2027: only the dwarf planet holds; 1990: only the planet.
+        let now = k.links(&pluto, "is_a", true, Some(1_805_000_000)).unwrap();
+        assert_eq!(now.len(), 1);
+        assert_eq!(now[0].concept.as_str(), "core:dwarf_planet");
+        let then = k.links(&pluto, "is_a", true, Some(631_152_000)).unwrap();
+        assert_eq!(then[0].concept.as_str(), "core:planet");
+        let kinds = k
+            .links(&ConceptId::new("core:guitar"), "is_a", false, None)
+            .unwrap();
+        assert_eq!(kinds.len(), 2);
     }
 
     #[test]

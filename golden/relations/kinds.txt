@@ -1,0 +1,56 @@
+# relations.kinds (docs/spec/knowledge.md, relations.kinds), from the
+# seed pack. The kinds that have most kinds of their own come first;
+# a kind with no word in the conversation's language is counted, never
+# translated (2.7).
+
+Given: pack = knowledge/seed.toml
+
+[es] U: ¿qué tipos de instrumentos musicales hay?
+     T: Tipos de «instrumento musical» que conozco: instrumento de cuerda, instrumento de viento, instrumento de percusión y instrumento electrónico.
+                                                  → answered · relations.kinds · class=instrumento musical
+
+[es] U: tipos de instrumento de cuerda
+     T: Tipos de «instrumento de cuerda» que conozco: guitarra, violín y bandurria (y 1 sin nombre en español).
+                                                  → answered · relations.kinds · class=instrumento de cuerda
+
+[es] U: dime tipos de guitarra
+     T: Tipos de «guitarra» que conozco: guitarra eléctrica y guitarra clásica.
+                                                  → answered · relations.kinds · class=guitarra
+
+# Pluto is no longer a planet.
+[es] U: tipos de planeta
+     T: Tipos de «planeta» que conozco: Tierra y Marte.
+                                                  → answered · relations.kinds · class=planeta
+
+[es] U: ¿qué tipos de flauta hay?
+     T: No conozco tipos de «flauta».             → unhandled · relations.kinds · class=flauta
+
+# No sense of «banco» has kinds: nothing to ask, nothing known.
+[es] U: ¿qué tipos de banco hay?
+     T: No conozco tipos de «banco».              → unhandled · relations.kinds · class=banco
+
+[es] U: ¿qué tipos de cosas hay?
+     T: No conozco la palabra «cosas».            → unhandled · relations.kinds · class=cosas
+
+[es] U: /tipos animal
+     T: Tipos de «animal» que conozco: mamífero y pez.
+                                                  → answered · relations.kinds · class=animal
+
+[en] U: what kinds of musical instruments are there?
+     T: Kinds of "musical instrument" I know: string instrument, wind instrument, percussion instrument and electronic instrument.
+                                                  → answered · relations.kinds · class=musical instrument
+
+[en] U: which kinds of string instrument do you know?
+     T: Kinds of "string instrument" I know: guitar, violin and dulcimer (and 1 with no English name).
+                                                  → answered · relations.kinds · class=string instrument
+
+[en] U: types of guitar
+     T: Kinds of "guitar" I know: electric guitar and classical guitar.
+                                                  → answered · relations.kinds · class=guitar
+
+[en] U: kinds of drum
+     T: I don't know any kinds of "drum".         → unhandled · relations.kinds · class=drum
+
+[en] U: kinds of animal
+     T: Kinds of "animal" I know: mammal and fish.
+                                                  → answered · relations.kinds · class=animal

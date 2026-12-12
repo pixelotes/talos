@@ -23,6 +23,7 @@ knowledge packs, and about 12 MB of memory.
 | `calc` | "cuánto es 12 por 12", "15% of 80", "100 km/h a millas por hora", "5 l/100km a mpg" | `/calc` |
 | `random` | "tira dos dados de 8 caras", "flip a coin", "elige entre pizza y sushi" | `/dado` `/roll`, `/moneda` `/coin` |
 | `define` | "qué significa guitarra", "what does bank mean" | `/definir` `/define` |
+| `relations` | "¿la ballena es un mamífero?", "tipos de árbol", "parts of a flower", "sinónimos de rápido", "opposite of generous" | `/tipos` `/kinds`, `/partes` `/parts`, `/sinonimos` `/synonyms`, `/antonimos` `/antonyms` |
 | `translate` | "cómo se dice perro en inglés", "translate good morning to Spanish" | `/traduce` `/translate` |
 | `entities` | "quién dirigió Interstellar", "capital de Australia", "¿cuántos habitantes tiene Lyon?", "when was Frida Kahlo born?", "símbolo del oro" | |
 | `wikipedia` | "háblame de Valencia", "quién fue Ramón y Cajal", "tell me about Lisbon" | `/wiki` |
@@ -31,7 +32,7 @@ knowledge packs, and about 12 MB of memory.
 | `fortune` | "dime un refrán", "tell me a saying" | `/refran` `/fortune` |
 | `help`, `identity`, `smalltalk` | "qué sabes hacer", "who are you", "hola" | `/ayuda` `/help` |
 
-`define`, `translate` and `entities` answer from knowledge packs, installed
+`define`, `relations`, `translate` and `entities` answer from knowledge packs, installed
 apart from the binary ([below](#knowledge-packs)); without them they say what
 is missing. `wikipedia` needs the network.
 
@@ -98,9 +99,9 @@ It does not answer:
   says it cannot look it up.
 - **Anything after the snapshot** (2026-12-01), plots, casts, ratings,
   office holders (presidents, mayors), sports results, prices.
-- **Other inverse questions** (which countries use the euro?), comparisons
-  ("which is bigger?"), and reasoning over relations ("is a whale a
-  mammal?"): planned, not built.
+- **Other inverse questions** (which countries use the euro?) and
+  comparisons ("which is bigger?"): planned, not built. Questions about
+  words and kinds of things ("is a whale a mammal?") are `relations`'.
 - **When two things share a name**, the most popular one answers and the
   reply names its year or country; Talos does not yet ask which one.
 
@@ -170,7 +171,7 @@ pack costs disk, not memory: Talos reads it page by page with a 256 KB cache.
 
 | Pack | For | Size | Licence |
 |---|---|---|---|
-| `vocabulary` | `define`, `translate` | 78 MB | CC BY 4.0, CC BY 3.0, WordNet, CC0 |
+| `vocabulary` | `define`, `relations`, `translate` | 78 MB | CC BY 4.0, CC BY 3.0, WordNet, CC0 |
 | `dictionary-es` (optional) | better Spanish definitions | 80 MB | the dictionary's own |
 | `entities` | `entities` | 127 MB | CC0 (Wikidata) |
 

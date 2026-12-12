@@ -1,0 +1,120 @@
+# A small vocabulary fixture for `relations.synonyms` and
+# `relations.antonyms` (docs/spec/knowledge.md, relations): the shape the
+# WordNet pack has (tools/pack/src/wordnet.rs) on a dozen concepts. Several
+# words per concept are synonyms; `antonym_of` links two concepts; a
+# satellite adjective is `similar_to` its head, whose antonym it shares; one
+# concept has no Spanish word, as thousands in the real pack have none.
+# Hand-written for Talos's tests; MIT licence, like the code.
+
+[pack]
+id = "test-lexicon"
+version = "1"
+title = "a dozen words for the relations tests"
+languages = ["es", "en"]
+license = "MIT"
+notice = "Hand-written for Talos's tests; MIT licence, like the code."
+date = "2026-12-12"
+source = "test-lexicon"
+
+[[source]]
+name = "test-lexicon"
+kind = "pack"
+license = "MIT"
+
+[[predicate]]
+name = "is_a"
+inverse = "has_kind"
+transitive = true
+
+[[predicate]]
+name = "antonym_of"
+symmetric = true
+
+[[predicate]]
+name = "similar_to"
+symmetric = true
+
+[[concept]]
+id = "tl:fast"
+es = [{ lemma = "rápido", pos = "adj" }, { lemma = "veloz", pos = "adj" }, { lemma = "raudo", pos = "adj", rank = 1 }]
+en = [{ lemma = "fast", pos = "adj" }, { lemma = "quick", pos = "adj" }, { lemma = "speedy", pos = "adj" }]
+gloss.es = "que se mueve o actúa con gran velocidad"
+gloss.en = "moving or able to move quickly"
+
+[[concept]]
+id = "tl:express"
+es = [{ lemma = "exprés", pos = "adj" }]
+en = [{ lemma = "express", pos = "adj" }, { lemma = "nonstop", pos = "adj" }]
+gloss.es = "que se hace o llega sin paradas"
+gloss.en = "done or travelling without stops"
+
+[[concept]]
+id = "tl:slow"
+es = [{ lemma = "lento", pos = "adj" }, { lemma = "pausado", pos = "adj" }]
+en = [{ lemma = "slow", pos = "adj" }]
+gloss.es = "que se mueve o actúa con poca velocidad"
+gloss.en = "not moving quickly"
+
+[[concept]]
+id = "tl:cold"
+es = [{ lemma = "frío", pos = "adj" }, { lemma = "helado", pos = "adj", rank = 1 }]
+en = [{ lemma = "cold", pos = "adj" }, { lemma = "chilly", pos = "adj" }]
+gloss.es = "de temperatura baja"
+gloss.en = "having a low temperature"
+
+[[concept]]
+id = "tl:hot"
+es = [{ lemma = "caliente", pos = "adj" }, { lemma = "caluroso", pos = "adj" }]
+en = [{ lemma = "hot", pos = "adj" }]
+gloss.es = "de temperatura alta"
+gloss.en = "having a high temperature"
+
+[[concept]]
+id = "tl:aloof"
+es = [{ lemma = "frío", pos = "adj" }, { lemma = "distante", pos = "adj" }]
+en = [{ lemma = "cold", pos = "adj", rank = 1 }, { lemma = "aloof", pos = "adj" }]
+gloss.es = "que trata a los demás sin afecto"
+gloss.en = "showing no warmth towards others"
+
+[[concept]]
+id = "tl:warm"
+es = [{ lemma = "afectuoso", pos = "adj" }, { lemma = "cálido", pos = "adj", rank = 1 }]
+en = [{ lemma = "warm", pos = "adj" }, { lemma = "affectionate", pos = "adj" }]
+gloss.es = "que muestra cariño"
+gloss.en = "showing affection"
+
+[[concept]]
+id = "tl:generous"
+es = [{ lemma = "generoso", pos = "adj" }, { lemma = "desprendido", pos = "adj" }]
+en = [{ lemma = "generous", pos = "adj" }, { lemma = "open-handed", pos = "adj" }]
+gloss.es = "que da con gusto lo que tiene"
+gloss.en = "willing to give freely"
+
+[[concept]]
+id = "tl:stingy"
+en = [{ lemma = "stingy", pos = "adj" }, { lemma = "tight-fisted", pos = "adj" }]
+gloss.en = "unwilling to give or spend"
+
+[[concept]]
+id = "tl:happy"
+es = [{ lemma = "feliz", pos = "adj" }]
+en = [{ lemma = "happy", pos = "adj" }]
+gloss.es = "que siente alegría"
+gloss.en = "feeling pleasure or contentment"
+
+[[concept]]
+id = "tl:glad"
+es = [{ lemma = "contento", pos = "adj" }, { lemma = "alegre", pos = "adj" }]
+en = [{ lemma = "glad", pos = "adj" }, { lemma = "cheerful", pos = "adj" }]
+gloss.es = "que está satisfecho con algo"
+gloss.en = "pleased about something"
+
+[relations]
+claims = [
+  { id = 1, s = "tl:fast", p = "antonym_of", o = "tl:slow" },
+  { id = 2, s = "tl:express", p = "similar_to", o = "tl:fast" },
+  { id = 3, s = "tl:cold", p = "antonym_of", o = "tl:hot" },
+  { id = 4, s = "tl:aloof", p = "antonym_of", o = "tl:warm" },
+  { id = 5, s = "tl:generous", p = "antonym_of", o = "tl:stingy" },
+  { id = 6, s = "tl:glad", p = "similar_to", o = "tl:happy" },
+]

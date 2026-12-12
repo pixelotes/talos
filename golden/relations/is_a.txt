@@ -1,0 +1,110 @@
+# relations.is_a (docs/spec/knowledge.md, relations.is_a; 2.3, 2.4),
+# answered from the seed pack, the specification's fixture.
+#
+# Wording is Talos's: Spanish has no gender in the store, so a class is
+# named «de la clase «X»»; a derived answer gives its path as a chain.
+# Left out: past-tense and dated questions («¿era…?», "in 1990"), taught
+# claims (U1, U2) and confidence wording, which this increment does not
+# answer (docs/spec/knowledge.md, relations, "Built so far").
+
+Given: pack = knowledge/seed.toml
+
+# Direct: one claim.
+[es] U: ¿la guitarra es un instrumento de cuerda?
+     T: Sí.                                       → answered · relations.is_a · class=instrumento de cuerda subject=guitarra
+
+# Derived: the path.
+[es] U: ¿el violín es un instrumento musical?
+     T: Sí: violín › instrumento de cuerda › instrumento musical.
+                                                  → answered · relations.is_a · class=instrumento musical subject=violín
+                                                  → answered · relations.is_a · class=instrumento musical subject=violín
+                                                  → answered · relations.is_a · class=instrumento musical subject=violín
+
+# Contradicted, with the nearest true fact.
+[es] U: ¿las ballenas son peces?
+     T: No: «ballena» es de la clase «mamífero», no de la clase «pez».
+                                                  → answered · relations.is_a · class=pez subject=ballena
+
+# No opening «¿».
+[es] U: las ballenas son peces?
+     T: No: «ballena» es de la clase «mamífero», no de la clase «pez».
+                                                  → answered · relations.is_a · class=pez subject=ballena
+
+# A claim that held until a date.
+[es] U: ¿Plutón es un planeta?
+     T: Ya no: fue de la clase «planeta» hasta agosto de 2006. Ahora es de la clase «planeta enano».
+                                                  → answered · relations.is_a · class=planeta subject=Plutón
+
+# More than three links: first, second, last and the count.
+[es] U: ¿una guitarra eléctrica es un aparato?
+     T: Sí, en 4 pasos: guitarra eléctrica › guitarra › … › dispositivo.
+                                                  → answered · relations.is_a · class=dispositivo subject=guitarra eléctrica
+                                                  → answered · relations.is_a · class=dispositivo subject=guitarra eléctrica
+                                                  → answered · relations.is_a · class=dispositivo subject=guitarra eléctrica
+
+# Seven links: within the limit of twelve.
+[es] U: ¿la guitarra es una entidad?
+     T: Sí, en 7 pasos: guitarra › instrumento de cuerda › … › entidad.
+                                                  → answered · relations.is_a · class=entidad subject=guitarra
+                                                  → answered · relations.is_a · class=entidad subject=guitarra
+                                                  → answered · relations.is_a · class=entidad subject=guitarra
+
+# Nothing known: not turned into "no".
+[es] U: ¿la guitarra es un animal?
+     T: Nada de lo que sé dice que «guitarra» sea de la clase «animal». Sé que es de la clase «instrumento de cuerda».
+                                                  → unhandled · relations.is_a · class=animal subject=guitarra
+
+# «¿es X un Y?»
+[es] U: ¿es la flauta un instrumento de viento?
+     T: Sí.                                       → answered · relations.is_a · class=instrumento de viento subject=flauta
+
+# An unknown class is said; an unknown subject is not this skill's.
+[es] U: ¿la guitarra es un zorongo?
+     T: No conozco la palabra «zorongo».          → unhandled · relations.is_a · class=zorongo subject=guitarra
+
+[es] U: ¿Talos es un robot?
+     T: No lo sé.                                 → unhandled · unknown-fact
+
+# A statement, without the question mark, is not this intent.
+[es] U: las ballenas son peces
+     T: Puede ser. Yo eso ni lo afirmo ni lo niego.
+                                                  → deflected · assertion
+
+[en] U: is a guitar a string instrument?
+     T: Yes.                                      → answered · relations.is_a · class=string instrument subject=guitar
+
+[en] U: are violins musical instruments?
+     T: Yes: violin › string instrument › musical instrument.
+                                                  → answered · relations.is_a · class=musical instrument subject=violin
+                                                  → answered · relations.is_a · class=musical instrument subject=violin
+                                                  → answered · relations.is_a · class=musical instrument subject=violin
+
+[en] U: is a whale a fish?
+     T: No: "whale" is a mammal, not a fish.      → answered · relations.is_a · class=fish subject=whale
+
+[en] U: is Pluto a planet?
+     T: Not any more: it was counted as a planet until August 2006. Now it's a dwarf planet.
+                                                  → answered · relations.is_a · class=planet subject=Pluto
+
+[en] U: is Pluto a celestial body?
+     T: Yes: Pluto › dwarf planet › celestial body.
+                                                  → answered · relations.is_a · class=celestial body subject=Pluto
+                                                  → answered · relations.is_a · class=celestial body subject=Pluto
+                                                  → answered · relations.is_a · class=celestial body subject=Pluto
+
+[en] U: is a drum a string instrument?
+     T: Nothing I know says "drum" is a string instrument. I know it's a percussion instrument.
+                                                  → unhandled · relations.is_a · class=string instrument subject=drum
+
+[en] U: is a guitar a physical entity?
+     T: Yes, in 6 steps: guitar › string instrument › … › physical entity.
+                                                  → answered · relations.is_a · class=physical entity subject=guitar
+                                                  → answered · relations.is_a · class=physical entity subject=guitar
+                                                  → answered · relations.is_a · class=physical entity subject=guitar
+
+# A pronoun is not a word asked about.
+[en] U: is it a good idea?
+     T: That's not something I can advise on.     → unhandled · advice
+
+[en] U: is a guitar?
+     T: I don't know that.                        → unhandled · unknown-fact

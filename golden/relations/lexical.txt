@@ -1,0 +1,81 @@
+# relations.synonyms and relations.antonyms (docs/spec/knowledge.md,
+# relations), from a small fixture with WordNet's shape
+# (knowledge/test-lexicon.toml): synonyms are the other words of the
+# sense, then those of the senses it is similar to; antonyms are claims of
+# the sense, or of the head adjective a satellite is similar to. A sense is
+# chosen as 2.2 says, among the senses that have an answer.
+
+Given: pack = knowledge/test-lexicon.toml
+
+[es] U: sinónimos de rápido
+     T: Sinónimos de «rápido»: veloz, raudo y exprés.
+                                                  → answered · relations.synonyms · word=rápido
+
+[es] U: dime un sinónimo de feliz
+     T: Sinónimos de «feliz»: contento y alegre.  → answered · relations.synonyms · word=feliz
+
+# A word with no synonyms in its language.
+[es] U: sinónimos de generoso
+     T: Sinónimos de «generoso»: desprendido.     → answered · relations.synonyms · word=generoso
+
+[es] U: sinónimos de caluroso
+     T: Sinónimos de «caluroso»: caliente.        → answered · relations.synonyms · word=caluroso
+
+[es] U: sinónimos de lento
+     T: Sinónimos de «lento»: pausado.            → answered · relations.synonyms · word=lento
+
+[es] U: lo contrario de rápido
+     T: Lo contrario de «rápido»: lento.          → answered · relations.antonyms · word=rápido
+
+# A satellite's antonym is its head's.
+[es] U: antónimo de exprés
+     T: Lo contrario de «exprés»: lento.          → answered · relations.antonyms · word=exprés
+
+# Two senses with antonyms, tied in rank, and nothing to choose by:
+# asked, then remembered for the rest of the conversation.
+[es] U: ¿cuál es el antónimo de frío?
+     T: ¿Qué «frío»: de temperatura baja o que trata a los…?
+                                                  → asks · relations.antonyms · sense
+[es] U: el de temperatura
+     T: Lo contrario de «frío»: caliente.         → answered · relations.antonyms · sense=tl:cold word=frío
+[es] U: sinónimos de frío
+     T: Sinónimos de «frío»: helado.              → answered · relations.synonyms · word=frío
+
+# The antonym has no Spanish word: said, not translated.
+[es] U: antónimo de generoso
+     T: No conozco antónimos de «generoso» en español.
+                                                  → unhandled · relations.antonyms · word=generoso
+
+[es] U: sinónimos de zorongo
+     T: No conozco la palabra «zorongo».          → unhandled · relations.synonyms · word=zorongo
+
+[en] U: synonyms for fast
+     T: Synonyms for "fast": quick, speedy, express and nonstop.
+                                                  → answered · relations.synonyms · word=fast
+
+[en] U: another word for happy
+     T: Synonyms for "happy": glad and cheerful.  → answered · relations.synonyms · word=happy
+
+[en] U: what's the opposite of generous?
+     T: The opposite of "generous": stingy.       → answered · relations.antonyms · word=generous
+
+[en] U: opposite of slow
+     T: The opposite of "slow": fast.             → answered · relations.antonyms · word=slow
+
+[en] U: antonym of stingy
+     T: The opposite of "stingy": generous.       → answered · relations.antonyms · word=stingy
+
+[en] U: what's the opposite of happy?
+     T: I don't know an antonym for "happy" in English.
+                                                  → unhandled · relations.antonyms · word=happy
+
+# English ranks "cold" (temperature) first: no question.
+[en] U: synonyms for cold
+     T: Synonyms for "cold": chilly.              → answered · relations.synonyms · word=cold
+
+# Without a dictionary.
+Given: pack = none
+
+[en] U: synonyms for fast
+     T: I have no dictionary installed, so I can't answer that.
+                                                  → unhandled · relations.synonyms · word=fast

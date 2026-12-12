@@ -442,3 +442,21 @@
 {"id": "es-0446", "text": "libros de Carmen Laforet", "lang": "es", "intent": "entities.works", "slots": {"person": "Carmen Laforet", "property": "author"}, "tags": ["short"]}
 {"id": "es-0447", "text": "pelis de Icíar Bollaín", "lang": "es", "intent": "entities.works", "slots": {"person": "Icíar Bollaín", "property": "director"}, "tags": ["informal", "short"]}
 {"id": "es-0448", "text": "que peliculas ha dirigido fernando trueba", "lang": "es", "intent": "entities.works", "slots": {"person": "fernando trueba", "property": "director"}, "tags": ["no-accents"]}
+{"id": "es-0449", "text": "¿me das un sinónimo de enorme?", "lang": "es", "intent": "relations.synonyms", "slots": {"word": "enorme"}}
+{"id": "es-0450", "text": "sinonimos de cansado", "lang": "es", "intent": "relations.synonyms", "slots": {"word": "cansado"}, "tags": ["no-accents", "short"]}
+{"id": "es-0451", "text": "qué sinónimos hay para la palabra rápido", "lang": "es", "intent": "relations.synonyms", "slots": {"word": "rápido"}}
+{"id": "es-0452", "text": "Necesito otra palabra para decir bonito", "lang": "es", "intent": "relations.synonyms", "slots": {"word": "bonito"}, "tags": ["indirect"]}
+{"id": "es-0453", "text": "un sinónimo de alegría", "lang": "es", "intent": "relations.synonyms", "slots": {"word": "alegría"}, "tags": ["short"]}
+{"id": "es-0454", "text": "dime palabras que signifiquen lo mismo que hablar", "lang": "es", "intent": "relations.synonyms", "slots": {"word": "hablar"}}
+{"id": "es-0455", "text": "¿conoces sinónimos de tristeza?", "lang": "es", "intent": "relations.synonyms", "slots": {"word": "tristeza"}}
+{"id": "es-0456", "text": "sinónimos de la palabra listo", "lang": "es", "intent": "relations.synonyms", "slots": {"word": "listo"}}
+{"id": "es-0457", "text": "¿qué antónimo tiene oscuro?", "lang": "es", "intent": "relations.antonyms", "slots": {"word": "oscuro"}}
+{"id": "es-0458", "text": "lo contrario de aburrido", "lang": "es", "intent": "relations.antonyms", "slots": {"word": "aburrido"}, "tags": ["short"]}
+{"id": "es-0459", "text": "antonimo de fuerte", "lang": "es", "intent": "relations.antonyms", "slots": {"word": "fuerte"}, "tags": ["no-accents", "short"]}
+{"id": "es-0460", "text": "¿cuál sería lo opuesto de mojado?", "lang": "es", "intent": "relations.antonyms", "slots": {"word": "mojado"}}
+{"id": "es-0461", "text": "dime un antónimo para ancho", "lang": "es", "intent": "relations.antonyms", "slots": {"word": "ancho"}}
+{"id": "es-0462", "text": "¿Qué palabra es la contraria de tímido?", "lang": "es", "intent": "relations.antonyms", "slots": {"word": "tímido"}}
+{"id": "es-0463", "text": "Antónimos de la palabra amable", "lang": "es", "intent": "relations.antonyms", "slots": {"word": "amable"}}
+{"id": "es-0464", "text": "y lo contrario de cerca?", "lang": "es", "intent": "relations.antonyms", "slots": {"word": "cerca"}, "tags": ["informal"]}
+{"id": "es-0465", "text": "¿qué novelas escribió Almudena Grandes?", "lang": "es", "intent": "entities.works", "slots": {"person": "Almudena Grandes", "property": "author"}}
+{"id": "es-0466", "text": "dime algunas películas de Pedro Almodóvar", "lang": "es", "intent": "entities.works", "slots": {"person": "Pedro Almodóvar", "property": "director"}}

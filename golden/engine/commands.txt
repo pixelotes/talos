@@ -119,6 +119,7 @@ Given: hint = en
         · roll dice, flip coins, pick among options and give random numbers (/roll, /coin, /pick, /number)
         · give a saying or a fortune (/fortune)
         · tell you what a word means (/define)
+        · tell you kinds, parts, synonyms and antonyms, and whether something is a kind of another (/kinds, /parts, /synonyms, /antonyms)
         · learn your own phrases for what I can already do
         · translate words and set phrases between Spanish and English (/translate)
         · tell you what Wikipedia says about something or someone (/wiki)

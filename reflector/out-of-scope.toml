@@ -11,10 +11,12 @@
 #
 # - requests to write or invent text (poems, letters, jokes, summaries);
 # - open questions about the world, opinions, advice;
-# - requests for skills not built yet: relations (is it a kind of, what
-#   it has, what it causes, what Talos knows about it), teaching facts,
-#   weather, timers and reminders, devices (definitions, word
-#   translation, taught phrases and forgetting them are skills since v0.3);
+# - requests for skills not built yet: relations other than kinds, parts,
+#   is-a, synonyms and antonyms (what it causes, what Talos knows about
+#   it), teaching facts, weather, timers and reminders, devices
+#   (definitions, word translation, taught phrases and forgetting them are
+#   skills since v0.3; kinds, parts, is-a, synonyms and antonyms since
+#   v0.8);
 # - statements about the user or the world;
 # - near misses: phrases that share words with an intent and mean something
 #   else ("el tiempo vuela", "time to go to bed"), and what lies just past
@@ -53,11 +55,14 @@ es = [
     "cómo se llama la capital de italia", "quién es el mejor futbolista del mundo", "qué día murió cervantes",
     "cuándo fue la revolución francesa", "por qué llueve", "cómo se aprende a programar", "qué estudio en la universidad",
 
-    # Habilidades que aún no existen: relaciones entre conceptos, enseñar
-    # datos, el tiempo que hace, avisos, aparatos, juegos y predicciones; y
-    # cuentas que la calculadora no hace.
-    "un perro es un animal?", "qué tipos de árboles hay",
-    "de qué partes se compone un coche", "una ballena es un pez?",
+    # Cerca de `relations` sin serlo: opiniones, afirmaciones sobre clases
+    # y frases hechas con «contrario», «tipo» o «parte».
+    "al contrario, me encanta", "todo lo contrario", "yo pienso justo lo contrario", "de lo contrario me enfado",
+    "es un tipo majo", "menudo tipo más raro", "por mi parte vale", "parte de culpa es mía",
+    "el perro es un animal fiel", "las ballenas son enormes", "un gato es un gato", "la vida es un sueño",
+    # Habilidades que aún no existen: enseñar datos, el tiempo que hace,
+    # avisos, aparatos, juegos y predicciones; y cuentas que la calculadora
+    # no hace.
     "aprende que mi gato se llama bigotes", "recuerda que el agua hierve a 100 grados",
     "qué tiempo hace hoy", "va a llover mañana",
     "qué tiempo hará el sábado", "hace frío fuera?", "avísame en 10 minutos", "pon una alarma a las 7",
@@ -112,7 +117,7 @@ es = [
     "mañana es otro día", "fecha de caducidad", "la fecha del examen", "guarda la fecha", "tiramos los dados del destino",
     "dados de jamón", "una moneda de oro", "monedas antiguas", "número de cuenta", "el número de mi casa",
     "números rojos", "cuenta hasta diez", "cuéntame algo", "cuéntame qué tal tu día", "cuéntame tu vida",
-    "elige tú la música", "dime algo bonito", "dime que me quieres", "dime algo en inglés", "dime un sinónimo de feliz",
+    "elige tú la música", "dime algo bonito", "dime que me quieres", "dime algo en inglés",
     "dime una palabra que rime con amor", "dime un color", "dime un animal", "dime un país", "dime una capital de europa",
     "convierte esta foto en blanco y negro", "pasa esto a mayúsculas", "calcula la ruta a casa",
     "calcula mis impuestos", "cuál es mi signo del zodiaco", "en qué año nació picasso", "en qué año llegó el hombre a la luna",
@@ -323,11 +328,14 @@ en = [
     "who is the best footballer in the world", "when did shakespeare die", "when was the french revolution",
     "why does it rain", "how do i learn to code", "what should i study at university",
 
-    # Skills not built yet: relations between concepts, teaching facts,
-    # weather, reminders, devices, games and predictions; and sums the
-    # calculator does not do.
-    "is a dog an animal",
-    "what kinds of trees are there", "what are the parts of a car",     "is a whale a fish", "learn that my cat is called whiskers", "remember that water boils at 100 degrees",
+    # Near `relations` without being it: opinions, statements about classes
+    # and set phrases with "opposite", "kind" or "part".
+    "on the contrary, I love it", "quite the opposite really", "opposites attract", "kind of tired today",
+    "he's a nice kind of guy", "for my part it's fine", "part of me agrees", "that's part of life",
+    "a dog is a loyal animal", "whales are huge", "life is a dream", "a deal is a deal",
+    # Skills not built yet: teaching facts, weather, reminders, devices,
+    # games and predictions; and sums the calculator does not do.
+    "learn that my cat is called whiskers", "remember that water boils at 100 degrees",
     "what's the weather like today", "will it rain tomorrow", "what's the weather on saturday", "is it cold outside",
     "remind me in 10 minutes", "set an alarm for 7", "set a timer for 5 minutes", "remind me to buy milk",
     "wake me up at 8", "play some music", "call mom", "send a text to john", "turn off the lights",
@@ -368,7 +376,7 @@ en = [
     "save the date", "a date with destiny", "first date tips", "i have a date tonight", "gold coin", "old coins",
     "account number", "my house number", "in the red", "count to ten", "tell me something", "tell me about your day",
     "tell me your life story", "you choose the music", "say something nice", "say you love me", "say something in spanish",
-    "give me a synonym for happy", "give me a word that rhymes with love", "name a color", "name an animal",
+    "give me a word that rhymes with love", "name a color", "name an animal",
     "name a country", "name a european capital", "convert this photo to black and white", "make this uppercase",
     "calculate the route home", "calculate my taxes", "what's my star sign", "what year was picasso born",
     "what year did man land on the moon", "what was the best year of your life", "what's the weather in boston",

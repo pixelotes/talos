@@ -57,6 +57,8 @@ batteries all use them. Adding or renaming one is a change to this file first.
 | `relations.causes` | what X causes, or why X happens |
 | `relations.about` | everything Talos knows about X |
 | `relations.provenance` | how sure Talos is, or where it learned something |
+| `relations.synonyms` | other words for a word |
+| `relations.antonyms` | the opposite of a word |
 | `teach.assert` | to teach a fact |
 | `teach.forget` | to retract a fact |
 | `teach.list` | to see what has been taught |

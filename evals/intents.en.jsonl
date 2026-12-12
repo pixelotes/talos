@@ -442,3 +442,21 @@
 {"id": "en-0446", "text": "books by Octavia Butler", "lang": "en", "intent": "entities.works", "slots": {"person": "Octavia Butler", "property": "author"}, "tags": ["short"]}
 {"id": "en-0447", "text": "Jane Campion's films", "lang": "en", "intent": "entities.works", "slots": {"person": "Jane Campion", "property": "director"}, "tags": ["short"]}
 {"id": "en-0448", "text": "what has Kazuo Ishiguro written", "lang": "en", "intent": "entities.works", "slots": {"person": "Kazuo Ishiguro", "property": "author"}}
+{"id": "en-0449", "text": "can you give me a synonym for enormous?", "lang": "en", "intent": "relations.synonyms", "slots": {"word": "enormous"}}
+{"id": "en-0450", "text": "synonyms tired", "lang": "en", "intent": "relations.synonyms", "slots": {"word": "tired"}, "tags": ["short", "informal"]}
+{"id": "en-0451", "text": "what synonyms are there for the word quick", "lang": "en", "intent": "relations.synonyms", "slots": {"word": "quick"}}
+{"id": "en-0452", "text": "I need another word for pretty", "lang": "en", "intent": "relations.synonyms", "slots": {"word": "pretty"}, "tags": ["indirect"]}
+{"id": "en-0453", "text": "a synonym of joy", "lang": "en", "intent": "relations.synonyms", "slots": {"word": "joy"}, "tags": ["short"]}
+{"id": "en-0454", "text": "list words that mean the same as speak", "lang": "en", "intent": "relations.synonyms", "slots": {"word": "speak"}}
+{"id": "en-0455", "text": "Do you know any synonyms of sadness?", "lang": "en", "intent": "relations.synonyms", "slots": {"word": "sadness"}}
+{"id": "en-0456", "text": "Synonyms for the word smart", "lang": "en", "intent": "relations.synonyms", "slots": {"word": "smart"}}
+{"id": "en-0457", "text": "what antonym does dark have?", "lang": "en", "intent": "relations.antonyms", "slots": {"word": "dark"}}
+{"id": "en-0458", "text": "the opposite of boring", "lang": "en", "intent": "relations.antonyms", "slots": {"word": "boring"}, "tags": ["short"]}
+{"id": "en-0459", "text": "antonym strong", "lang": "en", "intent": "relations.antonyms", "slots": {"word": "strong"}, "tags": ["short", "informal"]}
+{"id": "en-0460", "text": "what would be the opposite of wet?", "lang": "en", "intent": "relations.antonyms", "slots": {"word": "wet"}}
+{"id": "en-0461", "text": "give me an antonym for wide", "lang": "en", "intent": "relations.antonyms", "slots": {"word": "wide"}}
+{"id": "en-0462", "text": "Which word is the opposite of shy?", "lang": "en", "intent": "relations.antonyms", "slots": {"word": "shy"}}
+{"id": "en-0463", "text": "Antonyms of the word kind", "lang": "en", "intent": "relations.antonyms", "slots": {"word": "kind"}}
+{"id": "en-0464", "text": "and the opposite of near?", "lang": "en", "intent": "relations.antonyms", "slots": {"word": "near"}, "tags": ["informal"]}
+{"id": "en-0465", "text": "which novels did Toni Morrison write?", "lang": "en", "intent": "entities.works", "slots": {"person": "Toni Morrison", "property": "author"}}
+{"id": "en-0466", "text": "list some films by Akira Kurosawa", "lang": "en", "intent": "entities.works", "slots": {"person": "Akira Kurosawa", "property": "director"}}

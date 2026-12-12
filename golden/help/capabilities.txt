@@ -19,6 +19,7 @@
         · tirar dados y monedas, elegir entre opciones y dar números al azar (/dado, /moneda, /elige, /numero)
         · decir un refrán o una frase de la suerte (/refran)
         · decirte qué significa una palabra (/definir)
+        · decirte tipos, partes, sinónimos y antónimos, y si algo es un tipo de otra cosa (/tipos, /partes, /sinonimos, /antonimos)
         · aprender tus propias frases para lo que ya sé hacer
         · traducir palabras y frases hechas entre español e inglés (/traduce)
         · contarte lo que dice Wikipedia sobre algo o alguien (/wiki)
@@ -37,6 +38,7 @@
         · roll dice, flip coins, pick among options and give random numbers (/roll, /coin, /pick, /number)
         · give a saying or a fortune (/fortune)
         · tell you what a word means (/define)
+        · tell you kinds, parts, synonyms and antonyms, and whether something is a kind of another (/kinds, /parts, /synonyms, /antonyms)
         · learn your own phrases for what I can already do
         · translate words and set phrases between Spanish and English (/translate)
         · tell you what Wikipedia says about something or someone (/wiki)
