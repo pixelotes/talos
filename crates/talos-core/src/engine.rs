@@ -626,6 +626,8 @@ impl Engine {
         let UserData {
             preferences,
             corrections,
+            lists,
+            notes,
         } = self.user().clone();
         let cx = Context::new(
             turn.now,
@@ -635,7 +637,8 @@ impl Engine {
             &preferences,
             &self.manifests,
         )
-        .with_engine(self, &corrections);
+        .with_engine(self, &corrections)
+        .with_lists(&lists, &notes);
         #[cfg(feature = "knowledge")]
         let cx = match &self.knowledge {
             Some(knowledge) => cx.with_knowledge(knowledge),
@@ -763,7 +766,7 @@ impl Engine {
         trace.note("random", || format!("{} draws", random.draws()));
         let mut handled = handled;
         if !handled.changes.is_empty() {
-            self.remember(&std::mem::take(&mut handled.changes), &mut trace);
+            self.remember(&std::mem::take(&mut handled.changes), turn.now, &mut trace);
         }
         if !handled.memos.is_empty() {
             let memos = std::mem::take(&mut handled.memos);
@@ -845,7 +848,7 @@ impl Engine {
     /// Applies the changes to the user's data a turn asked for (preferences,
     /// taught phrases) and saves them, unless they change nothing: then
     /// nothing is written (DESIGN.md section 7).
-    fn remember(&self, changes: &[Change], trace: &mut Tracer) {
+    fn remember(&self, changes: &[Change], now: Timestamp, trace: &mut Tracer) {
         let mut user = self.user();
         let mut data = user.clone();
         for change in changes {
@@ -857,6 +860,7 @@ impl Engine {
                 Change::Untaught(key) => {
                     data.uncorrect(key);
                 }
+                Change::List(change) => data.apply_list(change, now.unix_seconds),
             }
         }
         if *user == data {

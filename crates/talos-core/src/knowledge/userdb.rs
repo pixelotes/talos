@@ -1,6 +1,6 @@
 //! `user.db`: the preferences and the user-correction table, kept in the
 //! user's SQLite store from v0.3 on (DESIGN.md section 7), next to what the
-//! user teaches.
+//! user teaches; and the user's lists and notes from v0.8 on (ADR 0020).
 //!
 //! The guarantees of the `user.toml` it replaces hold:
 //!
@@ -25,10 +25,12 @@ use std::path::{Path, PathBuf};
 
 use rusqlite::{Connection, OpenFlags, params};
 
-use super::schema::{self, DbKind, SCHEMA_VERSION, sql_error};
+use super::schema::{self, DbKind, SCHEMA_VERSION, USER_SCHEMA_VERSION, sql_error};
 use crate::Error;
 use crate::skill::{Preferences, Units};
-use crate::user::{Correction, FILE_NAME as TOML_NAME, FileStore, UserData, UserStore};
+use crate::user::{
+    Correction, FILE_NAME as TOML_NAME, FileStore, Item, List, Note, UserData, UserStore,
+};
 
 /// The file's name inside the data directory.
 pub const FILE_NAME: &str = "user.db";
@@ -98,7 +100,14 @@ impl UserDb {
                 "schema version {version} is newer than {SCHEMA_VERSION}, the one this Talos knows"
             )));
         }
-        let conn = if version < SCHEMA_VERSION {
+        let user = schema::user_version(&conn, "main").map_err(|e| self.error(&e))?;
+        if user > USER_SCHEMA_VERSION {
+            return Err(self.error(&format!(
+                "user schema version {user} is newer than {USER_SCHEMA_VERSION}, the one this \
+                 Talos knows"
+            )));
+        }
+        let conn = if version < SCHEMA_VERSION || user < USER_SCHEMA_VERSION {
             drop(conn);
             self.open_writable()?
         } else {
@@ -158,7 +167,7 @@ fn read_data(conn: &Connection) -> Result<UserData, Error> {
     }
     let mut data = UserData {
         preferences,
-        corrections: Vec::new(),
+        ..UserData::default()
     };
     let mut corrections = conn
         .prepare("SELECT id, phrase, intent FROM correction ORDER BY id")
@@ -179,6 +188,47 @@ fn read_data(conn: &Connection) -> Result<UserData, Error> {
             .map_err(|e| sql_error(&e))?;
         data.correct(Correction::new(&phrase, intent, values));
     }
+    let mut lists = conn
+        .prepare("SELECT id, name, created_at FROM list ORDER BY id")
+        .map_err(|e| sql_error(&e))?;
+    let mut items = conn
+        .prepare("SELECT text, added_at FROM list_item WHERE list_id = ?1 ORDER BY rowid")
+        .map_err(|e| sql_error(&e))?;
+    let rows: Vec<(i64, String, i64)> = lists
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))
+        .map_err(|e| sql_error(&e))?
+        .collect::<Result<_, _>>()
+        .map_err(|e| sql_error(&e))?;
+    for (id, name, created_at) in rows {
+        let items: Vec<Item> = items
+            .query_map([id], |row| {
+                Ok(Item {
+                    text: row.get(0)?,
+                    added_at: row.get(1)?,
+                })
+            })
+            .map_err(|e| sql_error(&e))?
+            .collect::<Result<_, _>>()
+            .map_err(|e| sql_error(&e))?;
+        data.lists.push(List {
+            name,
+            created_at,
+            items,
+        });
+    }
+    let mut notes = conn
+        .prepare("SELECT text, added_at FROM note ORDER BY id")
+        .map_err(|e| sql_error(&e))?;
+    data.notes = notes
+        .query_map([], |row| {
+            Ok(Note {
+                text: row.get(0)?,
+                added_at: row.get(1)?,
+            })
+        })
+        .map_err(|e| sql_error(&e))?
+        .collect::<Result<_, _>>()
+        .map_err(|e| sql_error(&e))?;
     Ok(data)
 }
 
@@ -186,7 +236,8 @@ fn read_data(conn: &Connection) -> Result<UserData, Error> {
 fn write_data(conn: &mut Connection, data: &UserData) -> Result<(), Error> {
     let tx = conn.transaction().map_err(|e| sql_error(&e))?;
     tx.execute_batch(
-        "DELETE FROM correction_slot; DELETE FROM correction; DELETE FROM preference;",
+        "DELETE FROM correction_slot; DELETE FROM correction; DELETE FROM preference; \
+         DELETE FROM list_item; DELETE FROM list; DELETE FROM note;",
     )
     .map_err(|e| sql_error(&e))?;
     let p = &data.preferences;
@@ -219,6 +270,29 @@ fn write_data(conn: &mut Connection, data: &UserData) -> Result<(), Error> {
             .map_err(|e| sql_error(&e))?;
         }
     }
+    for (i, list) in data.lists.iter().enumerate() {
+        let id = i64::try_from(i + 1).unwrap_or(i64::MAX);
+        tx.execute(
+            "INSERT INTO list (id, name, name_key, created_at) VALUES (?1, ?2, ?3, ?4)",
+            params![id, list.name, List::key(&list.name), list.created_at],
+        )
+        .map_err(|e| sql_error(&e))?;
+        for item in &list.items {
+            tx.execute(
+                "INSERT INTO list_item (list_id, text, text_key, added_at) VALUES (?1, ?2, ?3, ?4)",
+                params![id, item.text, List::key(&item.text), item.added_at],
+            )
+            .map_err(|e| sql_error(&e))?;
+        }
+    }
+    for (i, note) in data.notes.iter().enumerate() {
+        let id = i64::try_from(i + 1).unwrap_or(i64::MAX);
+        tx.execute(
+            "INSERT INTO note (id, text, added_at) VALUES (?1, ?2, ?3)",
+            params![id, note.text, note.added_at],
+        )
+        .map_err(|e| sql_error(&e))?;
+    }
     tx.commit().map_err(|e| sql_error(&e))
 }
 
@@ -239,6 +313,7 @@ impl UserStore for UserDb {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::user::ListChange;
 
     fn temp(name: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!("talos-userdb-{name}-{}", std::process::id()));
@@ -252,8 +327,19 @@ mod tests {
                 .with_name("Dr. \"Sam\" O'Neil")
                 .with_place("Nueva York")
                 .with_units(Units::Imperial),
-            corrections: Vec::new(),
+            ..UserData::default()
         };
+        data.apply_list(
+            &ListChange::Add {
+                list: "Compra".to_owned(),
+                items: vec!["leche".to_owned(), "pan \"bueno\"".to_owned()],
+            },
+            1_800_000_000,
+        );
+        data.apply_list(
+            &ListChange::Note("llamar a Eva\nmañana".to_owned()),
+            1_800_000_100,
+        );
         data.correct(Correction::new("¡Tira!", "random.dice", BTreeMap::new()));
         data.correct(Correction::new(
             "la de Tokio",
@@ -346,6 +432,71 @@ mod tests {
         }
         let error = store.load().unwrap_err();
         assert!(error.to_string().contains("newer"), "{error}");
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    /// A `user.db` written by Talos 0.7.1 (name Ana, place Sevilla, «tira»
+    /// taught): read as it was, brought to the user schema's version 2 once,
+    /// and then holds lists and notes.
+    #[test]
+    fn a_v071_user_db_is_migrated_forward() {
+        let dir = temp("v071");
+        fs::create_dir_all(&dir).unwrap();
+        let store = UserDb::in_dir(&dir);
+        let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/user-v0.7.1.db");
+        fs::copy(&fixture, store.path()).unwrap();
+        let data = store.load().unwrap();
+        assert_eq!(data.preferences.name(), Some("Ana"));
+        assert_eq!(data.preferences.place(), Some("Sevilla"));
+        assert_eq!(data.corrections.len(), 1);
+        assert!(data.lists.is_empty() && data.notes.is_empty());
+        {
+            let conn = Connection::open(store.path()).unwrap();
+            assert_eq!(schema::version(&conn, "main").unwrap(), SCHEMA_VERSION);
+            assert_eq!(
+                schema::user_version(&conn, "main").unwrap(),
+                USER_SCHEMA_VERSION
+            );
+        }
+        // Migrated once: later reads write nothing.
+        let before = fs::read(store.path()).unwrap();
+        assert_eq!(store.load().unwrap(), data);
+        assert_eq!(fs::read(store.path()).unwrap(), before);
+        // And it keeps lists and notes, beside what was there.
+        let mut more = data.clone();
+        more.apply_list(
+            &ListChange::Add {
+                list: "compra".to_owned(),
+                items: vec!["leche".to_owned()],
+            },
+            1_800_000_000,
+        );
+        more.apply_list(
+            &ListChange::Note("comprar sellos".to_owned()),
+            1_800_000_000,
+        );
+        store.save(&more).unwrap();
+        assert_eq!(store.load().unwrap(), more);
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_newer_user_schema_is_refused_and_kept() {
+        let dir = temp("newer-user");
+        let store = UserDb::in_dir(&dir);
+        store.save(&sample()).unwrap();
+        {
+            let conn = Connection::open(store.path()).unwrap();
+            conn.execute(
+                "UPDATE meta SET value = '99' WHERE key = 'user_schema_version'",
+                [],
+            )
+            .unwrap();
+        }
+        let before = fs::read(store.path()).unwrap();
+        let error = store.load().unwrap_err();
+        assert!(error.to_string().contains("newer"), "{error}");
+        assert_eq!(fs::read(store.path()).unwrap(), before);
         let _ = fs::remove_dir_all(&dir);
     }
 }

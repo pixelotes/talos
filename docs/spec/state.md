@@ -1,4 +1,4 @@
-# State: `timezones` and `preferences`
+# State: `timezones`, `preferences`, `lists` and `notes`
 
 Format as in [README.md](README.md); cross-cutting behaviour (language, slot
 phrasings, open questions, cancellation, refusals) as in
@@ -1064,6 +1064,147 @@ Given: stored units = imperial.
 ```
 
 ---
+
+## lists (v0.8)
+
+The user's lists, kept with the preferences in `user.db` (ADR 0020) and,
+like them, one set per installation: every conversation reads and writes
+the same lists. Offline; no network.
+
+**What a list is.** A name and its items, oldest first. A list exists while
+it has items: emptying it, or removing its last item, removes it. Names and
+items are compared in their key form (lower case, no accents, no
+punctuation at either end): «Leche.» and «leche» are one item, «Compra» and
+«compra» one list. They are kept and read back as first written.
+
+**Which list.** The one named («la lista de la compra» is `compra`, «la
+lista de regalos» `regalos`, "the to-do list" `to-do`, "my packing list"
+`packing`). With none named: the only list there is; otherwise the default
+of the turn's language, `compra` / `shopping`, or the other language's
+default when only that one exists. The reply always names the list it used.
+
+**Items.** A request may carry several, split on commas, semicolons, «y»,
+«e», "and" and "&" («leche, pan y huevos»). A definite article in front is
+dropped («quita *la* leche» is «leche»); an indefinite one is kept («un kilo
+de harina»). An item with «y» inside it ("sal y pimienta") is read as two.
+
+**Caps** (stated, and said when hit): 50 lists, 200 items a list, 120
+characters an item; a request over a cap changes nothing and says which cap
+it met. A list is read back up to 20 items, then «y N más» / "and N more".
+
+**Writes.** Each change is applied after the answer, in one transaction
+with the rest of the user's data; a turn that changes nothing (a duplicate,
+an item that is not there, a list read, a "no") writes nothing. A
+classifier's guess never writes: only a rule does (`lists.add`,
+`lists.remove` and `lists.clear` are side-effecting, DESIGN.md section 11).
+When `user.db` cannot be written, the change is kept for the run, as a
+preference is.
+
+### lists.add
+
+**Recognises** — «apunta/añade/pon/mete X en/a la lista (de Y)», «añade a la
+lista de la compra: X», «pon X en la compra»; "add/put X to/on the (Y)
+list", "add to my shopping list: X". Nothing named («apunta en la lista»)
+asks «¿Qué apunto en la lista?».
+
+**Slots** — `items` (term, required), `list` (term).
+
+**Behaviour** — new items are added; items already there are said
+(«Leche ya estaba.»), and when all are, nothing is written. Answered.
+
+```text
+[es] U: apunta leche, pan y huevos en la lista de la compra
+     T: Apuntado en la lista «compra»: leche, pan y huevos.
+[es] U: añade la leche y tomates a la lista
+     T: Apuntado en la lista «compra»: tomates. Leche ya estaba.
+[en] U: add a scarf to the gift list
+     T: Added to the gift list: a scarf.
+```
+
+### lists.remove
+
+**Recognises** — «quita/borra/elimina/saca/tacha X de la lista (de Y)», «… de
+la compra»; "remove/delete/take/cross X from/off the (Y) list".
+
+**Behaviour** — items there are removed; those not there are said
+(«Café no estaba.»); a list that does not exist is said («No tienes ninguna
+lista «tareas».»). All answered.
+
+### lists.show
+
+**Recognises** — «¿qué hay en la lista (de Y)?», «léeme la lista», «¿qué
+tengo que comprar?»; "what's on my (Y) list?", "read me the list", "what do
+I need to buy?".
+
+**Behaviour** — «En la lista «compra» hay 4 cosas: leche, pan, huevos y
+tomates.»; an empty or missing list is «La lista «compra» está vacía.».
+
+### lists.clear
+
+**Recognises** — «vacía/borra/limpia la lista (de Y)», «borra todo de la
+lista»; "clear/empty/delete the (Y) list", "remove everything from the
+list".
+
+**Behaviour** — always asks first, as a yes/no (conversation.md 3.3):
+«¿Vacío la lista «compra»? Tiene 4 cosas.»; yes empties it («Hecho: la lista
+«compra» está vacía.»), no leaves it («Vale, la lista se queda como
+estaba.»).
+
+### lists.which
+
+**Recognises** — «¿qué listas tengo?», «¿cuántas listas tengo?»; "what lists
+do I have?".
+
+**Behaviour** — «Tienes 2 listas: «compra» (3 cosas) y «regalos» (1 cosa).»;
+none: «No tienes ninguna lista. Prueba con «apunta leche en la lista de la
+compra».».
+
+## notes (v0.8)
+
+Short notes, kept with the lists (ADR 0020), verbatim as typed (the closing
+punctuation the reading of a message drops aside), read back newest first
+and numbered, so that «borra la nota 2» names the second of that reading.
+Caps: 200 notes, 500 characters a note; read back up to 20, then «y N
+más». Writes as for lists: a guess never writes, a turn that changes
+nothing writes nothing.
+
+### notes.add
+
+**Recognises** — «toma nota: X», «toma nota de que X», «nota: X», «apunta una
+nota: X», «anota en mis notas X»; "take a note: X", "make a note that X",
+"note to self: X". Without «nota» / "note" it is not this intent («apunta X»
+is `lists`' or `preferences`'). «toma nota» alone asks «¿Qué anoto?».
+«toma nota: …», "take note: …" and "note that …" are also `teach.assert`'s
+cues (knowledge.md): once that intent is built, a statement of a shape it
+reads («toma nota: las castañuelas son instrumentos de percusión») will be
+taught, not noted; until then it is a note.
+
+```text
+[es] U: toma nota: llamar al fontanero el lunes
+     T: Anotado: «llamar al fontanero el lunes».
+```
+
+### notes.show
+
+**Recognises** — «¿qué notas tengo?», «léeme mis notas», «mis notas»; "read
+my notes", "what notes do I have?".
+
+```text
+[es] U: ¿qué notas tengo?
+     T: Tienes 2 notas, de la más reciente a la más antigua: 1) el código del portal es 4512; 2) llamar al fontanero el lunes.
+```
+
+### notes.remove
+
+**Recognises** — «borra la nota 2», «elimina la nota número dos», «borra la
+última nota» (note 1), «borra todas mis notas»; "delete note 2", "delete the
+last note", "delete all my notes". «borra la nota» asks which number.
+
+**Slots** — `number` (number), `pick` (internal: `all`, `last`), `confirm`.
+
+**Behaviour** — one note is removed at once and named («Borrada la nota 2:
+«…».»); a number with no note is said («No hay nota 7: tienes 2 notas.»);
+all of them asks first, as a yes/no.
 
 ## Assumptions made where the design is silent
 

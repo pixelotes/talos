@@ -1,0 +1,241 @@
+# notes: short notes the user dictates, kept verbatim in user.db and shared
+# by every conversation (docs/spec/state.md, notes; ADR 0020). Read back
+# newest first and numbered; removed by that number, or all at once after
+# a yes.
+#
+# Patterns match the match form (lower case, no accents); the note's text
+# is captured as typed. A note needs the word «nota» / "note": «apunta X»
+# alone is `lists`' or `preferences`'.
+#
+# Slots:
+# - `text` (notes.add): the note, verbatim; asked for when missing.
+# - `number` (notes.remove): which note, as read back (1 is the newest).
+# - `pick` (internal, notes.remove): `all` for "all my notes", `last` for
+#   "the last note" (note 1).
+# - `confirm`: the yes/no to deleting every note.
+#
+# `notes.remove` (77) sits above `preferences.forget` (74), whose «borra mis X»
+# would take «borra mis notas». `notes.add` and `notes.remove` change something: the classifier never
+# dispatches them alone (talos_core::classifier::SIDE_EFFECTS), and the
+# handler declines a guess: only a rule writes.
+
+[skill]
+id = "notes"
+summary.es = "notas: apunta lo que me digas y te lo leo"
+summary.en = "notes: jot down what you tell me and read it back"
+names.es = ["notas"]
+names.en = ["notes"]
+help.es = ["toma nota: llamar al fontanero el lunes", "¿qué notas tengo?", "borra la nota 2"]
+help.en = ["take a note: call the plumber on Monday", "read my notes", "delete note 2"]
+capabilities = []
+
+# ---------------------------------------------------------------- add
+
+[[intent]]
+id = "notes.add"
+priority = 66
+courtesy = false
+
+  [intent.examples]
+  es = ["toma nota: llamar al fontanero el lunes", "toma nota de que el wifi es Casa2024", "apunta una nota: comprar sellos",
+    "nota: la reunión es a las cinco", "anota en mis notas que Pedro vuelve el jueves", "crea una nota: revisar el seguro del coche",
+    "tómame nota: cita con el dentista el 3 de abril", "haz una nota: devolver el libro a Marta", "guarda una nota: el código del portal es 4512",
+    "toma nota, el taller cierra a las 7", "apúntame una nota: regar las plantas", "nueva nota: pedir presupuesto de la cocina",
+    "anota una nota: llamar a mamá", "toma una nota: renovar el pasaporte", "nota para mí: sacar la basura el martes",
+    "apunta en notas que la llave está en el cajón", "añade una nota: el vuelo sale de la T4", "escribe una nota: pagar el gimnasio"]
+  en = ["take a note: call the plumber on Monday", "note that the wifi password is Home2024", "make a note: buy stamps",
+    "note: the meeting is at five", "add a note that Pete is back on Thursday", "create a note: check the car insurance",
+    "jot down a note: dentist appointment on 3 April", "make a note to return the book to Mary", "save a note: the door code is 4512",
+    "take a note, the garage closes at 7", "write a note: water the plants", "new note: get a quote for the kitchen",
+    "note to self: call mum", "take a note: renew the passport", "note to self: take the bins out on Tuesday",
+    "add to my notes that the key is in the drawer", "add a note: the flight leaves from Terminal 4", "write down a note: pay the gym"]
+
+  [[intent.slot]]
+  name = "text"
+  type = "term"
+  required = true
+
+  [[intent.slot]]
+  name = "confirm"
+  type = "confirm"
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:(?:toma|tomame|apunta|apuntame|anota|anotame|crea|creame|guarda|guardame|haz|hazme|anade|escribe|escribeme)\s+(?:una\s+)?nota|nueva\s+nota|nota(?:\s+para\s+mi)?)(?:\s+de\s+que|\s+que)?\s*[:,]?\s+(?<text>.+)$'''
+
+  # Nothing to note yet: asked.
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:(?:toma|tomame|apunta|apuntame|anota|anotame|crea|creame|haz|hazme|escribe|escribeme)\s+(?:una\s+)?nota|nueva\s+nota)[\s.!:]*$'''
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:please\s+)?(?:(?:take|make|write(?:\s+down)?|jot\s+down|create)\s+(?:a\s+)?note|new\s+note)[\s.!:]*$'''
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:apunta|anota|guarda|escribe)(?:me)?\s+en\s+(?:mis\s+|las\s+)?notas(?:\s+que)?\s*:?\s+(?<text>.+)$'''
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:please\s+)?(?:(?:take|make|write(?:\s+down)?|jot\s+down|add|create|save)\s+(?:a\s+)?note|new\s+note|note(?:\s+to\s+self)?)(?:\s+that|\s+to)?\s*[:,]?\s+(?<text>.+)$'''
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:please\s+)?(?:add|write|put)\s+(?:to|in)\s+(?:my\s+|the\s+)?notes(?:\s+that)?\s*:?\s+(?<text>.+)$'''
+
+# ---------------------------------------------------------------- show
+
+[[intent]]
+id = "notes.show"
+priority = 63
+courtesy = false
+
+  [intent.examples]
+  es = ["¿qué notas tengo?", "léeme mis notas", "enséñame las notas", "mis notas", "¿cuántas notas tengo?",
+    "dime mis notas", "muéstrame mis notas", "¿qué he anotado?", "repásame las notas", "¿qué notas he tomado?",
+    "lee mis notas, por favor", "¿tengo alguna nota?"]
+  en = ["what notes do I have?", "read my notes", "show me the notes", "my notes", "how many notes do I have?",
+    "tell me my notes", "show my notes", "what have I noted down?", "go through my notes", "what notes have I taken?",
+    "read me my notes please", "do I have any notes?"]
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:(?:que|cuantas)\s+notas\s+(?:tengo|hay|he\s+tomado|me\s+has\s+guardado)|tengo\s+(?:alguna\s+nota|notas)|que\s+he\s+anotado|(?:leeme|lee|dime|ensename|muestrame|repasame|repasa)\s+(?:mis|las)\s+notas|mis\s+notas)(?:,?\s+por\s+favor)?[\s?.!]*$'''
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:(?:what|how\s+many)\s+notes\s+(?:do\s+i\s+have|have\s+i\s+(?:got|taken))|do\s+i\s+have\s+any\s+notes|what\s+have\s+i\s+noted(?:\s+down)?|(?:read|show|tell|list)(?:\s+me)?\s+(?:all\s+)?(?:my|the)\s+notes|go\s+through\s+my\s+notes|my\s+notes)(?:,?\s+please)?[\s?.!]*$'''
+
+# ---------------------------------------------------------------- remove
+
+[[intent]]
+id = "notes.remove"
+priority = 77
+courtesy = false
+
+  [intent.examples]
+  es = ["borra la nota 2", "elimina la nota número 3", "borra la nota uno", "quita la nota 4",
+    "borra todas mis notas", "elimina todas las notas", "borra mis notas", "borra la última nota",
+    "tacha la nota 1", "elimina la nota 5, por favor"]
+  en = ["delete note 2", "remove note number 3", "delete note one", "remove note 4",
+    "delete all my notes", "remove all the notes", "clear my notes", "delete the last note",
+    "scratch note 1", "please delete note 5"]
+
+  [[intent.slot]]
+  name = "number"
+  type = "number"
+
+  [[intent.slot]]
+  name = "pick"
+  type = "term"
+  internal = true
+
+  [[intent.slot]]
+  name = "confirm"
+  type = "confirm"
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:por\s+favor,?\s+)?(?:borra|elimina|quita|tacha)(?:me)?\s+(?:la\s+)?nota\s+(?:numero\s+|n\.?\s*º?\s*)?(?<number>\d+|una|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)(?:,?\s+por\s+favor)?[\s.!]*$'''
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:por\s+favor,?\s+)?(?:borra|elimina|quita|tacha)(?:me)?\s+(?:la\s+)?(?:ultima\s+nota|nota\s+mas\s+reciente)[\s.!]*$'''
+  slots = { pick = "last" }
+
+  # Which one not said: asked.
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:borra|elimina|quita|tacha)(?:me)?\s+(?:una|la)\s+nota[\s.!]*$'''
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:please\s+)?(?:delete|remove|erase)\s+(?:a|the)\s+note[\s.!]*$'''
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:por\s+favor,?\s+)?(?:borra|elimina|quita)(?:me)?\s+(?:todas\s+)?(?:mis|las)\s+notas(?:,?\s+por\s+favor)?[\s.!]*$'''
+  slots = { pick = "all" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:please\s+)?(?:delete|remove|erase|scratch)\s+note\s+(?:number\s+|#|no\.?\s*)?(?<number>\d+|one|two|three|four|five|six|seven|eight|nine|ten)(?:,?\s+please)?[\s.!]*$'''
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:please\s+)?(?:delete|remove|erase|scratch)\s+(?:the\s+|my\s+)?(?:last|latest|newest|most\s+recent)\s+note[\s.!]*$'''
+  slots = { pick = "last" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:please\s+)?(?:delete|remove|erase|clear)\s+(?:all\s+)?(?:of\s+)?(?:my|the)\s+notes(?:,?\s+please)?[\s.!]*$'''
+  slots = { pick = "all" }
+
+# ---------------------------------------------------------------- replies
+
+[reply.noted]
+es = ["Anotado: «{text}»."]
+en = ["Noted: \"{text}\"."]
+
+[reply.full]
+es = ["Ya tienes {max} notas, el máximo: borra alguna antes."]
+en = ["You already have {max} notes, the most I keep: delete some first."]
+
+[reply.too_long]
+es = ["Esa nota es demasiado larga: como mucho {max} caracteres."]
+en = ["That note is too long: {max} characters at most."]
+
+[reply.ask_text]
+es = ["¿Qué anoto?"]
+en = ["What should I note down?"]
+
+
+[reply.declined]
+es = ["Vale, no toco tus notas."]
+en = ["Okay, I've left your notes alone."]
+
+[reply.notes]
+es = ["Tienes {count}, de la más reciente a la más antigua: {notes}."]
+en = ["You have {count}, newest first: {notes}."]
+
+[reply.none]
+es = ["No tienes ninguna nota."]
+en = ["You don't have any notes."]
+
+[reply.removed]
+es = ["Borrada la nota {number}: «{text}»."]
+en = ["Deleted note {number}: \"{text}\"."]
+
+[reply.missing]
+es = ["No hay nota {number}: tienes {count}."]
+en = ["There's no note {number}: you have {count}."]
+
+[reply.ask_number]
+es = ["¿Qué nota borro? Dime su número."]
+en = ["Which note should I delete? Tell me its number."]
+
+
+[reply.all_ask]
+es = ["¿Borro todas tus notas? Tienes {count}."]
+en = ["Shall I delete all your notes? You have {count}."]
+
+[reply.all_removed]
+es = ["Hecho: he borrado todas tus notas."]
+en = ["Done: I've deleted all your notes."]
+
+[reply.p_one]
+es = ["1 nota"]
+en = ["1 note"]
+
+[reply.p_many]
+es = ["{n} notas"]
+en = ["{n} notes"]
+
+[reply.p_note]
+es = ["{n}) {text}"]
+en = ["{n}) {text}"]
+
+[reply.p_more]
+es = ["y {n} más"]
+en = ["and {n} more"]

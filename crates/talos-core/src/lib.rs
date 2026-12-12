@@ -56,5 +56,8 @@ pub use skill::{
 };
 pub use state::ConversationState;
 pub use turn::{ConvId, Place, Timestamp, Turn};
-pub use user::{Correction, FileStore, MemoryStore, NOT_TEACHABLE, UserData, UserStore};
+pub use user::{
+    Correction, FileStore, Item, List, ListChange, MAX_ITEM_CHARS, MAX_ITEMS, MAX_LISTS,
+    MAX_NOTE_CHARS, MAX_NOTES, MemoryStore, NOT_TEACHABLE, Note, UserData, UserStore,
+};
 pub use value::{Number, PlaceRef, Problem, SlotType, Slots, Value};

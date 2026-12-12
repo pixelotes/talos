@@ -332,6 +332,8 @@ pub(crate) enum Change {
     Teach(Correction),
     /// The taught phrase with this key, removed.
     Untaught(String),
+    /// A list or a note (ADR 0020).
+    List(crate::user::ListChange),
 }
 
 /// Something to remember about this conversation, applied by the engine
@@ -410,6 +412,9 @@ pub struct Context<'a> {
     network: Option<&'a dyn crate::net::Fetch>,
     /// The user-correction table as of the turn's start.
     corrections: &'a [Correction],
+    /// The user's lists and notes as of the turn's start.
+    lists: &'a [crate::user::List],
+    notes: &'a [crate::user::Note],
     /// The engine, to read a text as a message ([`Context::understand`]).
     engine: Option<&'a crate::Engine>,
     /// Slots the handler reported for the outcome.
@@ -444,6 +449,8 @@ impl<'a> Context<'a> {
             knowledge: None,
             network: None,
             corrections: &[],
+            lists: &[],
+            notes: &[],
             engine: None,
             reported: Slots::new(),
             guessed: false,
@@ -461,6 +468,18 @@ impl<'a> Context<'a> {
     ) -> Self {
         self.engine = Some(engine);
         self.corrections = corrections;
+        self
+    }
+
+    /// The same context with the user's lists and notes.
+    #[must_use]
+    pub fn with_lists(
+        mut self,
+        lists: &'a [crate::user::List],
+        notes: &'a [crate::user::Note],
+    ) -> Self {
+        self.lists = lists;
+        self.notes = notes;
         self
     }
 
@@ -597,6 +616,25 @@ impl<'a> Context<'a> {
     /// [`crate::NOT_TEACHABLE`] is never used.
     pub fn teach_phrase(&mut self, correction: Correction) {
         self.changes.push(Change::Teach(correction));
+    }
+
+    /// The user's lists as of the turn's start, in the order they were
+    /// made (ADR 0020).
+    #[must_use]
+    pub const fn lists(&self) -> &'a [crate::user::List] {
+        self.lists
+    }
+
+    /// The user's notes as of the turn's start, oldest first.
+    #[must_use]
+    pub const fn notes(&self) -> &'a [crate::user::Note] {
+        self.notes
+    }
+
+    /// Asks the engine to change a list or the notes; applied, and saved,
+    /// under the same conditions as [`Context::remember`].
+    pub fn change_list(&mut self, change: crate::user::ListChange) {
+        self.changes.push(Change::List(change));
     }
 
     /// Asks the engine to remove the taught phrase with this key

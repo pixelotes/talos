@@ -1,6 +1,6 @@
 //! What Talos keeps about its user across restarts: the preferences (name,
-//! place, units; docs/spec/state.md) and the user-correction table ("when I
-//! say X, I mean Y"; ADR 0008). One set per installation (DESIGN.md, non-
+//! place, units; docs/spec/state.md), the user-correction table ("when I
+//! say X, I mean Y"; ADR 0008), and the user's lists and notes (ADR 0020). One set per installation (DESIGN.md, non-
 //! goals; docs/spec/decisions.md ruling 10).
 //!
 //! The engine holds the data in memory and hands every change to a
@@ -88,6 +88,101 @@ pub struct UserData {
     /// The user-correction table, in the order the entries were made; a
     /// later entry for the same phrase replaces an earlier one.
     pub corrections: Vec<Correction>,
+    /// The user's lists, in the order they were made; a list exists while
+    /// it has items (docs/spec/state.md, lists).
+    pub lists: Vec<List>,
+    /// The user's notes, oldest first.
+    pub notes: Vec<Note>,
+}
+
+/// A list of the user's ("la lista de la compra"): its name as first
+/// written, and its items in the order they were added.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct List {
+    /// The name as the user first wrote it ("compra").
+    pub name: String,
+    /// When it was made (Unix seconds).
+    pub created_at: i64,
+    /// The items, oldest first.
+    pub items: Vec<Item>,
+}
+
+/// One item of a list.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Item {
+    /// As the user wrote it ("Leche de avena").
+    pub text: String,
+    /// When it was added (Unix seconds).
+    pub added_at: i64,
+}
+
+/// One note, kept verbatim.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Note {
+    /// As the user wrote it.
+    pub text: String,
+    /// When it was taken (Unix seconds).
+    pub added_at: i64,
+}
+
+/// The most lists kept.
+pub const MAX_LISTS: usize = 50;
+/// The most items of one list.
+pub const MAX_ITEMS: usize = 200;
+/// The longest item, list name or note's text over this many characters
+/// is refused.
+pub const MAX_ITEM_CHARS: usize = 120;
+/// The most notes kept.
+pub const MAX_NOTES: usize = 200;
+/// The longest note, in characters.
+pub const MAX_NOTE_CHARS: usize = 500;
+
+/// A change to the user's lists or notes, asked for by a handler and
+/// applied by the engine after it answered, at the turn's time. The handler
+/// has checked it against the data as of the turn's start (the caps, what
+/// is there); applying one that changes nothing writes nothing.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ListChange {
+    /// Items added to a list, made if it does not exist; an item the list
+    /// has (by [`List::key`]) is skipped.
+    Add {
+        /// The list's name.
+        list: String,
+        /// The items, as written.
+        items: Vec<String>,
+    },
+    /// Items removed from a list (by key); a list left empty is removed.
+    Remove {
+        /// The list's name.
+        list: String,
+        /// The items, as written.
+        items: Vec<String>,
+    },
+    /// A list emptied, and so removed.
+    Clear {
+        /// The list's name.
+        list: String,
+    },
+    /// A note taken.
+    Note(String),
+    /// Notes removed, by their text.
+    Unnote(Vec<String>),
+}
+
+impl List {
+    /// The form names and items are compared in: [`Correction::key`]'s
+    /// ("Leche." is "leche").
+    #[must_use]
+    pub fn key(text: &str) -> String {
+        Correction::key(text)
+    }
+
+    /// The item with this key, if the list has it.
+    #[must_use]
+    pub fn item(&self, text: &str) -> Option<&Item> {
+        let key = List::key(text);
+        self.items.iter().find(|i| List::key(&i.text) == key)
+    }
 }
 
 /// The version of the file format written by [`UserData::to_toml`].
@@ -101,6 +196,27 @@ struct RawUser {
     preferences: RawPreferences,
     #[serde(default)]
     correction: Vec<RawCorrection>,
+    #[serde(default)]
+    list: Vec<RawList>,
+    #[serde(default)]
+    note: Vec<RawNote>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RawList {
+    name: String,
+    created_at: i64,
+    #[serde(default)]
+    item: Vec<RawNote>,
+}
+
+/// A note, or a list's item: the same two fields.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RawNote {
+    text: String,
+    added_at: i64,
 }
 
 #[derive(Deserialize, Default)]
@@ -157,7 +273,92 @@ impl UserData {
     /// Nothing kept.
     #[must_use]
     pub fn is_empty(&self) -> bool {
-        self.preferences.is_empty() && self.corrections.is_empty()
+        self.preferences.is_empty()
+            && self.corrections.is_empty()
+            && self.lists.is_empty()
+            && self.notes.is_empty()
+    }
+
+    /// The list with this name ([`List::key`]), if there is one.
+    #[must_use]
+    pub fn list(&self, name: &str) -> Option<&List> {
+        let key = List::key(name);
+        self.lists.iter().find(|l| List::key(&l.name) == key)
+    }
+
+    /// Applies a change to the lists or notes at `now` (Unix seconds).
+    /// Over a cap, or for an item or list that is not there, nothing
+    /// happens: the handler said so already.
+    pub fn apply_list(&mut self, change: &ListChange, now: i64) {
+        match change {
+            ListChange::Add { list, items } => {
+                let key = List::key(list);
+                let at = match self.lists.iter().position(|l| List::key(&l.name) == key) {
+                    Some(at) => at,
+                    None if self.lists.len() < MAX_LISTS && !key.is_empty() => {
+                        self.lists.push(List {
+                            name: list.trim().to_owned(),
+                            created_at: now,
+                            items: Vec::new(),
+                        });
+                        self.lists.len() - 1
+                    }
+                    None => return,
+                };
+                let target = &mut self.lists[at];
+                for item in items {
+                    let text = item.trim();
+                    if target.items.len() < MAX_ITEMS
+                        && !List::key(text).is_empty()
+                        && text.chars().count() <= MAX_ITEM_CHARS
+                        && target.item(text).is_none()
+                    {
+                        target.items.push(Item {
+                            text: text.to_owned(),
+                            added_at: now,
+                        });
+                    }
+                }
+                if target.items.is_empty() {
+                    self.lists.remove(at);
+                }
+            }
+            ListChange::Remove { list, items } => {
+                let key = List::key(list);
+                if let Some(at) = self.lists.iter().position(|l| List::key(&l.name) == key) {
+                    let gone: Vec<String> = items.iter().map(|i| List::key(i)).collect();
+                    self.lists[at]
+                        .items
+                        .retain(|i| !gone.contains(&List::key(&i.text)));
+                    if self.lists[at].items.is_empty() {
+                        self.lists.remove(at);
+                    }
+                }
+            }
+            ListChange::Clear { list } => {
+                let key = List::key(list);
+                self.lists.retain(|l| List::key(&l.name) != key);
+            }
+            ListChange::Note(text) => {
+                let text = text.trim();
+                if self.notes.len() < MAX_NOTES
+                    && !text.is_empty()
+                    && text.chars().count() <= MAX_NOTE_CHARS
+                {
+                    self.notes.push(Note {
+                        text: text.to_owned(),
+                        added_at: now,
+                    });
+                }
+            }
+            ListChange::Unnote(texts) => {
+                for text in texts {
+                    if let Some(at) = self.notes.iter().rposition(|n| &n.text == text) {
+                        self.notes.remove(at);
+                    }
+                }
+            }
+        }
     }
 
     /// The correction for a message, if the message is one of the phrases.
@@ -219,6 +420,21 @@ impl UserData {
                 let _ = writeln!(out, "slots = {{ {} }}", slots.join(", "));
             }
         }
+        for list in &self.lists {
+            out.push_str("\n[[list]]\n");
+            let _ = writeln!(out, "name = {}", quoted(&list.name));
+            let _ = writeln!(out, "created_at = {}", list.created_at);
+            for item in &list.items {
+                out.push_str("\n[[list.item]]\n");
+                let _ = writeln!(out, "text = {}", quoted(&item.text));
+                let _ = writeln!(out, "added_at = {}", item.added_at);
+            }
+        }
+        for note in &self.notes {
+            out.push_str("\n[[note]]\n");
+            let _ = writeln!(out, "text = {}", quoted(&note.text));
+            let _ = writeln!(out, "added_at = {}", note.added_at);
+        }
         out
     }
 
@@ -250,11 +466,35 @@ impl UserData {
         }
         let mut data = UserData {
             preferences,
-            corrections: Vec::new(),
+            ..UserData::default()
         };
         for c in raw.correction {
             data.correct(Correction::new(&c.phrase, c.intent, c.slots));
         }
+        data.lists = raw
+            .list
+            .into_iter()
+            .map(|l| List {
+                name: l.name,
+                created_at: l.created_at,
+                items: l
+                    .item
+                    .into_iter()
+                    .map(|i| Item {
+                        text: i.text,
+                        added_at: i.added_at,
+                    })
+                    .collect(),
+            })
+            .collect();
+        data.notes = raw
+            .note
+            .into_iter()
+            .map(|n| Note {
+                text: n.text,
+                added_at: n.added_at,
+            })
+            .collect();
         Ok(data)
     }
 }
@@ -395,8 +635,19 @@ mod tests {
                 .with_name("Dr. \"Sam\" O'Neil")
                 .with_place("Nueva York")
                 .with_units(Units::Imperial),
-            corrections: Vec::new(),
+            ..UserData::default()
         };
+        data.apply_list(
+            &ListChange::Add {
+                list: "Compra".to_owned(),
+                items: vec!["leche".to_owned(), "pan \"bueno\"".to_owned()],
+            },
+            1_800_000_000,
+        );
+        data.apply_list(
+            &ListChange::Note("llamar a Eva\nmañana".to_owned()),
+            1_800_000_100,
+        );
         data.correct(Correction::new("¡Tira!", "random.dice", BTreeMap::new()));
         data.correct(Correction::new(
             "la de Tokio",
@@ -404,6 +655,50 @@ mod tests {
             BTreeMap::from([("place".to_owned(), "Tokio".to_owned())]),
         ));
         data
+    }
+
+    #[test]
+    fn list_changes_keep_the_caps_and_skip_duplicates() {
+        let mut data = UserData::default();
+        let add = |list: &str, items: &[&str]| ListChange::Add {
+            list: list.to_owned(),
+            items: items.iter().map(|i| (*i).to_owned()).collect(),
+        };
+        data.apply_list(&add("Compra", &["Leche", "leche.", "pan"]), 1);
+        assert_eq!(
+            data.list("compra").unwrap().items.len(),
+            2,
+            "a duplicate is skipped"
+        );
+        let many: Vec<String> = (0..MAX_ITEMS + 5).map(|i| format!("cosa {i}")).collect();
+        let many: Vec<&str> = many.iter().map(String::as_str).collect();
+        data.apply_list(&add("compra", &many), 2);
+        assert_eq!(data.list("COMPRA").unwrap().items.len(), MAX_ITEMS);
+        let long = "x".repeat(MAX_ITEM_CHARS + 1);
+        data.apply_list(&add("otra", &[&long]), 3);
+        assert!(
+            data.list("otra").is_none(),
+            "nothing kept, no empty list made"
+        );
+        data.apply_list(
+            &ListChange::Remove {
+                list: "compra".to_owned(),
+                items: vec!["LECHE".to_owned()],
+            },
+            4,
+        );
+        assert!(data.list("compra").unwrap().item("leche").is_none());
+        data.apply_list(
+            &ListChange::Clear {
+                list: "Compra".to_owned(),
+            },
+            5,
+        );
+        assert!(data.lists.is_empty(), "an emptied list is gone");
+        for i in 0..=MAX_LISTS {
+            data.apply_list(&add(&format!("lista {i}"), &["x"]), 6);
+        }
+        assert_eq!(data.lists.len(), MAX_LISTS);
     }
 
     #[test]

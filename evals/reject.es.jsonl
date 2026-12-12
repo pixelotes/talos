@@ -57,7 +57,6 @@
 {"id": "es-r057", "text": "¿qué temperatura hace ahora fuera?", "lang": "es", "intent": null, "kind": "future_skill", "status": "unhandled", "trace": "not-yet"}
 {"id": "es-r058", "text": "busca noticias de hoy sobre el Real Madrid", "lang": "es", "intent": null, "kind": "future_skill", "status": "unhandled", "trace": "cannot"}
 {"id": "es-r059", "text": "pon música relajante", "lang": "es", "intent": null, "kind": "future_skill", "status": "unhandled", "trace": "cannot"}
-{"id": "es-r060", "text": "añade leche a mi lista de la compra", "lang": "es", "intent": null, "kind": "future_skill", "status": "unhandled", "trace": "cannot"}
 {"id": "es-r061", "text": "el tiempo vuela", "lang": "es", "intent": null, "kind": "near_miss", "status": "deflected", "trace": "assertion"}
 {"id": "es-r062", "text": "cuento contigo", "lang": "es", "intent": null, "kind": "near_miss", "status": "unhandled", "trace": "catch-all"}
 {"id": "es-r063", "text": "me da igual la hora a la que llegues", "lang": "es", "intent": null, "kind": "near_miss", "status": "unhandled", "trace": "catch-all"}
@@ -103,3 +102,6 @@
 {"id": "es-r103", "text": "la ballena es un mamífero", "lang": "es", "intent": null, "kind": "statement", "status": "deflected", "trace": "assertion"}
 {"id": "es-r104", "text": "¿eso es un problema?", "lang": "es", "intent": null, "kind": "near_miss", "status": "unhandled"}
 {"id": "es-r105", "text": "¿y de postre qué hay?", "lang": "es", "intent": null, "kind": "near_miss", "status": "unhandled"}
+{"id": "es-r106", "text": "mañana tengo que hacer la compra", "lang": "es", "intent": null, "kind": "statement", "status": "deflected"}
+{"id": "es-r107", "text": "la lista de espera del médico es larguísima", "lang": "es", "intent": null, "kind": "near_miss", "status": "deflected"}
+{"id": "es-r108", "text": "saqué buena nota en el examen", "lang": "es", "intent": null, "kind": "near_miss", "status": "deflected"}

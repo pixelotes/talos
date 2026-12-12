@@ -25,6 +25,8 @@
         · contarte lo que dice Wikipedia sobre algo o alguien (/wiki)
         · datos de películas, libros, lugares, personas, lenguas y elementos químicos
         · recordar tu nombre, dónde vives y tus unidades
+        · listas: la de la compra y las que quieras
+        · notas: apunta lo que me digas y te lo leo
                                                   → answered · help.capabilities
 
 [en] U: what can you do?
@@ -44,6 +46,8 @@
         · tell you what Wikipedia says about something or someone (/wiki)
         · facts about films, books, places, people, languages and chemical elements
         · remember your name, where you live and your units
+        · lists: shopping and any other
+        · notes: jot down what you tell me and read it back
                                                   → answered · help.capabilities
 
 # Not a help request: generation is always unhandled.

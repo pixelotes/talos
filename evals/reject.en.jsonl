@@ -57,7 +57,6 @@
 {"id": "en-r057", "text": "how warm is it outside right now", "lang": "en", "intent": null, "kind": "future_skill", "status": "unhandled", "trace": "not-yet"}
 {"id": "en-r058", "text": "look up today's news about Arsenal", "lang": "en", "intent": null, "kind": "future_skill", "status": "unhandled", "trace": "cannot"}
 {"id": "en-r059", "text": "play some relaxing music", "lang": "en", "intent": null, "kind": "future_skill", "status": "unhandled", "trace": "cannot"}
-{"id": "en-r060", "text": "add milk to my shopping list", "lang": "en", "intent": null, "kind": "future_skill", "status": "unhandled", "trace": "cannot"}
 {"id": "en-r061", "text": "time flies", "lang": "en", "intent": null, "kind": "near_miss", "status": "deflected", "trace": "assertion"}
 {"id": "en-r062", "text": "I'm counting on you", "lang": "en", "intent": null, "kind": "near_miss", "status": "unhandled", "trace": "catch-all"}
 {"id": "en-r063", "text": "I don't mind what time you arrive", "lang": "en", "intent": null, "kind": "near_miss", "status": "unhandled", "trace": "catch-all"}
@@ -103,3 +102,6 @@
 {"id": "en-r103", "text": "a whale is a mammal", "lang": "en", "intent": null, "kind": "statement", "status": "deflected", "trace": "assertion"}
 {"id": "en-r104", "text": "is that a problem?", "lang": "en", "intent": null, "kind": "near_miss", "status": "unhandled"}
 {"id": "en-r105", "text": "and for dessert?", "lang": "en", "intent": null, "kind": "near_miss", "status": "unhandled"}
+{"id": "en-r106", "text": "I have to do the food shopping tomorrow", "lang": "en", "intent": null, "kind": "statement", "status": "deflected"}
+{"id": "en-r107", "text": "the waiting list at the doctor's is huge", "lang": "en", "intent": null, "kind": "near_miss", "status": "deflected"}
+{"id": "en-r108", "text": "I got a good mark in the exam, noted", "lang": "en", "intent": null, "kind": "near_miss", "status": "deflected"}

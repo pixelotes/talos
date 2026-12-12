@@ -29,6 +29,8 @@ knowledge packs, and about 12 MB of memory.
 | `wikipedia` | "háblame de Valencia", "quién fue Ramón y Cajal", "tell me about Lisbon" | `/wiki` |
 | `teach` | "cuando digo peli quiero decir dime un refrán" | |
 | `preferences` | "me llamo Ana", "I live in Lisbon", "olvida mi nombre" | |
+| `lists` | "apunta leche y pan en la lista de la compra", "what's on my shopping list?", "vacía la lista" | |
+| `notes` | "toma nota: llamar al fontanero", "read my notes", "borra la nota 2" | |
 | `fortune` | "dime un refrán", "tell me a saying" | `/refran` `/fortune` |
 | `help`, `identity`, `smalltalk` | "qué sabes hacer", "who are you", "hola" | `/ayuda` `/help` |
 

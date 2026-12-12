@@ -1,0 +1,96 @@
+# lists.add, lists.remove, lists.show, lists.clear, lists.which
+# (docs/spec/state.md, lists): kept with the user's data, shared by every
+# conversation. Each conversation here starts with no lists.
+
+Given: hint = es
+
+# Several items at once; the default list, named in the reply.
+[es] U: apunta leche, pan y huevos en la lista de la compra
+     T: Apuntado en la lista «compra»: leche, pan y huevos.
+                                                  → answered · lists.add · items=leche, pan y huevos list=compra
+[es] U: añade la leche y tomates a la lista
+     T: Apuntado en la lista «compra»: tomates. Leche ya estaba.
+                                                  → answered · lists.add · items=tomates list=compra
+[es] U: añade la leche a la compra
+     T: Ya estaba en la lista «compra»: leche.    → answered · lists.add · items=leche list=compra
+[es] U: ¿qué hay en la lista de la compra?
+     T: En la lista «compra» hay 4 cosas: leche, pan, huevos y tomates.
+                                                  → answered · lists.show · list=compra
+[es] U: quita el pan y el café de la lista
+     T: Quitado de la lista «compra»: pan. Café no estaba.
+                                                  → answered · lists.remove · items=pan list=compra
+[es] U: quita el café de la lista
+     T: No está en la lista «compra»: café.       → answered · lists.remove · items=café list=compra
+[es] U: añade una bufanda a la lista de regalos
+     T: Apuntado en la lista «regalos»: una bufanda.
+                                                  → answered · lists.add · items=una bufanda list=regalos
+[es] U: ¿qué listas tengo?
+     T: Tienes 2 listas: «compra» (3 cosas) y «regalos» (1 cosa).
+                                                  → answered · lists.which
+[es] U: léeme la lista de regalos
+     T: En la lista «regalos» hay 1 cosa: una bufanda.
+                                                  → answered · lists.show · list=regalos
+[es] U: quita la bufanda de la lista de tareas
+     T: No tienes ninguna lista «tareas».         → answered · lists.remove · items=la bufanda list=tareas
+
+# Clearing asks first; «no» leaves it.
+[es] U: apunta café en la lista
+     T: Apuntado en la lista «compra»: café.      → answered · lists.add · items=café list=compra
+[es] U: vacía la lista de la compra
+     T: ¿Vacío la lista «compra»? Tiene 1 cosa.   → asks · lists.clear · confirm
+[es] U: no
+     T: Vale, la lista se queda como estaba.      → answered · lists.clear · confirm=no list=compra
+[es] U: borra la lista de la compra
+     T: ¿Vacío la lista «compra»? Tiene 1 cosa.   → asks · lists.clear · confirm
+[es] U: sí
+     T: Hecho: la lista «compra» está vacía.      → answered · lists.clear · confirm=yes list=compra
+[es] U: ¿qué hay en la lista de la compra?
+     T: La lista «compra» está vacía.             → answered · lists.show · list=compra
+[es] U: ¿qué listas tengo?
+     T: No tienes ninguna lista. Prueba con «apunta leche en la lista de la compra».
+                                                  → answered · lists.which
+
+# Nothing named: asked.
+[es] U: apunta en la lista
+     T: ¿Qué apunto en la lista?                  → asks · lists.add · items
+[es] U: arroz
+     T: Apuntado en la lista «compra»: arroz.     → answered · lists.add · items=arroz list=compra
+
+# Too long for an item.
+[es] U: añade a la lista: un paquete de arroz integral de grano largo de la marca que compramos siempre en el mercado de abastos del barrio de al lado los sábados
+     T: Eso es demasiado largo para una lista: como mucho 120 caracteres por cosa.
+                                                  → unhandled · lists.add · items=un paquete de arroz integral de grano largo de la marca que compramos siempre en el mercado de abastos del barrio de al lado los sábados list=compra
+
+# English.
+Given: hint = en
+
+[en] U: add milk, bread and eggs to the shopping list
+     T: Added to the shopping list: milk, bread and eggs.
+                                                  → answered · lists.add · items=milk, bread and eggs list=shopping
+[en] U: put the milk and tomatoes on my list
+     T: Added to the shopping list: tomatoes. Milk was already there.
+                                                  → answered · lists.add · items=tomatoes list=shopping
+[en] U: what's on my shopping list?
+     T: The shopping list has 4 items: milk, bread, eggs and tomatoes.
+                                                  → answered · lists.show · list=shopping
+[en] U: take bread and coffee off the list
+     T: Removed from the shopping list: bread. Coffee wasn't there.
+                                                  → answered · lists.remove · items=bread list=shopping
+[en] U: add a scarf to the gift list
+     T: Added to the gift list: a scarf.          → answered · lists.add · items=a scarf list=gift
+[en] U: what lists do I have?
+     T: You have 2 lists: shopping (3 items) and gift (1 item).
+                                                  → answered · lists.which
+[en] U: delete eggs from my list
+     T: Removed from the shopping list: eggs.     → answered · lists.remove · items=eggs list=shopping
+[en] U: clear the shopping list
+     T: Shall I clear the shopping list? It has 2 items.
+                                                  → asks · lists.clear · confirm
+[en] U: yes
+     T: Done: the shopping list is empty.         → answered · lists.clear · confirm=yes list=shopping
+[en] U: what's on the shopping list?
+     T: The shopping list is empty.               → answered · lists.show · list=shopping
+
+[en] U: what lists do I have?
+     T: You don't have any lists. Try "add milk to the shopping list".
+                                                  → answered · lists.which

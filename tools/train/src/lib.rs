@@ -118,7 +118,10 @@ impl Params {
     pub fn intent() -> Self {
         Self {
             features: FeatureConfig::default(),
-            epochs: 40,
+            // 60 from v0.8: with the eight list and note intents, 40 passes
+            // left a few borderline phrases of older intents under the
+            // threshold (evals/CHANGELOG.md).
+            epochs: 60,
             l2: 1e-6,
             rate: 0.5,
             prune: 0.02,
@@ -143,6 +146,7 @@ impl Params {
                 words: true,
                 word_pairs: false,
             },
+            epochs: 40,
             threshold: 0.95,
             margin: 0.0,
             l2: 3e-6,

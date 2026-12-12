@@ -51,6 +51,8 @@ skills! {
     wikipedia::Wikipedia,
     entities::Entities,
     preferences::Memory,
+    lists::Lists,
+    notes::Notes,
 }
 
 /// Whether the dictionary skills (`define`, `translate`) can read a

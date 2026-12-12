@@ -14,7 +14,7 @@ does not say how: no regular expressions, no code, no data structures.
 |---|---|
 | [conversation.md](conversation.md) | cross-cutting behaviour: language, slots, open questions, cancellation |
 | [basics.md](basics.md) | `smalltalk`, `identity`, `help`, `clock`, `calc`, `random`, `fortune` |
-| [state.md](state.md) | `timezones`, `preferences` |
+| [state.md](state.md) | `timezones`, `preferences`, `lists`, `notes` |
 | [knowledge.md](knowledge.md) | `define`, `relations`, `teach`, `translate` |
 | [entities.md](entities.md) | `entities` |
 | [reflector.md](reflector.md) | the fallback, and what is `Deflected` vs `Unhandled` |
@@ -74,6 +74,14 @@ batteries all use them. Adding or renaming one is a change to this file first.
 | `entities.life` | when and where someone was born or died, nationality, occupation |
 | `entities.country` | a country's currency or official languages |
 | `entities.element` | a chemical element's symbol or atomic number |
+| `lists.add` | items added to a list (the shopping list by default) |
+| `lists.remove` | items removed from a list |
+| `lists.show` | what is on a list |
+| `lists.clear` | a list emptied |
+| `lists.which` | which lists they have |
+| `notes.add` | a note taken |
+| `notes.show` | their notes read back |
+| `notes.remove` | a note, or all of them, deleted |
 
 Skills planned for later milestones (`weather`, `search`, `games`) are not
 specified yet.

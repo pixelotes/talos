@@ -1,0 +1,65 @@
+# notes.add, notes.show, notes.remove (docs/spec/state.md, notes): kept
+# verbatim, read back newest first and numbered.
+
+Given: hint = es
+
+[es] U: ¿qué notas tengo?
+     T: No tienes ninguna nota.                   → answered · notes.show
+[es] U: toma nota: llamar al fontanero el lunes
+     T: Anotado: «llamar al fontanero el lunes».  → answered · notes.add · text=llamar al fontanero el lunes
+[es] U: nota: el código del portal es 4512
+     T: Anotado: «el código del portal es 4512».  → answered · notes.add · text=el código del portal es 4512
+[es] U: toma nota de que Pedro vuelve el JUEVES!
+     T: Anotado: «Pedro vuelve el JUEVES».        → answered · notes.add · text=Pedro vuelve el JUEVES
+[es] U: ¿qué notas tengo?
+     T: Tienes 3 notas, de la más reciente a la más antigua: 1) Pedro vuelve el JUEVES; 2) el código del portal es 4512; 3) llamar al fontanero el lunes.
+                                                  → answered · notes.show
+[es] U: borra la nota 2
+     T: Borrada la nota 2: «el código del portal es 4512».
+                                                  → answered · notes.remove · number=2
+[es] U: borra la nota 7
+     T: No hay nota 7: tienes 2 notas.            → answered · notes.remove · number=7
+[es] U: léeme mis notas
+     T: Tienes 2 notas, de la más reciente a la más antigua: 1) Pedro vuelve el JUEVES; 2) llamar al fontanero el lunes.
+                                                  → answered · notes.show
+[es] U: borra la última nota
+     T: Borrada la nota 1: «Pedro vuelve el JUEVES».
+                                                  → answered · notes.remove · number=1
+[es] U: borra todas mis notas
+     T: ¿Borro todas tus notas? Tienes 1 nota.    → asks · notes.remove · confirm
+[es] U: no
+     T: Vale, no toco tus notas.                  → answered · notes.remove · confirm=no
+[es] U: borra todas mis notas
+     T: ¿Borro todas tus notas? Tienes 1 nota.    → asks · notes.remove · confirm
+[es] U: sí
+     T: Hecho: he borrado todas tus notas.        → answered · notes.remove · confirm=yes
+[es] U: mis notas
+     T: No tienes ninguna nota.                   → answered · notes.show
+
+[es] U: toma nota
+     T: ¿Qué anoto?                               → asks · notes.add · text
+[es] U: comprar sellos
+     T: Anotado: «comprar sellos».                → answered · notes.add · text=comprar sellos
+[es] U: borra la nota
+     T: ¿Qué nota borro? Dime su número.          → asks · notes.remove · number
+[es] U: 1
+     T: Borrada la nota 1: «comprar sellos».      → answered · notes.remove · number=1
+
+Given: hint = en
+
+[en] U: take a note: call the plumber on Monday
+     T: Noted: "call the plumber on Monday".      → answered · notes.add · text=call the plumber on Monday
+[en] U: note to self: the door code is 4512
+     T: Noted: "the door code is 4512".           → answered · notes.add · text=the door code is 4512
+[en] U: read my notes
+     T: You have 2 notes, newest first: 1) the door code is 4512; 2) call the plumber on Monday.
+                                                  → answered · notes.show
+[en] U: delete note 1
+     T: Deleted note 1: "the door code is 4512".  → answered · notes.remove · number=1
+[en] U: delete all my notes
+     T: Shall I delete all your notes? You have 1 note.
+                                                  → asks · notes.remove · confirm
+[en] U: yes
+     T: Done: I've deleted all your notes.        → answered · notes.remove · confirm=yes
+[en] U: do I have any notes?
+     T: You don't have any notes.                 → answered · notes.show
