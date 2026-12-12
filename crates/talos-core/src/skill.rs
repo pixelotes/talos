@@ -345,6 +345,26 @@ pub(crate) enum Memo {
     Mention(String),
     /// The word the answer was about: the topic of short follow-ups.
     Topic(String),
+    /// The thing an entities answer was about: the subject of follow-ups
+    /// that name none ("¿y cuántos habitantes tiene?").
+    Entity(Entity),
+}
+
+/// The thing the last answered `entities` question was about
+/// (docs/spec/entities.md, follow-ups): what a later question that names no
+/// subject refers to, for a few turns. Kept in memory only, never written
+/// to disk.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Entity {
+    /// Its concept in the entities pack.
+    pub concept: String,
+    /// Its name as the answer gave it.
+    pub name: String,
+    /// The intent that answered (`entities.figure`…), for "¿y de Francia?":
+    /// the same question about another subject.
+    pub intent: String,
+    /// The property asked (`population`…), for the same.
+    pub property: Option<String>,
 }
 
 /// How [`Context::understand`] recognised a text.
@@ -617,6 +637,13 @@ impl<'a> Context<'a> {
     /// [`Context::remember_sense`].
     pub fn set_topic(&mut self, word: impl Into<String>) {
         self.memos.push(Memo::Topic(word.into()));
+    }
+
+    /// Remembers the thing this answer was about, as the subject of
+    /// follow-ups that name none ([`ConversationState::last_entity`]). As
+    /// [`Context::remember_sense`]; call it only when answering.
+    pub fn remember_entity(&mut self, entity: Entity) {
+        self.memos.push(Memo::Entity(entity));
     }
 
     /// Marks the reply as resting on a cheaper source than the best one

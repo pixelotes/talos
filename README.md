@@ -89,6 +89,11 @@ With the entities pack, Talos answers questions that name what they ask for:
 - **Works of a person**: the films a director made or the books an author
   wrote («¿qué películas dirigió Nolan?»).
 
+**Follow-ups** keep the subject of the last answer for three turns:
+«¿cuál es la capital de Australia?» «¿y cuántos habitantes tiene?», «¿y de
+Francia?», "when was she born?", "who directed it?". The subject lives in
+the conversation's memory only; an edited earlier message starts afresh.
+
 A misspelt name gets a suggestion, never a guessed answer: «No sé quién
 dirigió «Interestellar». ¿Quizá quisiste decir «Interstellar»?»; "sí" answers
 it.

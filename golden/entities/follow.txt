@@ -1,0 +1,134 @@
+# Follow-ups on entities (docs/spec/entities.md): a question with no
+# subject takes the one of the last answered entities turn, for
+# RECENT_TURNS turns; «¿y de …?» asks the last question again about
+# another subject. From the fixture knowledge/test-entities.toml.
+
+Given: pack = knowledge/test-entities.toml
+Given: hint = es
+
+# Possessives and «¿y …?» without a subject.
+[es] U: ¿cuál es la capital de Australia?
+     T: La capital de Australia es Canberra.      → answered · entities.place · subject=Australia
+[es] U: ¿y cuántos habitantes tiene?
+     T: Australia tiene 27.614.411 habitantes, según Wikidata (2026).
+                                                  → answered · entities.figure · subject=Australia
+[es] U: ¿cuál es su moneda?
+     T: La moneda de Australia es el dólar australiano.
+                                                  → answered · entities.country · subject=Australia
+[es] U: ¿y su superficie?
+     T: Australia tiene una superficie de 7.688.287 km².
+                                                  → answered · entities.figure · subject=Australia
+
+# Subject swap: the same question, another subject.
+[es] U: ¿cuántos habitantes tiene Lyon?
+     T: Lyon (Francia) tiene 519.127 habitantes, según Wikidata (2026).
+                                                  → answered · entities.figure · subject=Lyon
+[es] U: ¿y de Córdoba?
+     T: Córdoba (Argentina) tiene 1.329.604 habitantes, según Wikidata (2026).
+                                                  → answered · entities.place · subject=Córdoba
+
+# Pronouns: a person, then a work; a property the thing does not have is
+# said, and nothing else is looked for.
+[es] U: ¿dónde nació Frida Kahlo?
+     T: Frida Kahlo nació en Coyoacán.            → answered · entities.life · subject=Frida Kahlo
+[es] U: ¿cuándo nació?
+     T: Frida Kahlo nació el 6 de julio de 1907.  → answered · entities.life · subject=Frida Kahlo
+[es] U: ¿y cuándo murió?
+     T: Frida Kahlo murió el 13 de julio de 1954.
+                                                  → answered · entities.life · subject=Frida Kahlo
+[es] U: ¿cuál es su capital?
+     T: No tengo ese dato de «Frida Kahlo».       → unhandled · entities.place · subject=Frida Kahlo
+
+[es] U: ¿quién escribió Drácula?
+     T: Drácula (1897) es obra de Bram Stoker.    → answered · entities.work · work=Drácula
+[es] U: ¿qué más ha escrito?
+     T: Bram Stoker escribió «Drácula» (1897).    → answered · entities.works · person=Bram Stoker
+
+[es] U: ¿quién escribió Drácula?
+     T: Drácula (1897) es obra de Bram Stoker.    → answered · entities.work · work=Drácula
+[es] U: ¿y quién la dirigió?
+     T: No sé quién dirigió «Drácula».            → unhandled · entities.work · work=Drácula
+
+[es] U: ¿quién la dirigió?
+     T: ¿De qué película o libro?                 → asks · entities.work · work
+
+# Expiry: three turns later the subject is forgotten, and asked for.
+[es] U: ¿cuál es el símbolo del oro?
+     T: El símbolo del oro es Au.                 → answered · entities.element · subject=oro
+[es] U: hola
+     T: ¡Hola, buenas!                            → answered · smalltalk.greet
+[es] U: ¿qué hora es?
+     T: Son las 18:42.                            → answered · clock.now
+[es] U: cuéntame un chiste
+     T: Eso no lo puedo hacer: no invento textos.
+                                                  → unhandled · generative
+[es] U: ¿y su número atómico?
+     T: ¿Sobre qué lugar, persona o cosa?         → asks · entities.element · subject
+
+# Nothing remembered: asked, as before.
+[es] U: ¿cuándo nació?
+     T: ¿Sobre qué lugar, persona o cosa?         → asks · entities.life · subject
+
+# Only an answered turn is remembered.
+[es] U: ¿cuál es la capital de Narnia?
+     T: No tengo ese dato de «Narnia».            → unhandled · entities.place · subject=Narnia
+[es] U: ¿y su población?
+     T: ¿Sobre qué lugar, persona o cosa?         → asks · entities.figure · subject
+
+# A swap whose last turn was not an entities answer is not this skill's.
+[es] U: ¿qué hora es?
+     T: Son las 18:42.                            → answered · clock.now
+[es] U: ¿y de Lyon?
+     T: Eso no lo he pillado.                     → unhandled · catch-all
+
+# English.
+Given: hint = en
+
+[en] U: what's the capital of Australia?
+     T: The capital of Australia is Canberra.     → answered · entities.place · subject=Australia
+[en] U: and its population?
+     T: Australia has 27,614,411 inhabitants, according to Wikidata (2026).
+                                                  → answered · entities.figure · subject=Australia
+[en] U: what about its currency?
+     T: The currency of Australia is Australian dollar.
+                                                  → answered · entities.country · subject=Australia
+
+[en] U: how many people live in Lyon?
+     T: Lyon (France) has 519,127 inhabitants, according to Wikidata (2026).
+                                                  → answered · entities.figure · subject=Lyon
+[en] U: what about Córdoba?
+     T: Córdoba (Argentina) has 1,329,604 inhabitants, according to Wikidata (2026).
+                                                  → answered · entities.place · subject=Córdoba
+
+[en] U: where was Frida Kahlo born?
+     T: Frida Kahlo was born in Coyoacán.         → answered · entities.life · subject=Frida Kahlo
+[en] U: when was she born?
+     T: Frida Kahlo was born on 6 July 1907.      → answered · entities.life · subject=Frida Kahlo
+[en] U: where did she die?
+     T: Frida Kahlo died in Coyoacán.             → answered · entities.life · subject=Frida Kahlo
+
+[en] U: who directed Interstellar?
+     T: Interstellar (2014) was directed by Christopher Nolan.
+                                                  → answered · entities.work · work=Interstellar
+[en] U: who wrote it?
+     T: I don't know who wrote Interstellar.      → unhandled · entities.work · work=Interstellar
+[en] U: what else did he direct?
+     T: Some films by Christopher Nolan: "Batman Begins" (2005), "The Dark Knight" (2008), "Inception" (2010), "Interstellar" (2014) and "Oppenheimer" (2023).
+                                                  → answered · entities.works · person=Christopher Nolan
+
+[en] U: who wrote Dracula?
+     T: Dracula (1897) was written by Bram Stoker.
+                                                  → answered · entities.work · work=Dracula
+[en] U: who directed it?
+     T: I don't know who directed Dracula.        → unhandled · entities.work · work=Dracula
+
+[en] U: what's the symbol for gold?
+     T: The symbol for gold is Au.                → answered · entities.element · subject=gold
+[en] U: hello
+     T: Hi!                                       → answered · smalltalk.greet
+[en] U: what time is it?
+     T: It's 18:42.                               → answered · clock.now
+[en] U: tell me a joke
+     T: I can't make things up.                   → unhandled · generative
+[en] U: and its atomic number?
+     T: About which place, person or thing?       → asks · entities.element · subject

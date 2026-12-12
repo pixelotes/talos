@@ -16,6 +16,10 @@
 # - `work`: the title, as typed; asked for when missing.
 # - `person` (entities.works): the person, as typed; asked for when missing.
 # - `property` (internal): `director` or `author`, set by the pattern.
+# - `follow` (internal, `entities.place`): `swap`, set by the one rule for
+#   «¿y de Francia?» / "what about France?" (docs/spec/entities.md,
+#   follow-ups). The rules without a subject («¿y cuántos habitantes
+#   tiene?», "who directed it?") take the last answer's, if recent.
 #
 # The `p_*` and `word_*` replies are pieces the handler composes a reply
 # from; they are never answered on their own.
@@ -77,6 +81,7 @@ courtesy = false
   type = "confirm"
 
   # Director.
+
   [[intent.pattern]]
   lang = "es"
   regex = '^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?quien(?:es)?\s+(?:dirigio|dirigieron|ha\s+dirigido|han\s+dirigido|rodo|rodaron|filmo|hizo\s+la\s+pelicula)\s+(?:la\s+pelicula\s+|el\s+film\s+)?(?<work>.+?)[\s?.!]*$'
@@ -148,6 +153,48 @@ courtesy = false
   regex = '^(?:and\s+)?(?:the\s+)?(?:author|writer)\s+of\s+(?:the\s+(?:book|novel)\s+)?(?<work>.+?)[\s?.!]*$'
   slots = { property = "author" }
 
+  # Follow-ups without the subject: the last answer's, if recent.
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:quien|quienes)\s+(?:la|lo)\s+(?:dirigio|dirigieron|ha\s+dirigido|rodo)[\s?.!]*$'''
+  slots = { property = "director" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:quien|quienes)\s+(?:la|lo)\s+(?:escribio|escribieron|ha\s+escrito)[\s?.!]*$'''
+  slots = { property = "author" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:quien\s+es\s+)?su\s+(?:director|directora)[\s?.!]*$'''
+  slots = { property = "director" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:quien\s+es\s+)?su\s+(?:autor|autora)[\s?.!]*$'''
+  slots = { property = "author" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:what\s+about\s+|how\s+about\s+)?who\s+(?:directed|filmed)\s+(?:it|that(?:\s+one)?)[\s?.!]*$'''
+  slots = { property = "director" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:what\s+about\s+|how\s+about\s+)?who\s+wrote\s+(?:it|that(?:\s+one)?)[\s?.!]*$'''
+  slots = { property = "author" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:what\s+about\s+|how\s+about\s+)?(?:who\s+(?:is|was)\s+)?its\s+director[\s?.!]*$'''
+  slots = { property = "director" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:what\s+about\s+|how\s+about\s+)?(?:who\s+(?:is|was)\s+)?its\s+author[\s?.!]*$'''
+  slots = { property = "author" }
+
+
 # The inverse of `entities.work`: the works of a person, the most popular
 # first (docs/spec/entities.md).
 [[intent]]
@@ -198,6 +245,7 @@ courtesy = false
   type = "confirm"
 
   # Author.
+
   [[intent.pattern]]
   lang = "es"
   regex = '^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:que|cuales)\s+(?:libros|novelas|obras|cuentos|poemarios)\s+(?:mas\s+)?(?:escribio|escribieron|ha\s+escrito|han\s+escrito|publico|ha\s+publicado|tiene)\s+(?<person>.+?)[\s?.!]*$'
@@ -301,6 +349,28 @@ courtesy = false
   regex = '^(?:and\s+)?(?:(?:list|name|tell\s+me)\s+(?:some\s+(?:of\s+)?)?)?(?<person>.+?)(?:\x27s|s\x27)\s+(?:films|movies|filmography)[\s?.!]*$'
   slots = { property = "director" }
 
+  # Follow-ups without the subject: the last answer's, if recent.
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?que\s+(?:mas|otras\s+(?:peliculas|pelis))\s+(?:ha\s+dirigido|dirigio|rodo)[\s?.!]*$'''
+  slots = { property = "director" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?que\s+(?:mas|otros\s+libros|otras\s+(?:novelas|obras))\s+(?:ha\s+escrito|escribio)[\s?.!]*$'''
+  slots = { property = "author" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:que\s+)?(?:otras\s+)?(?:peliculas|pelis)\s+(?:ha\s+dirigido|dirigio|tiene)[\s?.!]*$'''
+  slots = { property = "director" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:que\s+)?(?:otros\s+)?(?:libros|novelas)\s+(?:ha\s+escrito|escribio|tiene)[\s?.!]*$'''
+  slots = { property = "author" }
+
+
 [[intent]]
 id = "entities.place"
 priority = 45
@@ -323,6 +393,7 @@ courtesy = false
   [[intent.slot]]
   name = "confirm"
   type = "confirm"
+
 
   [[intent.pattern]]
   lang = "es"
@@ -394,6 +465,65 @@ courtesy = false
   regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:which|what)\s+(?:sea|ocean|lake)\s+is\s+(?<subject>.+?)\s+in[\s?.!]*$'''
   slots = { property = "body_of_water" }
 
+  # Follow-ups without the subject: the last answer's, if recent.
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:cual|que)\s+(?:es|era)\s+|dime\s+)?su\s+capital[\s?.!]*$'''
+  slots = { property = "capital" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:en\s+que\s+pais\s+(?:esta|queda|se\s+encuentra)|de\s+que\s+pais\s+es)[\s?.!]*$'''
+  slots = { property = "country" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:en\s+que\s+continente\s+(?:esta|queda|se\s+encuentra)|de\s+que\s+continente\s+es)[\s?.!]*$'''
+  slots = { property = "continent" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:a\s+)?donde|adonde|en\s+que\s+(?:mar|rio|oceano))\s+desemboca[\s?.!]*$'''
+  slots = { property = "mouth" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:what\s+about\s+|how\s+about\s+)?(?:(?:what|which)(?:\s+is|\x27s|s|\s+was)\s+|tell\s+me\s+)?its\s+capital(?:\s+city)?[\s?.!]*$'''
+  slots = { property = "capital" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:what\s+about\s+|how\s+about\s+)?(?:which|what)\s+country\s+is\s+(?:it|that)\s+(?:located\s+)?in[\s?.!]*$'''
+  slots = { property = "country" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:what\s+about\s+|how\s+about\s+)?(?:which|what)\s+continent\s+is\s+(?:it|that)\s+(?:on|in)[\s?.!]*$'''
+  slots = { property = "continent" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:what\s+about\s+|how\s+about\s+)?where\s+does\s+(?:it|that\s+river)\s+(?:flow|empty|drain)\s+into[\s?.!]*$'''
+  slots = { property = "mouth" }
+
+  # «¿y de Francia?», "what about France?": the last turn's question, if it
+  # was an answered entities one, about another subject, whatever intent
+  # asked it (docs/spec/entities.md). One rule, here, for all of them.
+  [[intent.slot]]
+  name = "follow"
+  type = "term"
+  internal = true
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*y\s+(?:(?:el|la|los|las)\s+de|de|del|sobre)\s+(?<subject>[^?.!,]+?)[\s?.!]*$'''
+  slots = { follow = "swap" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:(?:what|how)\s+about|and\s+(?:for|of))\s+(?<subject>[^?.!,]+?)[\s?.!]*$'''
+  slots = { follow = "swap" }
+
 [[intent]]
 id = "entities.figure"
 priority = 61
@@ -416,6 +546,7 @@ courtesy = false
   [[intent.slot]]
   name = "confirm"
   type = "confirm"
+
 
   [[intent.pattern]]
   lang = "es"
@@ -537,6 +668,103 @@ courtesy = false
   regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?how\s+many\s+(?:native\s+)?speakers\s+does\s+(?<subject>.+?)\s+have[\s?.!]*$'''
   slots = { property = "speakers" }
 
+  # Follow-ups without the subject: the last answer's, if recent.
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?cuant(?:os|as)\s+(?:habitantes|personas|vecinos)\s+(?:tiene|hay|viven(?:\s+(?:alli|ahi|alla))?)[\s?.!]*$'''
+  slots = { property = "population" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?cuanta\s+gente\s+(?:vive|hay)(?:\s+(?:alli|ahi|alla))?[\s?.!]*$'''
+  slots = { property = "population" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:cual|que)\s+(?:es|era)\s+|dime\s+)?(?:su\s+poblacion|sus\s+habitantes)[\s?.!]*$'''
+  slots = { property = "population" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:cual|que)\s+(?:es|era)\s+|dime\s+)?su\s+(?:superficie|extension)[\s?.!]*$'''
+  slots = { property = "area" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:que\s+superficie|que\s+extension|cuantos\s+kilometros\s+cuadrados)\s+tiene[\s?.!]*$'''
+  slots = { property = "area" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:cual|que)\s+(?:es|era)\s+|dime\s+)?su\s+altitud[\s?.!]*$'''
+  slots = { property = "elevation" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:a\s+que\s+altitud\s+esta|que\s+altitud\s+tiene)[\s?.!]*$'''
+  slots = { property = "elevation" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:cual|que)\s+(?:es|era)\s+|dime\s+)?su\s+longitud[\s?.!]*$'''
+  slots = { property = "length" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:cuanto\s+mide|que\s+longitud\s+tiene|cuantos\s+kilometros\s+tiene)[\s?.!]*$'''
+  slots = { property = "length" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:cuantos\s+hablantes\s+tiene|cuanta\s+gente\s+lo\s+habla|(?:(?:cual|que)\s+(?:es|era)\s+|dime\s+)?sus\s+hablantes)[\s?.!]*$'''
+  slots = { property = "speakers" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:what\s+about\s+|how\s+about\s+)?(?:(?:what|which)(?:\s+is|\x27s|s|\s+was)\s+|tell\s+me\s+)?its\s+population[\s?.!]*$'''
+  slots = { property = "population" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:what\s+about\s+|how\s+about\s+)?how\s+many\s+(?:people|inhabitants|residents)\s+(?:live\s+there|does\s+it\s+have)[\s?.!]*$'''
+  slots = { property = "population" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:what\s+about\s+|how\s+about\s+)?(?:(?:what|which)(?:\s+is|\x27s|s|\s+was)\s+|tell\s+me\s+)?its\s+(?:surface\s+)?area[\s?.!]*$'''
+  slots = { property = "area" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:what\s+about\s+|how\s+about\s+)?how\s+big\s+is\s+it[\s?.!]*$'''
+  slots = { property = "area" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:what\s+about\s+|how\s+about\s+)?(?:(?:what|which)(?:\s+is|\x27s|s|\s+was)\s+|tell\s+me\s+)?its\s+(?:elevation|altitude)[\s?.!]*$'''
+  slots = { property = "elevation" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:what\s+about\s+|how\s+about\s+)?how\s+high\s+(?:up\s+)?is\s+it[\s?.!]*$'''
+  slots = { property = "elevation" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:what\s+about\s+|how\s+about\s+)?(?:(?:what|which)(?:\s+is|\x27s|s|\s+was)\s+|tell\s+me\s+)?its\s+length[\s?.!]*$'''
+  slots = { property = "length" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:what\s+about\s+|how\s+about\s+)?how\s+long\s+is\s+(?:it|that\s+river)[\s?.!]*$'''
+  slots = { property = "length" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:what\s+about\s+|how\s+about\s+)?how\s+many\s+(?:people\s+speak\s+it|speakers\s+does\s+it\s+have)[\s?.!]*$'''
+  slots = { property = "speakers" }
+
+
 [[intent]]
 id = "entities.life"
 priority = 61
@@ -559,6 +787,7 @@ courtesy = false
   [[intent.slot]]
   name = "confirm"
   type = "confirm"
+
 
   [[intent.pattern]]
   lang = "es"
@@ -685,6 +914,73 @@ courtesy = false
   regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:the\s+)?(?:occupation|profession|job)\s+of\s+(?<subject>.+?)[\s?.!]*$'''
   slots = { property = "occupation" }
 
+  # Follow-ups without the subject: the last answer's, if recent.
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:cuando|en\s+que\s+(?:ano|fecha))\s+nacio[\s?.!]*$'''
+  slots = { property = "born_on" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:donde|en\s+que\s+(?:ciudad|pais|lugar|pueblo))\s+nacio[\s?.!]*$'''
+  slots = { property = "born_in" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:cuando|en\s+que\s+(?:ano|fecha))\s+(?:murio|fallecio)[\s?.!]*$'''
+  slots = { property = "died_on" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:donde|en\s+que\s+(?:ciudad|pais|lugar))\s+(?:murio|fallecio)[\s?.!]*$'''
+  slots = { property = "died_in" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:de\s+que\s+nacionalidad\s+(?:es|era)|que\s+nacionalidad\s+(?:tiene|tenia))[\s?.!]*$'''
+  slots = { property = "nationality" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:a\s+que\s+se\s+dedica(?:ba)?|en\s+que\s+trabaja(?:ba)?|(?:(?:cual|que)\s+(?:es|era)\s+|dime\s+)?su\s+(?:profesion|ocupacion))[\s?.!]*$'''
+  slots = { property = "occupation" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:what\s+about\s+|how\s+about\s+)?when\s+was\s+(?:he|she|they)\s+born[\s?.!]*$'''
+  slots = { property = "born_on" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:what\s+about\s+|how\s+about\s+)?where\s+was\s+(?:he|she|they)\s+born[\s?.!]*$'''
+  slots = { property = "born_in" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:what\s+about\s+|how\s+about\s+)?when\s+did\s+(?:he|she|they)\s+die[\s?.!]*$'''
+  slots = { property = "died_on" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:what\s+about\s+|how\s+about\s+)?where\s+did\s+(?:he|she|they)\s+die[\s?.!]*$'''
+  slots = { property = "died_in" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:what\s+about\s+|how\s+about\s+)?what\s+(?:nationality|country)\s+(?:is|was)\s+(?:he|she)(?:\s+from)?[\s?.!]*$'''
+  slots = { property = "nationality" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:what\s+about\s+|how\s+about\s+)?what\s+(?:did|does)\s+(?:he|she)\s+do(?:\s+for\s+a\s+living)?[\s?.!]*$'''
+  slots = { property = "occupation" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:what\s+about\s+|how\s+about\s+)?(?:(?:what|which)(?:\s+is|\x27s|s|\s+was)\s+|tell\s+me\s+)?(?:his|her)\s+(?:job|profession|occupation)[\s?.!]*$'''
+  slots = { property = "occupation" }
+
+
 [[intent]]
 id = "entities.country"
 priority = 45
@@ -707,6 +1003,7 @@ courtesy = false
   [[intent.slot]]
   name = "confirm"
   type = "confirm"
+
 
   [[intent.pattern]]
   lang = "es"
@@ -768,6 +1065,48 @@ courtesy = false
   regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:what(?:\s+is|\x27s|s|\s+are)\s+)?(?:the\s+)?official\s+languages?\s+of\s+(?<subject>.+?)[\s?.!]*$'''
   slots = { property = "official_language" }
 
+  # Follow-ups without the subject: the last answer's, if recent.
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:cual|que)\s+(?:es|era)\s+|dime\s+)?(?:su\s+moneda|sus\s+monedas)[\s?.!]*$'''
+  slots = { property = "currency" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:que|cual\s+es\s+la)\s+moneda\s+(?:usa|tiene|se\s+usa(?:\s+alli)?)[\s?.!]*$'''
+  slots = { property = "currency" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:cual|que)\s+(?:es|era)\s+|dime\s+)?(?:su|sus)\s+(?:idioma|lengua|idiomas|lenguas)(?:\s+oficial(?:es)?)?[\s?.!]*$'''
+  slots = { property = "official_language" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?que\s+(?:idioma|idiomas|lengua|lenguas)\s+(?:se\s+habla(?:n)?|hablan)(?:\s+(?:alli|ahi|alla))?[\s?.!]*$'''
+  slots = { property = "official_language" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:what\s+about\s+|how\s+about\s+)?(?:(?:what|which)(?:\s+is|\x27s|s|\s+was)\s+|tell\s+me\s+)?its\s+currency[\s?.!]*$'''
+  slots = { property = "currency" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:what\s+about\s+|how\s+about\s+)?what\s+currency\s+(?:does\s+it\s+use|do\s+they\s+use(?:\s+there)?)[\s?.!]*$'''
+  slots = { property = "currency" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:what\s+about\s+|how\s+about\s+)?(?:(?:what|which)(?:\s+is|\x27s|s|\s+was)\s+|tell\s+me\s+)?its\s+(?:official\s+)?languages?[\s?.!]*$'''
+  slots = { property = "official_language" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:what\s+about\s+|how\s+about\s+)?what\s+languages?\s+(?:do\s+they\s+speak|is\s+spoken|are\s+spoken)\s+there[\s?.!]*$'''
+  slots = { property = "official_language" }
+
+
 [[intent]]
 id = "entities.element"
 priority = 45
@@ -790,6 +1129,7 @@ courtesy = false
   [[intent.slot]]
   name = "confirm"
   type = "confirm"
+
 
   [[intent.pattern]]
   lang = "es"
@@ -825,6 +1165,28 @@ courtesy = false
   lang = "en"
   regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?what\s+atomic\s+number\s+(?:does|has)\s+(?<subject>.+?)(?:\s+have)?[\s?.!]*$'''
   slots = { property = "atomic_number" }
+
+  # Follow-ups without the subject: the last answer's, if recent.
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:cual|que)\s+(?:es|era)\s+|dime\s+)?su\s+simbolo[\s?.!]*$'''
+  slots = { property = "symbol" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:cual|que)\s+(?:es|era)\s+|dime\s+)?su\s+numero\s+atomico[\s?.!]*$'''
+  slots = { property = "atomic_number" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:what\s+about\s+|how\s+about\s+)?(?:(?:what|which)(?:\s+is|\x27s|s|\s+was)\s+|tell\s+me\s+)?its\s+(?:chemical\s+)?symbol[\s?.!]*$'''
+  slots = { property = "symbol" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:what\s+about\s+|how\s+about\s+)?(?:(?:what|which)(?:\s+is|\x27s|s|\s+was)\s+|tell\s+me\s+)?its\s+atomic\s+number[\s?.!]*$'''
+  slots = { property = "atomic_number" }
+
 
 [reply.director]
 es = ["{work}{year} es una película de {people}."]
