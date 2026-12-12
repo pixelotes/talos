@@ -90,6 +90,16 @@ With the entities pack, Talos answers questions that name what they ask for:
 - **Chemical elements**: symbol and atomic number.
 - **Works of a person**: the films a director made or the books an author
   wrote («¿qué películas dirigió Nolan?»).
+- **The other way round**: the countries that use a currency or speak a
+  language, the rivers that flow into a sea or river, the element of a
+  symbol or an atomic number («¿qué países usan el euro?», "what is element
+  26?"); at most eight, then how many more.
+- **Comparisons** of two things: population, area, elevation, a river's
+  length, who was born first («¿qué tiene más habitantes, Madrid o
+  Barcelona?», "who is older, Picasso or Dalí?"), both values given.
+- **Which one?** When two things of a name are about as popular, Talos asks
+  («¿Te refieres a «Córdoba» (Argentina) o a «Córdoba» (España)?») and «la
+  de España» or «la primera» answers.
 
 **Follow-ups** keep the subject of the last answer for three turns:
 «¿cuál es la capital de Australia?» «¿y cuántos habitantes tiene?», «¿y de
@@ -106,11 +116,11 @@ It does not answer:
   says it cannot look it up.
 - **Anything after the snapshot** (2026-12-01), plots, casts, ratings,
   office holders (presidents, mayors), sports results, prices.
-- **Other inverse questions** (which countries use the euro?) and
-  comparisons ("which is bigger?"): planned, not built. Questions about
-  words and kinds of things ("is a whale a mammal?") are `relations`'.
-- **When two things share a name**, the most popular one answers and the
-  reply names its year or country; Talos does not yet ask which one.
+- **Comparisons of more than two things**, by how much, or heights of
+  people and buildings. Questions about words and kinds of things ("is a
+  whale a mammal?") are `relations`'.
+- **When one of two things of a name is far more popular**, it answers,
+  and the reply names its year or country.
 
 ## What it is
 

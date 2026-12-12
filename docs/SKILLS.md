@@ -265,6 +265,7 @@ all the same and answers that it has no network access (`unhandled`).
 | `relations` | is-a, kinds-of, parts-of, synonyms and antonyms (v0.8); part-of, cause, "what do you know" and provenance queries planned | no |
 | `teach` | teach, correct, forget, list what was taught (v0.3: the user's phrases) | no |
 | `translate` | words and stock phrases between es and en | no |
+| `entities` | facts about named things from an entities pack: works, places, figures, lives, countries, elements; inverse questions, comparisons and "which one?" (v0.8) | no |
 | `preferences` | remember the user's name, place, units | no |
 | `lists` | the user's lists: add, remove, read, clear, which lists (v0.8, ADR 0020) | no |
 | `notes` | short notes: take, read back newest first, delete (v0.8, ADR 0020) | no |

@@ -1,0 +1,54 @@
+# entities.inverse (docs/spec/entities.md): the things whose claim points
+# at the thing named, most popular first, at most 8 and how many more; the
+# element of a symbol or an atomic number. From the fixture
+# knowledge/test-entities.toml.
+
+Given: pack = knowledge/test-entities.toml
+
+[es] U: ¿qué países usan el euro?
+     T: El euro es la moneda de Alemania, Italia, Portugal, Países Bajos, Bélgica, Austria, Irlanda, Grecia y 3 más.
+                                                  → answered · entities.inverse · object=euro
+[es] U: ¿en qué países se habla portugués?
+     T: El portugués es lengua oficial en Portugal y Brasil.
+                                                  → answered · entities.inverse · object=portugués
+[es] U: ¿dónde se habla castellano?
+     T: El español es lengua oficial en España, Argentina y México.
+                                                  → answered · entities.inverse · object=español
+[es] U: ¿qué ríos desembocan en el Mediterráneo?
+     T: En el mar Mediterráneo desembocan el Nilo, el río Ebro y el Ródano.
+                                                  → answered · entities.inverse · object=mar Mediterráneo
+[es] U: ¿qué elemento tiene el símbolo Fe?
+     T: Fe es el símbolo del hierro.              → answered · entities.inverse · object=Fe
+[es] U: ¿qué elemento tiene el número atómico 79?
+     T: El elemento de número atómico 79 es el oro.
+                                                  → answered · entities.inverse · object=79
+[es] U: ¿cuál es el elemento número 26?
+     T: El elemento de número atómico 26 es el hierro.
+                                                  → answered · entities.inverse · object=26
+[es] U: ¿qué elemento tiene el símbolo Xq?
+     T: No conozco ningún elemento con el símbolo «Xq».
+                                                  → unhandled · entities.inverse · object=Xq
+[es] U: ¿qué países usan el bitcoin?
+     T: No sé en qué países se usa «el bitcoin».  → unhandled · entities.inverse · object=el bitcoin
+[es] U: ¿dónde se usa la coma decimal?
+     T: Eso no lo sé.                             → unhandled · unknown-fact
+
+[en] U: which countries use the euro?
+     T: The euro is the currency of Germany, Italy, Portugal, Netherlands, Belgium, Austria, Ireland, Greece and 3 more.
+                                                  → answered · entities.inverse · object=euro
+[en] U: where is Portuguese spoken?
+     T: Portuguese is an official language in Portugal and Brazil.
+                                                  → answered · entities.inverse · object=Portuguese
+[en] U: Spanish-speaking countries
+     T: Spanish is an official language in Spain, Argentina and Mexico.
+                                                  → answered · entities.inverse · object=Spanish
+[en] U: which rivers flow into the Mediterranean Sea?
+     T: Rivers that flow into the Mediterranean Sea: Nile, Ebro and Rhône.
+                                                  → answered · entities.inverse · object=Mediterranean Sea
+[en] U: which element has the symbol AU?
+     T: Au is the symbol for gold.                → answered · entities.inverse · object=Au
+[en] U: what is element 26?
+     T: Element 26 is iron.                       → answered · entities.inverse · object=26
+[en] U: which element has atomic number 200?
+     T: I don't know an element with atomic number 200.
+                                                  → unhandled · entities.inverse · object=200

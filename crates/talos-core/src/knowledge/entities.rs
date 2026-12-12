@@ -38,6 +38,20 @@ impl Knowledge {
     ///
     /// [`Error::Knowledge`] when a database cannot be read.
     pub fn entities_named(&self, text: &str) -> Result<Vec<ConceptId>, Error> {
+        Ok(self
+            .entities_named_ranked(text)?
+            .into_iter()
+            .map(|(_, c)| c)
+            .collect())
+    }
+
+    /// [`Self::entities_named`] with each thing's popularity rank (0 the
+    /// most linked), to tell a close tie from a clear favourite.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::Knowledge`] when a database cannot be read.
+    pub fn entities_named_ranked(&self, text: &str) -> Result<Vec<(i64, ConceptId)>, Error> {
         let form = key(text);
         if form.is_empty() || self.entities.is_empty() {
             return Ok(Vec::new());
@@ -66,7 +80,7 @@ impl Knowledge {
                 }
             }
             found.sort();
-            Ok(found.into_iter().map(|(_, c)| c).collect())
+            Ok(found)
         })
     }
 
@@ -200,6 +214,53 @@ impl Knowledge {
                     .map_err(|e| sql_error(&e))?;
                 let rows = statement
                     .query_map(params![concept.as_str(), predicate], |row| {
+                        Ok((
+                            row.get::<_, Option<i64>>(1)?.unwrap_or(i64::MAX),
+                            ConceptId(row.get(0)?),
+                        ))
+                    })
+                    .map_err(|e| sql_error(&e))?;
+                for row in rows {
+                    let (rank, id) = row.map_err(|e| sql_error(&e))?;
+                    if !found.iter().any(|(_, c)| *c == id) {
+                        found.push((rank, id));
+                    }
+                }
+            }
+            found.sort();
+            Ok(found.into_iter().map(|(_, c)| c).collect())
+        })
+    }
+
+    /// The things whose claim with `predicate` has the literal `value`
+    /// (the element whose symbol is "Fe"), compared as written, case
+    /// ignored; most popular first, one per thing. A scan of the claims
+    /// (no index on literals): meant for the few predicates whose values
+    /// name a thing, about 30 ms over the whole entities pack.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::Knowledge`] when a database cannot be read.
+    pub fn entities_with_literal(
+        &self,
+        predicate: &str,
+        value: &str,
+    ) -> Result<Vec<ConceptId>, Error> {
+        self.with(|conn| {
+            let mut found: Vec<(i64, ConceptId)> = Vec::new();
+            for db in &self.entities {
+                let mut statement = conn
+                    .prepare_cached(&format!(
+                        "SELECT c.subject, (SELECT MIN(s.rank) FROM {s}.sense s \
+                         WHERE s.concept_id = c.subject) FROM {s}.claim c \
+                         JOIN {s}.predicate p ON p.id = c.predicate \
+                         WHERE p.name = ?1 AND c.literal = ?2 COLLATE NOCASE \
+                         AND c.negated = 0 AND c.retracted_at IS NULL",
+                        s = db.schema
+                    ))
+                    .map_err(|e| sql_error(&e))?;
+                let rows = statement
+                    .query_map(params![predicate, value], |row| {
                         Ok((
                             row.get::<_, Option<i64>>(1)?.unwrap_or(i64::MAX),
                             ConceptId(row.get(0)?),

@@ -81,6 +81,8 @@ SLOTS = {
     "entities.life": {"subject", "property"},
     "entities.country": {"subject", "property"},
     "entities.element": {"subject", "property"},
+    "entities.inverse": {"object", "property", "loose"},
+    "entities.compare": {"a", "b", "property", "order"},
 }
 errors = []
 

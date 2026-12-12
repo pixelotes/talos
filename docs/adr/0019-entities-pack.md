@@ -87,7 +87,7 @@ generated at build time and ranked below them: a person's family name
 (`P734`) and the last word of a multi-word name; a work's title before a
 subtitle (`Alien` for *Alien, el octavo pasajero*); a city without its
 country qualifier. When the two most linked readings of a name are within a
-factor of three of each other, Talos asks which one (as `timezones` does for
+factor of three of each other (ten from v0.8, amendment below), Talos asks which one (as `timezones` does for
 "Córdoba"); otherwise it takes the most linked and says which it took.
 
 **One skill, one intent per question family.** An `entities` skill with
@@ -194,6 +194,23 @@ accepted the 127 MB pack for the general knowledge it gives and set the
 budget at 150 MB; the compact schema and the cuts above stay noted, not
 planned. A cold read from an SD card on the board is still to be measured
 (ROADMAP v1.0).
+
+## Amendment: "which one?", inverse questions, comparisons (v0.8, 2026-12-12)
+
+- **"Which one?"** replaces "the most linked, and say which" when the two
+  most linked readings of the right kind are close: within a **factor of
+  10** of each other's popularity rank (not three as first written: ten is
+  the bound "did you mean?" already uses, and ranks in the pack are
+  positions, not link counts, so three asked almost never). Only when the
+  two can be told apart (year, country or containing place, year of
+  birth); at most two options; answered by that, the full name or the
+  position. Asked by `entities.work` and the fact intents.
+- **Inverse questions** read `claim_reverse` (object, predicate), as
+  `entities.works` does; the element of a symbol or atomic number scans the
+  claims of one predicate (no index on literals, about 30 ms). Answers list
+  at most 8 things, then how many more.
+- **Comparisons** read one figure of two things; no new data.
+- No schema or pack change.
 
 ## Alternatives considered
 

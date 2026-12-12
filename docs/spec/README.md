@@ -74,6 +74,8 @@ batteries all use them. Adding or renaming one is a change to this file first.
 | `entities.life` | when and where someone was born or died, nationality, occupation |
 | `entities.country` | a country's currency or official languages |
 | `entities.element` | a chemical element's symbol or atomic number |
+| `entities.inverse` | the countries of a currency or official language, the rivers into a sea or river, the element of a symbol or atomic number |
+| `entities.compare` | one figure of two things: population, area, elevation, length, who was born first |
 | `lists.add` | items added to a list (the shopping list by default) |
 | `lists.remove` | items removed from a list |
 | `lists.show` | what is on a list |

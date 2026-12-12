@@ -24,8 +24,8 @@ Given: hint = es
      T: Lyon (Francia) tiene 519.127 habitantes, según Wikidata (2026).
                                                   → answered · entities.figure · subject=Lyon
 [es] U: ¿y de Córdoba?
-     T: Córdoba (Argentina) tiene 1.329.604 habitantes, según Wikidata (2026).
-                                                  → answered · entities.place · subject=Córdoba
+     T: ¿Te refieres a «Córdoba» (Argentina) o a «Córdoba» (España)?
+                                                  → asks · entities.place · subject
 
 # Pronouns: a person, then a work; a property the thing does not have is
 # said, and nothing else is looked for.
@@ -97,8 +97,8 @@ Given: hint = en
      T: Lyon (France) has 519,127 inhabitants, according to Wikidata (2026).
                                                   → answered · entities.figure · subject=Lyon
 [en] U: what about Córdoba?
-     T: Córdoba (Argentina) has 1,329,604 inhabitants, according to Wikidata (2026).
-                                                  → answered · entities.place · subject=Córdoba
+     T: Do you mean Córdoba (Argentina) or Córdoba (Spain)?
+                                                  → asks · entities.place · subject
 
 [en] U: where was Frida Kahlo born?
      T: Frida Kahlo was born in Coyoacán.         → answered · entities.life · subject=Frida Kahlo

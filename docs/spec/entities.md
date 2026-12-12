@@ -12,7 +12,9 @@ second-level divisions, municipalities, people, chemical elements,
 languages, rivers and islands (ADR 0019, amendment). Each family of
 question is its own intent: `entities.work` and its inverse
 `entities.works`, `entities.place`,
-`entities.figure`, `entities.life`, `entities.country`, `entities.element`.
+`entities.figure`, `entities.life`, `entities.country`, `entities.element`,
+and from v0.8 `entities.inverse` (the countries that use a currency, the
+element of a symbol…) and `entities.compare` (one figure of two things).
 
 ## Behaviour shared by the skill
 
@@ -24,10 +26,21 @@ question is its own intent: `entities.work` and its inverse
   have a director; one about an author, only things that have an author.
   "¿Quién escribió Drácula?" is the novel even where a film of that name is
   more popular.
-- **The most popular reading.** When several things of the right kind share
-  the name, the most linked one in Wikipedia is answered, and the reply
-  gives its year, so that the user can tell which it is. (Asking "which
-  one?" on close ties is for a later version; ADR 0019.)
+- **The most popular reading, or "which one?"** (v0.8). When several
+  things of the right kind share the name, the most linked one in
+  Wikipedia is answered, and the reply gives its year or its country, so
+  that the user can tell which it is; unless the second is about as
+  popular (its rank within a factor of 10 of the first's, the bound "did
+  you mean?" uses) and the two can be told apart by what tells such things
+  apart (a work's year, a place's country or the place it is in, a person's
+  year of birth). Then Talos asks, with at most two options: «¿Te refieres
+  a «Córdoba» (Argentina) o a «Córdoba» (España)?» / "Do you mean Córdoba
+  (Argentina) or Córdoba (Spain)?". The answer may be what tells it apart
+  («la de 1984», "Argentina"), the full name when the names differ, or the
+  place («la primera», "the second one"); «ninguna» / "neither" lets it go.
+  The chosen thing is answered as if named alone. `entities.work` and the
+  facts ask; `entities.works`, inverse questions and comparisons take the
+  most popular (ADR 0019, amendment of v0.8).
 - **Unknown, said.** A name the pack does not hold, or holds only as
   something without what was asked, gets «No sé quién dirigió «X».» /
   "I don't know who wrote X." (unhandled, intent kept); nothing is
@@ -247,6 +260,77 @@ atomic number of X?".
 [es] U: ¿cuál es el símbolo del oro?
      T: El símbolo del oro es Au.
 ```
+
+## entities.inverse (v0.8)
+
+**Recognises** — the inverse of a country's currency or official language,
+of a river's mouth, and of an element's symbol or atomic number:
+
+- «¿qué países usan el euro?», «¿en qué países se usa X?», «países que
+  usan X», «¿dónde se usa X?»; "which countries use the euro?", "in which
+  countries is X used?", "where is X used?".
+- «¿en qué países se habla portugués?», «¿qué países tienen el X como
+  lengua oficial?», «países de habla X», «¿dónde se habla X?»; "where is
+  Portuguese spoken?", "which countries speak X?", "X-speaking countries".
+- «¿qué ríos desembocan en el Mediterráneo?», «afluentes del Ebro»; "which
+  rivers flow into the Danube?", "tributaries of the X".
+- «¿qué elemento tiene el símbolo Fe?», «¿de qué elemento es el símbolo
+  Na?»; «¿qué elemento tiene el número atómico 26?», «¿cuál es el elemento
+  número 92?»; "which element has the symbol Fe?", "what is element 26?".
+
+**Slots** — `object` (`term`, required: the thing or value named);
+`property` (internal: `currency`, `official_language`, `mouth`, `symbol`,
+`atomic_number`); `loose` (internal, set by the rules that may be about
+anything: «¿dónde se habla X?», "where is X used?").
+
+**Answers** — the things whose claim points at the one named, most popular
+first, **at most 8, then «y N más» / "and N more"**; the element by name.
+A name the pack does not hold as such is said to be unknown («No sé en qué
+países se usa «el bitcoin».», unhandled); after a loose rule it is not this
+skill's (declined: «¿dónde se usa la coma decimal?»). A symbol is matched
+case ignored («AU» is Au). Only names the pack holds count: "the US dollar"
+is not one if the pack names it only "United States dollar".
+
+```text
+[es] U: ¿qué países usan el euro?
+     T: El euro es la moneda de Francia, Italia, Alemania, Finlandia, España,
+        Bélgica, Grecia, Portugal y 20 más.
+[es] U: ¿qué ríos desembocan en el Mediterráneo?
+     T: En el mar Mediterráneo desembocan el Nilo, el Ródano, el río Ebro, …
+[en] U: what is element 26?
+     T: Element 26 is iron.
+```
+
+Looking up a value (a symbol, an atomic number) scans the pack's claims:
+about 30 ms on a laptop; the whole turn stays under 100 ms.
+
+## entities.compare (v0.8)
+
+**Recognises** — one figure of two things: «¿qué tiene más habitantes, A o
+B?», «¿tiene A más habitantes que B?», «¿qué es más grande, A o B?», «¿es A
+más grande que B?», «¿cuál está más alto, A o B?», «¿cuál es más largo, el
+A o el B?», «¿quién nació antes, A o B?», «¿quién es mayor / más joven, A o
+B?»; "which has more people, A or B?", "is A bigger than B?", "which is
+higher, A or B?", "which is longer, the A or the B?", "who was born first,
+A or B?", "who is older / younger, A or B?".
+
+**Slots** — `a`, `b` (`term`, required); `property` (internal:
+`population`, `area`, `elevation`, `length`, `born_on`); `order` (internal:
+`later`, for "younger").
+
+**Answers** — both values, the larger first (the earlier birth, or the
+later for "younger"): «Madrid tiene más habitantes que Lyon: 3.332.035
+frente a 519.127, según Wikidata (2026).». Equal values are said as a tie
+(«… nacieron el mismo día: …»). Each side is the most popular thing of its
+name that has the figure. A side the pack holds without the figure is named and
+the other given (unhandled): «No tengo ese dato de «Frida Kahlo», así que
+no puedo compararlos (Lyon: 519.127 habitantes).». When neither side has
+the figure, or a side is a name the pack does not hold at all, the
+question is not this skill's (declined): «¿qué es más grande, el amor o el
+miedo?», «¿quién es mayor, tú o yo?».
+
+**Does not** — compare more than two, say by how much, or read heights of
+people or buildings.
 
 ## Follow-ups (v0.8)
 

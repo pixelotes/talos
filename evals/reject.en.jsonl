@@ -105,3 +105,6 @@
 {"id": "en-r106", "text": "I have to do the food shopping tomorrow", "lang": "en", "intent": null, "kind": "statement", "status": "deflected"}
 {"id": "en-r107", "text": "the waiting list at the doctor's is huge", "lang": "en", "intent": null, "kind": "near_miss", "status": "deflected"}
 {"id": "en-r108", "text": "I got a good mark in the exam, noted", "lang": "en", "intent": null, "kind": "near_miss", "status": "deflected"}
+{"id": "en-r109", "text": "which is bigger, love or fear?", "lang": "en", "intent": null, "kind": "near_miss", "status": "unhandled"}
+{"id": "en-r110", "text": "where is a semicolon used?", "lang": "en", "intent": null, "kind": "near_miss", "status": "unhandled"}
+{"id": "en-r111", "text": "who is older, you or me?", "lang": "en", "intent": null, "kind": "near_miss", "status": "unhandled"}

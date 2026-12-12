@@ -20,8 +20,8 @@ Given: hint = es
      T: Lyon (Francia) tiene 519.127 habitantes, según Wikidata (2026).
                                                   → answered · entities.figure · subject=Lyon
 [es] U: ¿cuántos habitantes tiene Córdoba?
-     T: Córdoba (Argentina) tiene 1.329.604 habitantes, según Wikidata (2026).
-                                                  → answered · entities.figure · subject=Córdoba
+     T: ¿Te refieres a «Córdoba» (Argentina) o a «Córdoba» (España)?
+                                                  → asks · entities.figure · subject
 [es] U: ¿qué superficie tiene Australia?
      T: Australia tiene una superficie de 7.688.287 km².
                                                   → answered · entities.figure · subject=Australia

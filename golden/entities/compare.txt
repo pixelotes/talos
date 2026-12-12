@@ -1,0 +1,53 @@
+# entities.compare (docs/spec/entities.md): one figure of two things, both
+# values given, a tie said, an unknown side named. From the fixture
+# knowledge/test-entities.toml.
+
+Given: pack = knowledge/test-entities.toml
+
+[es] U: ¿qué tiene más habitantes, Lyon o Madrid?
+     T: Madrid tiene más habitantes que Lyon: 3.332.035 frente a 519.127, según Wikidata (2026).
+                                                  → answered · entities.compare · a=Lyon b=Madrid
+[es] U: ¿tiene Lyon más habitantes que Madrid?
+     T: Madrid tiene más habitantes que Lyon: 3.332.035 frente a 519.127, según Wikidata (2026).
+                                                  → answered · entities.compare · a=Lyon b=Madrid
+[es] U: ¿qué es más grande, Francia o Australia?
+     T: Australia es más grande que Francia: 7.688.287 km² frente a 643.801 km².
+                                                  → answered · entities.compare · a=Francia b=Australia
+[es] U: ¿cuál está más alto, Lyon o Madrid?
+     T: Madrid está más alto que Lyon: a 657 m de altitud frente a 173 m.
+                                                  → answered · entities.compare · a=Lyon b=Madrid
+[es] U: ¿cuál es más largo, el Nilo o el Amazonas?
+     T: El Nilo es más largo que el Amazonas: 6650 km frente a 6400 km.
+                                                  → answered · entities.compare · a=el Nilo b=el Amazonas
+[es] U: ¿quién nació antes, Frida Kahlo o Marie Curie?
+     T: Marie Curie nació antes que Frida Kahlo: Marie Curie nació el 7 de noviembre de 1867, y Frida Kahlo, el 6 de julio de 1907.
+                                                  → answered · entities.compare · a=Frida Kahlo b=Marie Curie
+[es] U: ¿quién es más joven, Frida Kahlo o Aristóteles?
+     T: Frida Kahlo nació después que Aristóteles: Frida Kahlo nació el 6 de julio de 1907, y Aristóteles, en el 384 a. C.
+                                                  → answered · entities.compare · a=Frida Kahlo b=Aristóteles
+[es] U: ¿quién nació antes, Mary-Kate Olsen o Ashley Olsen?
+     T: Mary-Kate Olsen y Ashley Olsen nacieron el mismo día: el 13 de junio de 1986.
+                                                  → answered · entities.compare · a=Mary-Kate Olsen b=Ashley Olsen
+[es] U: ¿qué tiene más habitantes, Lyon o Frida Kahlo?
+     T: No tengo ese dato de «Frida Kahlo», así que no puedo compararlos (Lyon: 519.127 habitantes).
+                                                  → unhandled · entities.compare · a=Lyon b=Frida Kahlo
+[es] U: ¿qué tiene más habitantes, Lyon o Narnia?
+     T: Eso no lo sé.                             → unhandled · unknown-fact
+[es] U: ¿qué es más grande, un elefante o una ballena?
+     T: No lo sé.                                 → unhandled · unknown-fact
+
+[en] U: which has more people, Lyon or Madrid?
+     T: Madrid has more inhabitants than Lyon: 3,332,035 against 519,127, according to Wikidata (2026).
+                                                  → answered · entities.compare · a=Lyon b=Madrid
+[en] U: is France bigger than Australia?
+     T: Australia is bigger than France: 7,688,287 km² against 643,801 km².
+                                                  → answered · entities.compare · a=France b=Australia
+[en] U: which is longer, the Ebro or the Nile?
+     T: The Nile is longer than the Ebro: 6650 km against 930 km.
+                                                  → answered · entities.compare · a=the Ebro b=the Nile
+[en] U: who was born first, Aristotle or Frida Kahlo?
+     T: Aristotle was born before Frida Kahlo: Aristotle was born in 384 BC, and Frida Kahlo on 6 July 1907.
+                                                  → answered · entities.compare · a=Aristotle b=Frida Kahlo
+[en] U: who is older, Frida Kahlo or Lyon?
+     T: I don't have that for Lyon, so I can't compare them (Frida Kahlo: born on 6 July 1907).
+                                                  → unhandled · entities.compare · a=Frida Kahlo b=Lyon
