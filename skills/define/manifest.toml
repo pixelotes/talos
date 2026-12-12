@@ -38,7 +38,7 @@ courtesy = false
 command = { es = "/definir", en = "/define", slot = "word" }
 
   [intent.examples]
-  es = ["qué es una guitarra", "qué es un violín", "qué son los sintetizadores", "qué significa traste",
+  es = ["qué quiere decir efímero", "significado de nostalgia", "qué es un ornitorrinco", "me explicas qué significa ubicuo", "define resiliencia", "qué es una guitarra", "qué es un violín", "qué son los sintetizadores", "qué significa traste",
     "qué quiere decir cejilla", "define caja de resonancia", "defíneme bandurria", "significado de mástil",
     "me dices qué es una flauta", "qué es un tambor", "qué es una pastilla", "qué es un banco",
     "qué es una cuerda", "y qué es una cuerda", "qué significa la palabra organismo", "qué es un mamífero",
@@ -63,7 +63,7 @@ command = { es = "/definir", en = "/define", slot = "word" }
     "y el banco que da préstamos, qué es", "dame la definición en inglés", "la definición en español, porfa",
     "no entiendo la palabra «efímero», ¿me la explicas?", "no sé qué quiere decir la palabra «ubicuo»",
     "desconozco el término «inmarcesible», ¿qué significa?", "significado de «baladí»"]
-  en = ["what's a guitar", "what is a violin", "what are synthesizers", "what does fret mean",
+  en = ["what does serendipity mean", "meaning of nostalgia", "what is a platypus", "can you explain what ubiquitous means", "define resilience", "what's a guitar", "what is a violin", "what are synthesizers", "what does fret mean",
     "what does capo mean", "define sound box", "define synthesiser", "meaning of neck",
     "what's a flute", "what is a drum", "what's a pickup", "what is a bank",
     "what's a string", "and what's a string", "what does the word organism mean", "what is a mammal",

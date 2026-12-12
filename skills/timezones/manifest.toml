@@ -34,7 +34,7 @@ courtesy = false
 command = { es = "/horaen", en = "/timein", slot = "place" }
 
   [intent.examples]
-  es = ["qué hora es en Tokio", "q hora es en nueva york", "dime la hora de Londres", "hora en pekín",
+  es = ["qué hora será ahora en Roma", "mira qué hora es en Bangkok", "qué hora es en Tokio", "q hora es en nueva york", "dime la hora de Londres", "hora en pekín",
     "qué hora es ahora mismo en Buenos Aires", "me puedes decir qué hora es en Sídney",
     "qué hora es en Lima y en Bogotá", "qué hora es en mi ciudad", "qué día tienen en Tokio",
     "qué hora es en parís", "qué hora es en berlín ahora mismo", "qué hora tienen en china",
@@ -63,7 +63,7 @@ command = { es = "/horaen", en = "/timein", slot = "place" }
     "si en Madrid son las 9, qué hora es en Tokio",
     "qué hora tienen ahora en Seúl", "la hora en Lima, porfa", "hora actual en Berlín",
     "cómo van de hora en Buenos Aires", "qué hora será ahora en Tokio"]
-  en = ["what time is it in Tokyo", "what's the time in New York", "time in London",
+  en = ["can you tell me the time in Rome", "look up the time in Bangkok", "what's the clock saying in Oslo", "what time is it in Tokyo", "what's the time in New York", "time in London",
     "what time is it in New York right now", "do you know what time it is in Sydney",
     "tell me the time in Los Angeles please", "what time is it in Mexico City",
     "current time in Delhi and Dubai", "what time is it at home", "what date is it over in Sydney",
@@ -280,7 +280,7 @@ priority = 45
 courtesy = false
 
   [intent.examples]
-  es = ["cuántas horas de diferencia hay entre Madrid y Tokio", "qué diferencia horaria hay entre España y Argentina",
+  es = ["qué diferencia horaria hay con Japón", "cuántas horas de diferencia hay entre Madrid y Lima", "cuántas horas vamos por delante de Chile", "qué desfase horario hay con Nueva York", "cuántas horas menos son en Colombia", "cuántas horas de diferencia hay entre Madrid y Tokio", "qué diferencia horaria hay entre España y Argentina",
     "y entre Lima y Bogotá", "cuántas horas va Pekín por delante de Tokio", "Sevilla y Madrid tienen la misma hora",
     "diferencia horaria entre Londres y Dubái", "cuanta diferencia horaria hay entre delhi y dubai",
     "qué diferencia horaria hay con Nueva York", "diferencia con Tokio", "cuántas horas de diferencia hay con",
@@ -331,7 +331,7 @@ courtesy = false
     "la diferencia de hora con Buenos Aires", "llevan la misma hora Berlín y París?",
     "cuánta diferencia hay entre Madrid y Lima", "están en el mismo huso horario Lisboa y Londres?",
     "cuántas horas de ventaja lleva Tokio sobre Madrid", "en Nueva York es más tarde o más temprano que en Madrid?"]
-  en = ["what's the time difference between Madrid and Tokyo", "how many hours ahead is Tokyo of London",
+  en = ["what's the time difference with Japan", "how many hours apart are Madrid and Lima", "how many hours ahead of Chile are we", "what's the time gap to New York", "how many hours behind are they in Colombia", "what's the time difference between Madrid and Tokyo", "how many hours ahead is Tokyo of London",
     "how far behind is Los Angeles from Madrid", "time difference between London and Delhi", "is Delhi ahead of Dubai",
     "are Lima and Bogota on the same time", "Mexico City vs Chicago, what's the difference",
     "time difference with Sydney", "what's the time difference with Tokyo", "how far ahead is Madrid",

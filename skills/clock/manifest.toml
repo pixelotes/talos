@@ -387,7 +387,7 @@ command = { es = "/falta", en = "/until", slot = "target" }
     "me dices cuánto queda para año nuevo", "cuánto tiempo ha pasado ya desde el 1 de enero",
     "cuántos días han pasado desde que empezó el año", "me pregunto cuánto falta para el fin de semana",
     "cuanto queda pa las vacaciones del 1 de agosto"]
-  en = ["how long until Christmas", "how long until 9pm", "how many days until July 4th", "how long since July 20, 1969", "days until Friday", "how long until midnight",
+  en = ["how many days until my anniversary on august 9", "how long to my birthday", "days left until my birthday on october 12", "how long until Christmas", "how long until 9pm", "how many days until July 4th", "how long since July 20, 1969", "days until Friday", "how long until midnight",
     "how many days till christmas", "how long till new year", "how much time until friday",
     "how many hours until 5pm", "how many minutes until noon", "time until midnight",
     "countdown to christmas", "how many days left until halloween", "how many weeks until valentine's day",

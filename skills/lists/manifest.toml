@@ -115,14 +115,14 @@ priority = 75
 courtesy = false
 
   [intent.examples]
-  es = ["quita la leche de la lista", "borra el pan de la lista de la compra", "elimina los huevos de la lista",
+  es = ["ya tengo el pan, sácalo de la lista", "quita los huevos de la lista de la compra que ya los compré", "quita la leche de la lista", "borra el pan de la lista de la compra", "elimina los huevos de la lista",
     "tacha el café de la lista de la compra", "saca los yogures de la compra", "quita tomates y cebollas de la lista",
     "borra llamar al banco de la lista de tareas", "quítame el detergente de la lista", "elimina la bufanda de la lista de regalos",
     "quita el arroz de mi lista", "borra las galletas de la lista de la compra", "saca el champú de la lista",
     "quita el vino de la compra", "tacha las pilas de la lista de la ferretería", "elimina el queso de la lista de la compra",
     "borra la sal de mi lista de la compra", "quita las manzanas de la lista, por favor", "saca las cervezas de la lista de la fiesta",
     "elimina naranjas y limones de la lista", "borra harina de la lista"]
-  en = ["remove milk from the list", "take bread off the shopping list", "delete eggs from my list",
+  en = ["I already got the bread, cross it off the list", "remove the eggs from the shopping list, I bought them", "remove milk from the list", "take bread off the shopping list", "delete eggs from my list",
     "cross coffee off the shopping list", "remove the yoghurt from the shopping list", "take tomatoes and onions off the list",
     "remove call the bank from my to-do list", "delete the detergent from the list", "remove the scarf from the gift list",
     "take rice off my list", "remove biscuits from the shopping list", "delete shampoo from the list",

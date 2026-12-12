@@ -114,7 +114,9 @@ Rules that follow from the format:
   classifier recognised, which has no captures: `guess = { before =
   ["dados", "dice"] }` (the one to three words before a cue: "tres" in
   "lanza tres dados"), `guess = { after = ["entre", "between"] }` (everything
-  after a cue to the end, closing courtesies dropped), `guess = { words = {
+  after a cue to the end, closing courtesies dropped; when several cues
+  match, the latest one's reading, and at one position the longest cue:
+  «sinónimos para la palabra rápido» is «rápido»), `guess = { words = {
   name = ["nombre", "name"] } }` (the value whose words occur, when only one
   value's do). Cues are in either language and may be several words. The
   value is read by the slot's extractor; one that cannot be read, or two
