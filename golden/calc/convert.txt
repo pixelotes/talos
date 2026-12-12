@@ -120,9 +120,9 @@ Given: hint = none
 [es] U: 5 flurbos a metros
      T: No conozco la unidad «flurbos».           → unhandled · calc.convert · amount=5 from=flurbos to=metros
 
-[es] U: 100 euros a dolares
-     T: No convierto monedas: no tengo cotizaciones.
-                                                  → unhandled · calc.convert · amount=100 from=euros to=dolares
+[es] U: 100 euros a kilos
+     T: Eso no se puede convertir: una parte es dinero y la otra no.
+                                                  → unhandled · calc.convert · amount=100 from=euros to=kilos
 
 Given: hint = en
 

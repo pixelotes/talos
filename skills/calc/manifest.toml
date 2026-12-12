@@ -12,12 +12,15 @@
 
 [skill]
 id = "calc"
-summary.es = "cuentas, porcentajes y conversiones de unidades"
-summary.en = "arithmetic, percentages and unit conversion"
+summary.es = "cuentas, porcentajes y conversiones de unidades y monedas"
+summary.en = "arithmetic, percentages, unit and currency conversion"
 names.es = ["calculadora", "cuentas", "conversiones", "calc"]
 names.en = ["calculator", "calc", "conversions", "unit conversion"]
-help.es = ["cuánto es 3 por 4", "el 15% de 80", "5 km a millas"]
-help.en = ["what's 3 times 4", "15% of 80", "5 km in miles"]
+help.es = ["cuánto es 3 por 4", "el 15% de 80", "5 km a millas", "100 dólares en euros"]
+help.en = ["what's 3 times 4", "15% of 80", "5 km in miles", "100 dollars in euros"]
+# The network, only to fetch the ECB's exchange rates when they are due
+# (ADR 0021); every other answer is offline.
+capabilities = ["network"]
 
 [[intent]]
 id = "calc.arithmetic"
@@ -390,7 +393,7 @@ courtesy = false
     "60 km por hora en metros por segundo", "cuántos nudos son 50 km/h", "5 toneladas en kilos",
     "200 gramos a onzas", "1,80 metros en pies", "cuánto es una milla en kilómetros",
     "10 grados bajo cero en fahrenheit", "cuántos kelvin son 25 grados", "3 yardas a metros",
-    "cuántos segundos tiene un día", "100 euros en dólares", "cuántos metros cuadrados son 2 hectáreas",
+    "cuántos segundos tiene un día", "100 euros en dólares", "cuántos dólares son 50 euros", "pasa 200 libras esterlinas a euros", "1000 yenes en euros", "cambia 100 euros a dólares", "cuántos pesos mexicanos son 10 euros", "cuánto son 20 dólares en euros", "cuántos metros cuadrados son 2 hectáreas",
     "pásame 5 kilómetros a metros", "6 pies a centímetros", "cuántos litros son 2 galones",
     "70 kilos en libras", "de celsius a fahrenheit 37 grados",
     "cuántos km son 10 millas", "convierte 5 millas a kilómetros", "cuánto son 20 grados en fahrenheit",
@@ -415,7 +418,7 @@ courtesy = false
     "1 tb in gb", "500 mb to gb", "2 mb in kb", "100 mph to km/h", "60 kmh in m/s", "50 km/h in knots",
     "5 tonnes in kg", "200 g to oz", "6 feet in meters", "what's a mile in kilometers", "minus 10 c in f",
     "25 degrees celsius in kelvin", "3 yards to meters", "how many seconds are there in a week",
-    "100 euros in dollars", "2 acres in square meters", "turn 5 kilometers into meters",
+    "100 euros in dollars", "how many dollars is 50 euros", "convert 200 pounds sterling to euros", "1000 yen in euros", "change 100 euros into dollars", "how much is 30 swiss francs in euros", "2 acres in square meters", "turn 5 kilometers into meters",
     "how many liters in 2 gallons", "convert 70 kilos to pounds", "what is 98.6 f in celsius",
     "how many km is 10 miles", "convert 5 miles to kilometers", "what's 20 degrees in fahrenheit",
     "68 fahrenheit in celsius", "how many centimeters is 5 inches", "how many meters is 100 feet",
@@ -462,6 +465,10 @@ courtesy = false
   [[intent.pattern]]
   lang = "en"
   regex = '''^[\s¿]*how\s+many\s+(?<to>[a-z°$€£/][a-z0-9°/.^$€£²³]*(?:\s+[a-z.²³]+(?:\s+(?:por|per|de|of|cada|cuadrad[oa]s?|square|horas?|hours?|galon|gallon|inch|pulgada|mercurio|mercury|vapor|arco|arc|cafe|postre|\d+|km|mi)){0,2})?)\s+(?:are\s+|is\s+)?(?:there\s+)?in\s+(?:(?<amount>[-+]?\d[\d.,]*(?:e[-+]?\d+)?|(?:a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion|half|zero)(?:\s+(?:and\s+)?(?:a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion|half|zero))*)\s+)?(?<from>[a-z°$€£/][a-z0-9°/.^$€£²³]*(?:\s+[a-z.²³]+(?:\s+(?:por|per|de|of|cada|cuadrad[oa]s?|square|horas?|hours?|galon|gallon|inch|pulgada|mercurio|mercury|vapor|arco|arc|cafe|postre|\d+|km|mi)){0,2})?)[\s?.!]*$'''
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^[\s¿]*how\s+many\s+(?<to>[a-z°$€£/][a-z0-9°/.^$€£²³]*(?:\s+[a-z.²³]+(?:\s+(?:por|per|de|of|cada|cuadrad[oa]s?|square|horas?|hours?|galon|gallon|inch|pulgada|mercurio|mercury|vapor|arco|arc|cafe|postre|\d+|km|mi)){0,2})?)\s+(?:is|are|makes?)\s+(?<amount>[-+]?\d[\d.,]*(?:e[-+]?\d+)?|(?:a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion|half|zero)(?:\s+(?:and\s+)?(?:a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion|half|zero))*)\s+(?<from>[a-z°$€£/][a-z0-9°/.^$€£²³]*(?:\s+[a-z.²³]+(?:\s+(?:por|per|de|of|cada|cuadrad[oa]s?|square|horas?|hours?|galon|gallon|inch|pulgada|mercurio|mercury|vapor|arco|arc|cafe|postre|\d+|km|mi)){0,2})?)[\s?.!]*$'''
 
   [[intent.pattern]]
   lang = "en"
@@ -640,8 +647,50 @@ es = ["No conozco la unidad «{unit}»."]
 en = ["I don't know the unit \"{unit}\"."]
 
 [reply.currency]
-es = ["No convierto monedas: no tengo cotizaciones."]
-en = ["I don't convert currencies: I have no exchange rates."]
+es = ["Eso no se puede convertir: una parte es dinero y la otra no."]
+en = ["That can't be converted: one side is money and the other isn't."]
+
+# Currencies (ADR 0021): at the ECB's euro reference rates, approximate and
+# dated. {note} is p_dollar or empty; {stale} is a p_stale_* or empty.
+[reply.convert_money]
+es = ["{note}{amount} {from} {verb} aproximadamente {result} {to}, según el cambio de referencia del Banco Central Europeo del {date}.{stale}"]
+en = ["{note}{amount} {from} {verb} about {result} {to}, at the European Central Bank's reference rate of {date}.{stale}"]
+
+[reply.p_dollar]
+es = ["Entiendo «$» como dólar estadounidense. "]
+en = ["I'm reading “$” as US dollars. "]
+
+[reply.p_stale_offline]
+es = [" Puede no estar al día: sin acceso a la red (talos --net) no lo actualizo."]
+en = [" It may be out of date: without the network (talos --net) I can't update it."]
+
+[reply.p_stale_failed]
+es = [" Puede no estar al día: no he podido descargar uno más reciente."]
+en = [" It may be out of date: I couldn't download a newer one."]
+
+[reply.currency_none_offline]
+es = ["No tengo tipos de cambio guardados, y sin acceso a la red (talos --net) no puedo descargarlos del Banco Central Europeo."]
+en = ["I have no exchange rates stored, and without the network (talos --net) I can't download them from the European Central Bank."]
+
+[reply.currency_none_failed]
+es = ["No tengo tipos de cambio guardados y no he podido descargarlos del Banco Central Europeo. Prueba más tarde."]
+en = ["I have no exchange rates stored and couldn't download them from the European Central Bank. Try again later."]
+
+[reply.currency_unsupported]
+es = ["No tengo cambio para «{currency}»: solo convierto las monedas que publica el Banco Central Europeo."]
+en = ["I have no rate for “{currency}”: I only convert the currencies the European Central Bank publishes."]
+
+[reply.currency_missing]
+es = ["El Banco Central Europeo no publicó cambio para el {currency} el {date}."]
+en = ["The European Central Bank published no rate for the {currency} on {date}."]
+
+[reply.currency_which]
+es = ["¿Cuál: {options}?"]
+en = ["Which one: {options}?"]
+
+[reply.currency_target]
+es = ["¿A qué moneda?"]
+en = ["Into which currency?"]
 
 [reply.area]
 es = ["No convierto esa medida de superficie. Manejo longitud, masa, temperatura, volumen, tiempo, tamaño de datos, velocidad, superficie, energía, presión, potencia, ángulos, fuerza y consumo de combustible."]

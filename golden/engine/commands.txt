@@ -115,7 +115,7 @@ Given: hint = en
         · help you use what I can do (/help)
         · the time, the date and how long until something (/time, /date, /weekday, /until)
         · the time in other places and time differences (/timein)
-        · arithmetic, percentages and unit conversion (/calc)
+        · arithmetic, percentages, unit and currency conversion (/calc)
         · roll dice, flip coins, pick among options and give random numbers (/roll, /coin, /pick, /number)
         · give a saying or a fortune (/fortune)
         · tell you what a word means (/define)

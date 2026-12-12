@@ -545,3 +545,9 @@
 {"id": "es-0549", "text": "¿quién era más viejo, Mozart o Beethoven?", "lang": "es", "intent": "entities.compare", "slots": {"a": "Mozart", "b": "Beethoven", "property": "born_on"}}
 {"id": "es-0550", "text": "¿quién nació más tarde, Lorca o Machado?", "lang": "es", "intent": "entities.compare", "slots": {"a": "Lorca", "b": "Machado", "property": "born_on", "order": "later"}}
 {"id": "es-0551", "text": "compara la población de Bilbao y San Sebastián", "lang": "es", "intent": "entities.compare", "slots": {"a": "Bilbao", "b": "San Sebastián", "property": "population"}}
+{"id": "es-0552", "text": "¿cuánto son 75 dólares en euros?", "lang": "es", "intent": "calc.convert", "slots": {"amount": "75", "from": "USD", "to": "EUR"}}
+{"id": "es-0553", "text": "pásame 40 libras esterlinas a euros", "lang": "es", "intent": "calc.convert", "slots": {"amount": "40", "from": "GBP", "to": "EUR"}}
+{"id": "es-0554", "text": "¿cuántos yenes son 15 euros?", "lang": "es", "intent": "calc.convert", "slots": {"amount": "15", "from": "EUR", "to": "JPY"}}
+{"id": "es-0555", "text": "convierte 300 coronas suecas a euros", "lang": "es", "intent": "calc.convert", "slots": {"amount": "300", "from": "SEK", "to": "EUR"}}
+{"id": "es-0556", "text": "cambia 60 euros a francos suizos", "lang": "es", "intent": "calc.convert", "slots": {"amount": "60", "from": "EUR", "to": "CHF"}}
+{"id": "es-0557", "text": "1500 pesos mexicanos en euros", "lang": "es", "intent": "calc.convert", "slots": {"amount": "1500", "from": "MXN", "to": "EUR"}, "tags": ["short"]}

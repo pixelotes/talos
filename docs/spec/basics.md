@@ -720,7 +720,7 @@ Given: installed and enabled skills = smalltalk, identity, help, clock, timezone
         · help you use what I can do
         · tell the time and date
         · tell the time in other places
-        · arithmetic, percentages and unit conversion
+        · arithmetic, percentages, unit and currency conversion
         · dice, coins and random picks
         · a proverb or a saying
         · define words
@@ -860,8 +860,8 @@ Given: weather is installed but disabled in configuration
      T: There is a weather skill, but it is turned off in the configuration.
                                                       → answered · help.skill · skill=weather
 
-[es] U: puedes convertir divisas?
-     T: No sé hacer eso. No tengo cotizaciones.       → unhandled · help.skill
+[es] U: puedes escribirme una canción?
+     T: No sé hacer eso.                              → unhandled · help.skill
      (no installed skill matches; said plainly)
 
 [en] U: can you write poems?
@@ -1802,9 +1802,53 @@ is Celsius; "70 degrees to celsius" is Fahrenheit); with no target it is asked.
 Beside an angle unit, a bare "degrees" is the angle degree ("90 grados a
 radianes"). A radian is irrational in degrees, so conversions with it are
 marked `≈`.
+**Currencies** (ADR 0021) — "100 dólares en euros", "cuántos yenes son 15
+euros", "1000 yenes en libras", "pasa 30 francos suizos"; "100 dollars in
+euros", "how many won in 20 euros", "convert 20 $ to pounds".
+- *Which currencies*: the euro and the 30 or so the European Central Bank
+  publishes every working day (US dollar, yen, pound sterling, Swiss franc,
+  the Nordic and Czech crowns, forint, zloty, leu, lira, Australian,
+  Canadian, Hong Kong, New Zealand and Singapore dollars, real, yuan, rupiah,
+  shekel, Indian rupee, won, Mexican and Philippine pesos, ringgit, baht and
+  rand), by their names in either language, ISO codes and symbols (€, $, £,
+  ¥, R$, C$…). "Dólar"/"dollar" and "$" alone are the US dollar; with "$"
+  alone the reply says so. "Libra"/"pound" is money only beside another
+  currency ("20 libras a euros"); beside a unit it is the weight. A name
+  shared by several of the set ("peso", "corona", "rupia") is asked about,
+  and the answer completes the request ("el filipino"). A currency the ECB
+  does not publish ("bitcoin", "peso argentino", "rublos") is refused,
+  saying why; `unhandled`.
+- *Target*: with none, the euro ("pasa 30 francos suizos"); from the euro
+  with none, it is asked.
+- *Rates*: the ECB's euro reference rates
+  (`https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml`), kept in
+  the user's data with their date ([state.md](state.md)). A pair without the
+  euro goes through it: amount × rate(to) / rate(from), in exact arithmetic.
+- *When they are fetched*: the ECB publishes about 16:00 CET (taken as 15:00
+  UTC) on TARGET working days: not Saturdays, Sundays, 1 January, Good
+  Friday, Easter Monday, 1 May, 25 and 26 December. Stored rates dated on or
+  after the latest publication due, or checked since it was due, are used as
+  they are: no network access, nothing written. Older ones are fetched again,
+  once, only when the front end gives the network (`talos --net`); the new
+  set replaces the old and is written once. The file is read without an XML
+  library: one dated `Cube time`, then `Cube currency rate` pairs, each code
+  three capital letters, each rate a positive decimal, no code twice;
+  anything else is refused whole and the stored rates stay.
+- *Answers*: approximate ("aproximadamente", "about") and dated with the
+  ECB's day: reference rates, not what a bank or exchange office charges.
+  The result is rounded to the target's minor unit: two decimals, none for
+  the yen, won, forint, Icelandic króna and rupiah; every decimal is written
+  ("108,20"). The amount and the codes are reported as slots
+  (`from=USD to=EUR`).
+- *Out of date*: stored rates older than the latest publication, with no
+  network or a failed fetch, still answer, and the reply adds that they may
+  be out of date and why. A currency missing from the stored set is said so.
+- *None*: with no rates stored, the reply says why: no network (`--net`), or
+  the download failed; `unhandled`.
+
 **Does not** —
-- currency ("100 euros a dólares"): there are no exchange rates; `unhandled`,
-  said plainly.
+- money beside a unit of measure ("100 euros a kilos"): `unhandled`, said
+  plainly. Currencies themselves: see *Currencies* below.
 - data rates ("Mbps a MB/s"), other area units ("leguas cuadradas") and other
   magnitudes (force, frequency, light): not supported; `unhandled`, naming the
   categories that are.
@@ -1902,8 +1946,9 @@ marked `≈`.
 [es] U: 5 flurbos a metros
      T: No conozco la unidad «flurbos».               → unhandled · calc.convert
 
-[es] U: 100 euros a dolares
-     T: No convierto monedas: no tengo cotizaciones.  → unhandled · calc.convert
+[es] U: 100 euros a kilos
+     T: Eso no se puede convertir: una parte es dinero y la otra no.
+                                                      → unhandled · calc.convert
 
 [es] U: 100 km/h a millas por hora
      T: 100 km/h son ≈ 62,14 mph.                     → answered · calc.convert

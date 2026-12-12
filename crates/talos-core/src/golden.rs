@@ -26,7 +26,7 @@ use std::path::{Path, PathBuf};
 
 use crate::civil::Date;
 use crate::random::Draw;
-use crate::user::{Correction, UserData};
+use crate::user::{Correction, Rates, UserData};
 use crate::{Config, ConvId, Engine, Error, Lang, Place, Preferences, Timestamp, Turn, Units};
 
 /// The column where a same-line outcome arrow starts.
@@ -62,6 +62,38 @@ pub struct Settings {
     /// built in memory and given to the engine as its knowledge store. A
     /// build without the `knowledge` feature skips the turns that need one.
     pub pack: Option<String>,
+    /// `rates = 2026-12-11 USD=1.0820 JPY=174.42`, or `rates = none` (the
+    /// default): the exchange rates stored at the start of each
+    /// conversation, per euro, checked at 16:00 UTC on their day.
+    pub rates: Option<Rates>,
+    /// `network = golden/data/ecb.xml` (a file, relative to the directory
+    /// that holds the golden directory, served for every address), `network
+    /// = down` (every request fails) or `network = none` (the default: no
+    /// network given to the engine).
+    pub network: Network,
+}
+
+/// The network a golden case's engine is given.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Network {
+    /// None at all, as without `--net`.
+    None,
+    /// Given, but every request fails.
+    Down,
+    /// Every address answers with this file.
+    Serves(String),
+}
+
+/// A network that answers every address with one text, or fails.
+#[derive(Debug)]
+struct Served(Option<String>);
+
+impl crate::net::Fetch for Served {
+    fn get(&self, _url: &str) -> Result<String, crate::net::FetchError> {
+        self.0
+            .clone()
+            .ok_or_else(|| crate::net::FetchError::Failed("down (golden)".to_owned()))
+    }
 }
 
 impl Default for Settings {
@@ -76,6 +108,8 @@ impl Default for Settings {
             stored: Preferences::NONE,
             phrases: Vec::new(),
             pack: None,
+            rates: None,
+            network: Network::None,
         }
     }
 }
@@ -222,15 +256,7 @@ fn parse_now(value: &str) -> Result<Timestamp, String> {
     };
     let numbers =
         |s: &str, sep: char| -> Option<Vec<u32>> { s.split(sep).map(|p| p.parse().ok()).collect() };
-    let date = match numbers(date, '-').as_deref() {
-        Some(&[y, m, d]) => i32::try_from(y)
-            .ok()
-            .zip(u8::try_from(m).ok())
-            .zip(u8::try_from(d).ok())
-            .and_then(|((y, m), d)| Date::new(y, m, d)),
-        _ => None,
-    }
-    .ok_or_else(|| format!("`{date}` is not a date"))?;
+    let date = parse_day(date)?;
     let seconds = match numbers(time, ':').as_deref() {
         Some(&[h, m]) if h < 24 && m < 60 => h * 3_600 + m * 60,
         Some(&[h, m, s]) if h < 24 && m < 60 && s < 60 => h * 3_600 + m * 60 + s,
@@ -242,6 +268,20 @@ fn parse_now(value: &str) -> Result<Timestamp, String> {
         )
     })?;
     Ok(Timestamp::from_local(date, seconds, offset))
+}
+
+/// `2027-03-14` as a date.
+fn parse_day(text: &str) -> Result<Date, String> {
+    let numbers: Option<Vec<u32>> = text.split('-').map(|p| p.parse().ok()).collect();
+    match numbers.as_deref() {
+        Some(&[y, m, d]) => i32::try_from(y)
+            .ok()
+            .zip(u8::try_from(m).ok())
+            .zip(u8::try_from(d).ok())
+            .and_then(|((y, m), d)| Date::new(y, m, d)),
+        _ => None,
+    }
+    .ok_or_else(|| format!("`{text}` is not a date"))
 }
 
 /// Parses `[es] U: text`, returning the tag and the text.
@@ -386,6 +426,14 @@ fn apply_given(
         "hint" => settings.hint = lang(value)?,
         "place" => settings.place = (value != "none").then(|| Place(value.to_owned())),
         "pack" => settings.pack = (value != "none").then(|| value.to_owned()),
+        "rates" => settings.rates = parse_rates(value)?,
+        "network" => {
+            settings.network = match value {
+                "none" => Network::None,
+                "down" => Network::Down,
+                file => Network::Serves(file.to_owned()),
+            };
+        }
         "phrase" if value == "none" => settings.phrases.clear(),
         "phrase" => settings.phrases.push(parse_phrase(value)?),
         "draw" => *draws = Some(Draw::parse_list(value)?),
@@ -398,7 +446,7 @@ fn apply_given(
         }
         _ => {
             return Err(format!(
-                "unknown `Given: {key}` (known: now, seed, default language, hint, place, draw, slots, stored, phrase, pack)"
+                "unknown `Given: {key}` (known: now, seed, default language, hint, place, draw, slots, stored, phrase, pack, rates, network)"
             ));
         }
     }
@@ -426,6 +474,30 @@ fn parse_stored(list: &str) -> Result<Preferences, String> {
         };
     }
     Ok(stored)
+}
+
+/// `2026-12-11 USD=1.0820 JPY=174.42`, or `none`.
+fn parse_rates(value: &str) -> Result<Option<Rates>, String> {
+    if value == "none" {
+        return Ok(None);
+    }
+    let mut words = value.split_whitespace();
+    let date = words
+        .next()
+        .ok_or("`rates`: expected a date and CODE=rate pairs")?;
+    let day = parse_day(date)?;
+    let per_euro = words
+        .map(|pair| {
+            pair.split_once('=')
+                .map(|(code, rate)| (code.to_owned(), rate.to_owned()))
+                .ok_or_else(|| format!("`rates`: `{pair}` is not CODE=rate"))
+        })
+        .collect::<Result<_, _>>()?;
+    Ok(Some(Rates {
+        date: date.to_owned(),
+        checked_at: day.days_since_epoch() * 86_400 + 16 * 3600,
+        per_euro,
+    }))
 }
 
 /// `tira -> random.dice count=2`: a taught phrase, its intent and slots.
@@ -534,6 +606,7 @@ impl Settings {
         for phrase in &self.phrases {
             stored.correct(phrase.clone());
         }
+        stored.rates.clone_from(&self.rates);
         stored
     }
 }
@@ -541,7 +614,7 @@ impl Settings {
 /// Runs one parsed golden file. With `bless`, returns the file's text with
 /// every T block regenerated instead of failures.
 /// The engines a run has built, by configuration and pack.
-type Engines = Vec<((Config, Option<String>), Engine)>;
+type Engines = Vec<((Config, Option<String>, Network), Engine)>;
 
 /// An engine for a configuration and a pack source (relative to `root`).
 fn engine_for(
@@ -596,11 +669,21 @@ fn run_golden(
             seed: s.seed,
             ..Config::default()
         };
-        let key = (config, s.pack.clone());
+        let key = (config, s.pack.clone(), s.network.clone());
         let index = if let Some(index) = engines.iter().position(|(k, _)| *k == key) {
             index
         } else {
-            let engine = engine_for(build, config, s.pack.as_deref(), root)?;
+            let mut engine = engine_for(build, config, s.pack.as_deref(), root)?;
+            match &s.network {
+                Network::None => {}
+                Network::Down => engine.use_network(Box::new(Served(None))),
+                Network::Serves(file) => {
+                    let path = root.join(file);
+                    let text = fs::read_to_string(&path)
+                        .map_err(|e| format!("{}: {e}", path.display()))?;
+                    engine.use_network(Box::new(Served(Some(text))));
+                }
+            }
             engines.push((key, engine));
             engines.len() - 1
         };

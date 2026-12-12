@@ -545,3 +545,9 @@
 {"id": "en-0549", "text": "who was older, Mozart or Beethoven?", "lang": "en", "intent": "entities.compare", "slots": {"a": "Mozart", "b": "Beethoven", "property": "born_on"}}
 {"id": "en-0550", "text": "who was born later, Lennon or McCartney?", "lang": "en", "intent": "entities.compare", "slots": {"a": "Lennon", "b": "McCartney", "property": "born_on", "order": "later"}}
 {"id": "en-0551", "text": "compare the populations of Bilbao and San Sebastian", "lang": "en", "intent": "entities.compare", "slots": {"a": "Bilbao", "b": "San Sebastian", "property": "population"}}
+{"id": "en-0552", "text": "how much is 75 dollars in euros?", "lang": "en", "intent": "calc.convert", "slots": {"amount": "75", "from": "USD", "to": "EUR"}}
+{"id": "en-0553", "text": "convert 40 british pounds to euros", "lang": "en", "intent": "calc.convert", "slots": {"amount": "40", "from": "GBP", "to": "EUR"}}
+{"id": "en-0554", "text": "how many yen are 15 euros", "lang": "en", "intent": "calc.convert", "slots": {"amount": "15", "from": "EUR", "to": "JPY"}}
+{"id": "en-0555", "text": "300 swedish kronor to euros", "lang": "en", "intent": "calc.convert", "slots": {"amount": "300", "from": "SEK", "to": "EUR"}, "tags": ["short"]}
+{"id": "en-0556", "text": "change 60 euros to swiss francs", "lang": "en", "intent": "calc.convert", "slots": {"amount": "60", "from": "EUR", "to": "CHF"}}
+{"id": "en-0557", "text": "what's 1500 mexican pesos in euros", "lang": "en", "intent": "calc.convert", "slots": {"amount": "1500", "from": "MXN", "to": "EUR"}}

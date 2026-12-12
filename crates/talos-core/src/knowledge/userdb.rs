@@ -23,13 +23,13 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use rusqlite::{Connection, OpenFlags, params};
+use rusqlite::{Connection, OpenFlags, OptionalExtension, params};
 
 use super::schema::{self, DbKind, SCHEMA_VERSION, USER_SCHEMA_VERSION, sql_error};
 use crate::Error;
 use crate::skill::{Preferences, Units};
 use crate::user::{
-    Correction, FILE_NAME as TOML_NAME, FileStore, Item, List, Note, UserData, UserStore,
+    Correction, FILE_NAME as TOML_NAME, FileStore, Item, List, Note, Rates, UserData, UserStore,
 };
 
 /// The file's name inside the data directory.
@@ -229,7 +229,36 @@ fn read_data(conn: &Connection) -> Result<UserData, Error> {
         .map_err(|e| sql_error(&e))?
         .collect::<Result<_, _>>()
         .map_err(|e| sql_error(&e))?;
+    data.rates = read_rates(conn)?;
     Ok(data)
+}
+
+/// The exchange rates last fetched, if any (user schema version 3).
+fn read_rates(conn: &Connection) -> Result<Option<Rates>, Error> {
+    let set: Option<(String, i64)> = conn
+        .query_row(
+            "SELECT date, checked_at FROM rates WHERE id = 1",
+            [],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .optional()
+        .map_err(|e| sql_error(&e))?;
+    if let Some((date, checked_at)) = set {
+        let mut rates = conn
+            .prepare("SELECT code, per_euro FROM rate ORDER BY position")
+            .map_err(|e| sql_error(&e))?;
+        let per_euro = rates
+            .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))
+            .map_err(|e| sql_error(&e))?
+            .collect::<Result<_, _>>()
+            .map_err(|e| sql_error(&e))?;
+        return Ok(Some(Rates {
+            date,
+            checked_at,
+            per_euro,
+        }));
+    }
+    Ok(None)
 }
 
 /// Replaces preferences and corrections with `data`, in one transaction.
@@ -237,7 +266,8 @@ fn write_data(conn: &mut Connection, data: &UserData) -> Result<(), Error> {
     let tx = conn.transaction().map_err(|e| sql_error(&e))?;
     tx.execute_batch(
         "DELETE FROM correction_slot; DELETE FROM correction; DELETE FROM preference; \
-         DELETE FROM list_item; DELETE FROM list; DELETE FROM note;",
+         DELETE FROM list_item; DELETE FROM list; DELETE FROM note; DELETE FROM rate; \
+         DELETE FROM rates;",
     )
     .map_err(|e| sql_error(&e))?;
     let p = &data.preferences;
@@ -292,6 +322,21 @@ fn write_data(conn: &mut Connection, data: &UserData) -> Result<(), Error> {
             params![id, note.text, note.added_at],
         )
         .map_err(|e| sql_error(&e))?;
+    }
+    if let Some(rates) = &data.rates {
+        tx.execute(
+            "INSERT INTO rates (id, date, checked_at) VALUES (1, ?1, ?2)",
+            params![rates.date, rates.checked_at],
+        )
+        .map_err(|e| sql_error(&e))?;
+        for (i, (code, rate)) in rates.per_euro.iter().enumerate() {
+            let position = i64::try_from(i + 1).unwrap_or(i64::MAX);
+            tx.execute(
+                "INSERT INTO rate (position, code, per_euro) VALUES (?1, ?2, ?3)",
+                params![position, code, rate],
+            )
+            .map_err(|e| sql_error(&e))?;
+        }
     }
     tx.commit().map_err(|e| sql_error(&e))
 }
@@ -350,6 +395,14 @@ mod tests {
             ]),
         ));
         data.correct(Correction::new("tira", "random.coin", BTreeMap::new()));
+        data.rates = Some(Rates {
+            date: "2026-12-11".to_owned(),
+            checked_at: 1_800_000_200,
+            per_euro: vec![
+                ("USD".to_owned(), "1.0538".to_owned()),
+                ("JPY".to_owned(), "162.10".to_owned()),
+            ],
+        });
         data
     }
 
@@ -449,7 +502,7 @@ mod tests {
         assert_eq!(data.preferences.name(), Some("Ana"));
         assert_eq!(data.preferences.place(), Some("Sevilla"));
         assert_eq!(data.corrections.len(), 1);
-        assert!(data.lists.is_empty() && data.notes.is_empty());
+        assert!(data.lists.is_empty() && data.notes.is_empty() && data.rates.is_none());
         {
             let conn = Connection::open(store.path()).unwrap();
             assert_eq!(schema::version(&conn, "main").unwrap(), SCHEMA_VERSION);

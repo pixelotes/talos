@@ -20,7 +20,7 @@ knowledge packs, and about 12 MB of memory.
 |---|---|---|
 | `clock` | "qué hora es", "what day is it", "cuánto falta para navidad" | `/hora` `/time`, `/fecha` `/date` |
 | `timezones` | "qué hora es en Tokio", "time difference between Madrid and Lima" | `/horaen` `/timein` |
-| `calc` | "cuánto es 12 por 12", "15% of 80", "100 km/h a millas por hora", "5 l/100km a mpg" | `/calc` |
+| `calc` | "cuánto es 12 por 12", "15% of 80", "100 km/h a millas por hora", "100 dólares en euros" | `/calc` |
 | `random` | "tira dos dados de 8 caras", "flip a coin", "elige entre pizza y sushi" | `/dado` `/roll`, `/moneda` `/coin` |
 | `define` | "qué significa guitarra", "what does bank mean" | `/definir` `/define` |
 | `relations` | "¿la ballena es un mamífero?", "tipos de árbol", "parts of a flower", "sinónimos de rápido", "opposite of generous" | `/tipos` `/kinds`, `/partes` `/parts`, `/sinonimos` `/synonyms`, `/antonimos` `/antonyms` |
@@ -69,9 +69,15 @@ exactly when the conversion is exact, rounded with `≈` otherwise):
 Units are typed as symbols or names in either language, up to three words
 ("millas por hora", "pounds per square inch"). With no target unit, Talos
 uses the remembered metric or imperial preference ("convierte 10 millas" →
-km), or asks. Currencies are not converted: their value changes, and Talos
-holds no exchange rates. Frequency and data rates are not supported
-either; it says so.
+km), or asks. Frequency and data rates are not supported; it says so.
+
+**Currencies**: "100 dólares en euros", "1000 yen in pounds". The euro and the
+currencies the European Central Bank publishes, at its daily reference rates:
+approximate, dated, never what a bank charges. With `--net`, Talos downloads
+the rates when a newer publication is due (about 16:00 CET on working days)
+and keeps them in `user.db`; otherwise it uses the stored ones, says when
+they may be out of date, and says why when it has none. "$" and "dólar" are
+the US dollar; a bare "peso" is asked about.
 
 ### What it answers about the world, and what not
 

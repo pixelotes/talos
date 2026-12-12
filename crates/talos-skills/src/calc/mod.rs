@@ -13,6 +13,7 @@
 
 mod big;
 mod convert;
+mod currency;
 mod expr;
 mod numbers;
 mod percent;
@@ -74,6 +75,16 @@ const REPLIES: &[&str] = &[
     "below_zero",
     "unknown_unit",
     "currency",
+    "convert_money",
+    "p_dollar",
+    "p_stale_offline",
+    "p_stale_failed",
+    "currency_none_offline",
+    "currency_none_failed",
+    "currency_unsupported",
+    "currency_missing",
+    "currency_which",
+    "currency_target",
     "area",
     "rate",
     "other_category",
@@ -447,7 +458,12 @@ mod tests {
     #[test]
     fn conversions_that_cannot_be_done_say_why() {
         assert_eq!(shape(&convert(Lang::En, Some("5"), "flurbos", Some("m"))).1, "unknown_unit");
-        assert_eq!(shape(&convert(Lang::En, Some("5"), "euros", Some("usd"))).1, "currency");
+        assert_eq!(shape(&convert(Lang::En, Some("5"), "euros", Some("kg"))).1, "currency");
+        // No rates and no network in a unit test: said so.
+        assert_eq!(
+            shape(&convert(Lang::En, Some("5"), "euros", Some("usd"))).1,
+            "currency_none_offline"
+        );
         assert_eq!(
             convert(Lang::Es, Some("3"), "pm", Some("tokio")),
             SkillResult::Decline,

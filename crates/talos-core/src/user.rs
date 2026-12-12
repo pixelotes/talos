@@ -93,6 +93,38 @@ pub struct UserData {
     pub lists: Vec<List>,
     /// The user's notes, oldest first.
     pub notes: Vec<Note>,
+    /// The euro reference rates last fetched (ADR 0021), if any.
+    pub rates: Option<Rates>,
+}
+
+/// The euro foreign exchange reference rates of the European Central Bank
+/// for one day, as fetched: a cache, not something the user said (ADR
+/// 0021).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Rates {
+    /// The day the rates are for, as the ECB dates them (`2026-12-11`).
+    pub date: String,
+    /// When they were last checked: the Unix second of the last fetch
+    /// that succeeded, so that a day the ECB publishes nothing is fetched
+    /// once, not on every question.
+    pub checked_at: i64,
+    /// Units of each currency for one euro, by ISO 4217 code, as the ECB
+    /// writes them (`USD`, `1.0538`), in the order published.
+    pub per_euro: Vec<(String, String)>,
+}
+
+impl Rates {
+    /// Units of `code` for one euro, as written; `EUR` is 1.
+    #[must_use]
+    pub fn per_euro(&self, code: &str) -> Option<&str> {
+        if code == "EUR" {
+            return Some("1");
+        }
+        self.per_euro
+            .iter()
+            .find(|(c, _)| c == code)
+            .map(|(_, r)| r.as_str())
+    }
 }
 
 /// A list of the user's ("la lista de la compra"): its name as first
@@ -200,6 +232,23 @@ struct RawUser {
     list: Vec<RawList>,
     #[serde(default)]
     note: Vec<RawNote>,
+    rates: Option<RawRates>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RawRates {
+    date: String,
+    checked_at: i64,
+    #[serde(default)]
+    rate: Vec<RawRate>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RawRate {
+    code: String,
+    per_euro: String,
 }
 
 #[derive(Deserialize)]
@@ -435,6 +484,16 @@ impl UserData {
             let _ = writeln!(out, "text = {}", quoted(&note.text));
             let _ = writeln!(out, "added_at = {}", note.added_at);
         }
+        if let Some(rates) = &self.rates {
+            out.push_str("\n[rates]\n");
+            let _ = writeln!(out, "date = {}", quoted(&rates.date));
+            let _ = writeln!(out, "checked_at = {}", rates.checked_at);
+            for (code, rate) in &rates.per_euro {
+                out.push_str("\n[[rates.rate]]\n");
+                let _ = writeln!(out, "code = {}", quoted(code));
+                let _ = writeln!(out, "per_euro = {}", quoted(rate));
+            }
+        }
         out
     }
 
@@ -495,6 +554,11 @@ impl UserData {
                 added_at: n.added_at,
             })
             .collect();
+        data.rates = raw.rates.map(|r| Rates {
+            date: r.date,
+            checked_at: r.checked_at,
+            per_euro: r.rate.into_iter().map(|x| (x.code, x.per_euro)).collect(),
+        });
         Ok(data)
     }
 }
@@ -654,6 +718,11 @@ mod tests {
             "timezones.time_in",
             BTreeMap::from([("place".to_owned(), "Tokio".to_owned())]),
         ));
+        data.rates = Some(Rates {
+            date: "2026-12-11".to_owned(),
+            checked_at: 1_800_000_200,
+            per_euro: vec![("USD".to_owned(), "1.0538".to_owned())],
+        });
         data
     }
 

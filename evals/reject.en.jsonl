@@ -108,3 +108,6 @@
 {"id": "en-r109", "text": "which is bigger, love or fear?", "lang": "en", "intent": null, "kind": "near_miss", "status": "unhandled"}
 {"id": "en-r110", "text": "where is a semicolon used?", "lang": "en", "intent": null, "kind": "near_miss", "status": "unhandled"}
 {"id": "en-r111", "text": "who is older, you or me?", "lang": "en", "intent": null, "kind": "near_miss", "status": "unhandled"}
+{"id": "en-r112", "text": "is it worth exchanging money at the airport?", "lang": "en", "intent": null, "kind": "near_miss", "status": "unhandled"}
+{"id": "en-r113", "text": "my rent costs 900 euros a month", "lang": "en", "intent": null, "kind": "near_miss", "status": "unhandled"}
+{"id": "en-r114", "text": "why is the dollar so strong?", "lang": "en", "intent": null, "kind": "near_miss", "status": "unhandled"}

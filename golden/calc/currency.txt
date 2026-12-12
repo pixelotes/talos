@@ -1,0 +1,203 @@
+# calc.convert between currencies (docs/spec/basics.md, currencies; ADR 0021).
+# The ECB's euro reference rates: stored ones are injected with `rates`, the
+# network with `network`. The clock is the spec's, Sunday 14 March 2027,
+# so the latest publication due is Friday 12 March's.
+
+Given: rates = 2027-03-12 USD=1.0820 JPY=174.42 GBP=0.83505 MXN=21.5423 PHP=69.292 CHF=0.9297 SEK=11.2785 NOK=10.7260 DKK=7.4751 CZK=24.495 ISK=136.80 KRW=1434.19
+
+# Direct: to and from the euro; the target defaults to the euro.
+[es] U: 100 dólares en euros
+     T: 100 dólares estadounidenses son aproximadamente 92,42 euros, según el cambio de referencia del Banco Central Europeo del 12 de marzo de 2027.
+                                                  → answered · calc.convert · amount=100 from=USD to=EUR
+
+[es] U: cuántos euros son 250 dólares
+     T: 250 dólares estadounidenses son aproximadamente 231,05 euros, según el cambio de referencia del Banco Central Europeo del 12 de marzo de 2027.
+                                                  → answered · calc.convert · amount=250 from=USD to=EUR
+
+[es] U: convierte 20 libras esterlinas a euros
+     T: 20 libras esterlinas son aproximadamente 23,95 euros, según el cambio de referencia del Banco Central Europeo del 12 de marzo de 2027.
+                                                  → answered · calc.convert · amount=20 from=GBP to=EUR
+
+[es] U: pasa 30 francos suizos
+     T: 30 francos suizos son aproximadamente 32,27 euros, según el cambio de referencia del Banco Central Europeo del 12 de marzo de 2027.
+                                                  → answered · calc.convert · amount=30 from=CHF to=EUR
+
+[es] U: 10.000 yenes en euros
+     T: 10.000 yenes son aproximadamente 57,33 euros, según el cambio de referencia del Banco Central Europeo del 12 de marzo de 2027.
+                                                  → answered · calc.convert · amount=10000 from=JPY to=EUR
+
+[en] U: 100 dollars in euros
+     T: 100 US dollars is about 92.42 euros, at the European Central Bank's reference rate of 12 March 2027.
+                                                  → answered · calc.convert · amount=100 from=USD to=EUR
+
+[en] U: convert 45 pounds
+     T: Convert it to what?                       → asks · calc.convert · to
+
+[en] U: how many euros is 5000 yen
+     T: 5,000 yen is about 28.67 euros, at the European Central Bank's reference rate of 12 March 2027.
+                                                  → answered · calc.convert · amount=5000 from=JPY to=EUR
+
+# Inverse: from the euro.
+[es] U: 100 euros en dólares
+     T: 100 euros son aproximadamente 108,20 dólares estadounidenses, según el cambio de referencia del Banco Central Europeo del 12 de marzo de 2027.
+                                                  → answered · calc.convert · amount=100 from=EUR to=USD
+
+[es] U: 500 euros a yenes
+     T: 500 euros son aproximadamente 87.210 yenes, según el cambio de referencia del Banco Central Europeo del 12 de marzo de 2027.
+                                                  → answered · calc.convert · amount=500 from=EUR to=JPY
+
+[en] U: 250 euros to US dollars
+     T: 250 euros is about 270.50 US dollars, at the European Central Bank's reference rate of 12 March 2027.
+                                                  → answered · calc.convert · amount=250 from=EUR to=USD
+
+[en] U: how many won in 20 euros
+     T: 20 euros is about 28,684 South Korean won, at the European Central Bank's reference rate of 12 March 2027.
+                                                  → answered · calc.convert · amount=20 from=EUR to=KRW
+
+# Cross: through the euro, minor units respected (no decimals for yen, won,
+# króna).
+[es] U: 1000 yenes en libras
+     T: 1000 yenes son aproximadamente 4,79 libras esterlinas, según el cambio de referencia del Banco Central Europeo del 12 de marzo de 2027.
+                                                  → answered · calc.convert · amount=1000 from=JPY to=GBP
+
+[es] U: 100 dólares en pesos mexicanos
+     T: 100 dólares estadounidenses son aproximadamente 1990,97 pesos mexicanos, según el cambio de referencia del Banco Central Europeo del 12 de marzo de 2027.
+                                                  → answered · calc.convert · amount=100 from=USD to=MXN
+
+[es] U: 50 coronas suecas a coronas noruegas
+     T: 50 coronas suecas son aproximadamente 47,55 coronas noruegas, según el cambio de referencia del Banco Central Europeo del 12 de marzo de 2027.
+                                                  → answered · calc.convert · amount=50 from=SEK to=NOK
+
+[en] U: 20 pounds to dollars
+     T: 20 pounds sterling is about 25.91 US dollars, at the European Central Bank's reference rate of 12 March 2027.
+                                                  → answered · calc.convert · amount=20 from=GBP to=USD
+
+[en] U: 100 swiss francs in icelandic krona
+     T: 100 Swiss francs is about 14,714 Icelandic krónur, at the European Central Bank's reference rate of 12 March 2027.
+                                                  → answered · calc.convert · amount=100 from=CHF to=ISK
+
+[en] U: 1 dollar in won
+     T: 1 US dollar is about 1,325 South Korean won, at the European Central Bank's reference rate of 12 March 2027.
+                                                  → answered · calc.convert · amount=1 from=USD to=KRW
+
+# «$» alone is the US dollar, said so.
+[es] U: 50 $ a euros
+     T: Entiendo «$» como dólar estadounidense. 50 dólares estadounidenses son aproximadamente 46,21 euros, según el cambio de referencia del Banco Central Europeo del 12 de marzo de 2027.
+                                                  → answered · calc.convert · amount=50 from=USD to=EUR
+
+[en] U: convert 20 $ to pounds
+     T: I'm reading “$” as US dollars. 20 US dollars is about 15.44 pounds sterling, at the European Central Bank's reference rate of 12 March 2027.
+                                                  → answered · calc.convert · amount=20 from=USD to=GBP
+
+# A bare «peso» or «corona» is asked about; the answer completes it.
+[es] U: 100 pesos a euros
+     T: ¿Cuál: peso mexicano (MXN) o peso filipino (PHP)?
+                                                  → asks · calc.convert · from
+[es] U: el filipino
+     T: 100 pesos filipinos son aproximadamente 1,44 euros, según el cambio de referencia del Banco Central Europeo del 12 de marzo de 2027.
+                                                  → answered · calc.convert · amount=100 from=PHP to=EUR
+
+[en] U: 200 euros to crowns
+     T: Which one: Swedish krona (SEK), Norwegian krone (NOK), Danish krone (DKK), Czech koruna (CZK) or Icelandic króna (ISK)?
+                                                  → asks · calc.convert · to
+[en] U: Danish
+     T: 200 euros is about 1,495.02 Danish kroner, at the European Central Bank's reference rate of 12 March 2027.
+                                                  → answered · calc.convert · amount=200 from=EUR to=DKK
+
+# The euro with no target: asked.
+[es] U: convierte 10 euros
+     T: ¿A qué moneda?                            → asks · calc.convert · to
+[es] U: a yenes
+     T: 10 euros son aproximadamente 1744 yenes, según el cambio de referencia del Banco Central Europeo del 12 de marzo de 2027.
+                                                  → answered · calc.convert · amount=10 from=EUR to=JPY
+
+# Unsupported: not published by the ECB.
+[es] U: 10 bitcoins a euros
+     T: No tengo cambio para «bitcoins»: solo convierto las monedas que publica el Banco Central Europeo.
+                                                  → unhandled · calc.convert · amount=10 from=bitcoins to=euros
+
+[es] U: 100 pesos argentinos en dólares
+     T: No tengo cambio para «pesos argentinos»: solo convierto las monedas que publica el Banco Central Europeo.
+                                                  → unhandled · calc.convert · amount=100 from=pesos argentinos to=dólares
+
+[es] U: 50 euros a rublos
+     T: No tengo cambio para «rublos»: solo convierto las monedas que publica el Banco Central Europeo.
+                                                  → unhandled · calc.convert · amount=50 from=euros to=rublos
+
+[en] U: convert 100 euros to dirhams
+     T: I have no rate for “dirhams”: I only convert the currencies the European Central Bank publishes.
+                                                  → unhandled · calc.convert · amount=100 from=euros to=dirhams
+
+# A currency the stored set lacks.
+Given: rates = 2027-03-12 USD=1.0820
+
+[es] U: 100 reales brasileños en euros
+     T: El Banco Central Europeo no publicó cambio para el real brasileño el 12 de marzo de 2027.
+                                                  → unhandled · calc.convert · amount=100 from=BRL to=EUR
+
+# Stale: older than the latest publication due, and no network (no --net):
+# the stored rates answer, said to be maybe out of date.
+Given: rates = 2027-03-10 USD=1.0820 JPY=174.42 GBP=0.83505 MXN=21.5423 PHP=69.292 CHF=0.9297 SEK=11.2785 NOK=10.7260 DKK=7.4751 CZK=24.495 ISK=136.80 KRW=1434.19
+
+[es] U: 100 dólares en euros
+     T: 100 dólares estadounidenses son aproximadamente 92,42 euros, según el cambio de referencia del Banco Central Europeo del 10 de marzo de 2027. Puede no estar al día: sin acceso a la red (talos --net) no lo actualizo.
+                                                  → answered · calc.convert · amount=100 from=USD to=EUR
+
+[en] U: 100 dollars in euros
+     T: 100 US dollars is about 92.42 euros, at the European Central Bank's reference rate of 10 March 2027. It may be out of date: without the network (talos --net) I can't update it.
+                                                  → answered · calc.convert · amount=100 from=USD to=EUR
+
+# Stale and the network down: the same, with why.
+Given: network = down
+
+[es] U: 100 dólares en euros
+     T: 100 dólares estadounidenses son aproximadamente 92,42 euros, según el cambio de referencia del Banco Central Europeo del 10 de marzo de 2027. Puede no estar al día: no he podido descargar uno más reciente.
+                                                  → answered · calc.convert · amount=100 from=USD to=EUR
+
+[en] U: 100 dollars in euros
+     T: 100 US dollars is about 92.42 euros, at the European Central Bank's reference rate of 10 March 2027. It may be out of date: I couldn't download a newer one.
+                                                  → answered · calc.convert · amount=100 from=USD to=EUR
+
+# Stale and the network up: the ECB's file is fetched and used.
+Given: now = 2026-12-11 17:30 Europe/Madrid
+Given: rates = 2026-12-10 USD=1.0820 JPY=174.42 GBP=0.83505 MXN=21.5423 PHP=69.292 CHF=0.9297 SEK=11.2785 NOK=10.7260 DKK=7.4751 CZK=24.495 ISK=136.80 KRW=1434.19
+Given: network = crates/talos-skills/tests/data/ecb-eurofxref-daily.xml
+
+[es] U: 100 dólares en euros
+     T: 100 dólares estadounidenses son aproximadamente 92,42 euros, según el cambio de referencia del Banco Central Europeo del 11 de diciembre de 2026.
+                                                  → answered · calc.convert · amount=100 from=USD to=EUR
+
+[en] U: 100 dollars in euros
+     T: 100 US dollars is about 92.42 euros, at the European Central Bank's reference rate of 11 December 2026.
+                                                  → answered · calc.convert · amount=100 from=USD to=EUR
+
+# Before 16:00 CET the day's rates are not due yet: yesterday's are current,
+# nothing is fetched (the network would serve the 11th's).
+Given: now = 2026-12-11 10:00 Europe/Madrid
+
+[es] U: 100 dólares en euros
+     T: 100 dólares estadounidenses son aproximadamente 92,42 euros, según el cambio de referencia del Banco Central Europeo del 10 de diciembre de 2026.
+                                                  → answered · calc.convert · amount=100 from=USD to=EUR
+
+# None stored: without the network, and with it down.
+Given: now = 2027-03-14 18:42 Europe/Madrid
+Given: rates = none
+Given: network = none
+
+[es] U: 100 dólares en euros
+     T: No tengo tipos de cambio guardados, y sin acceso a la red (talos --net) no puedo descargarlos del Banco Central Europeo.
+                                                  → unhandled · calc.convert · amount=100 from=USD to=EUR
+
+[en] U: 100 dollars in euros
+     T: I have no exchange rates stored, and without the network (talos --net) I can't download them from the European Central Bank.
+                                                  → unhandled · calc.convert · amount=100 from=USD to=EUR
+
+Given: network = down
+
+[es] U: 100 dólares en euros
+     T: No tengo tipos de cambio guardados y no he podido descargarlos del Banco Central Europeo. Prueba más tarde.
+                                                  → unhandled · calc.convert · amount=100 from=USD to=EUR
+
+[en] U: 100 dollars in euros
+     T: I have no exchange rates stored and couldn't download them from the European Central Bank. Try again later.
+                                                  → unhandled · calc.convert · amount=100 from=USD to=EUR

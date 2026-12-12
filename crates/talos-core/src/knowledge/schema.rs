@@ -22,7 +22,7 @@ pub const SCHEMA_VERSION: u32 = 1;
 /// (ADR 0020): packs are built for exactly one knowledge schema, and a
 /// change to the user's tables must not make every installed pack stale.
 /// Version 1 is what the knowledge schema's version 1 created.
-pub const USER_SCHEMA_VERSION: u32 = 2;
+pub const USER_SCHEMA_VERSION: u32 = 3;
 
 /// `PRAGMA application_id` of every Talos database: "TLOS".
 pub const APPLICATION_ID: i32 = 0x544C_4F53;
@@ -192,9 +192,25 @@ CREATE TABLE @.note (
 );
 ";
 
+/// Version 3: the exchange rates last fetched (ADR 0021): one day's set,
+/// at most one row in `rates`, its rates in publication order.
+const USER_V3: &str = "
+CREATE TABLE @.rates (
+  id         INTEGER PRIMARY KEY CHECK (id = 1),
+  date       TEXT    NOT NULL,
+  checked_at INTEGER NOT NULL
+);
+
+CREATE TABLE @.rate (
+  position INTEGER PRIMARY KEY,
+  code     TEXT    NOT NULL UNIQUE,
+  per_euro TEXT    NOT NULL
+);
+";
+
 /// The steps of `user.db`'s own tables after version 1, by the version
 /// they take it to.
-const USER_MIGRATIONS: &[(u32, &str)] = &[(2, USER_V2)];
+const USER_MIGRATIONS: &[(u32, &str)] = &[(2, USER_V2), (3, USER_V3)];
 
 /// One step forward: the statements that take a database from `to - 1` to
 /// `to`. Steps are never edited once released; a change is a new step.

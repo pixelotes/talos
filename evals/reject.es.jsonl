@@ -108,3 +108,6 @@
 {"id": "es-r109", "text": "¿qué es más grande, el amor o el miedo?", "lang": "es", "intent": null, "kind": "near_miss", "status": "unhandled"}
 {"id": "es-r110", "text": "¿dónde se usa el punto y coma?", "lang": "es", "intent": null, "kind": "near_miss", "status": "unhandled"}
 {"id": "es-r111", "text": "¿quién es mayor, tú o yo?", "lang": "es", "intent": null, "kind": "near_miss", "status": "unhandled"}
+{"id": "es-r112", "text": "¿merece la pena cambiar dinero en el aeropuerto?", "lang": "es", "intent": null, "kind": "near_miss", "status": "unhandled"}
+{"id": "es-r113", "text": "el alquiler me cuesta 900 euros al mes", "lang": "es", "intent": null, "kind": "near_miss", "status": "unhandled"}
+{"id": "es-r114", "text": "¿por qué sube tanto el dólar?", "lang": "es", "intent": null, "kind": "near_miss", "status": "unhandled"}
