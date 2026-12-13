@@ -671,4 +671,6 @@ claims = [
   { id = 236, s = "wd:Q1140578", p = "directed_by", o = "wd:Q356057" },
   { id = 237, s = "wd:Q211980", p = "born_on", literal = "1986-06-13T00:00:00Z" },
   { id = 238, s = "wd:Q211983", p = "born_on", literal = "1986-06-13T00:00:00Z" },
+  { id = 239, s = "wd:Q29", p = "capital", o = "wd:Q2807" },
+  { id = 240, s = "wd:Q29", p = "population", literal = "48619695" },
 ]

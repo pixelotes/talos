@@ -1841,6 +1841,10 @@ en = ["Do you mean {a} or {b}?"]
 es = ["«{name}» ({about})"]
 en = ["{name} ({about})"]
 
+[reply.p_named]
+es = ["«{name}»"]
+en = ["{name}"]
+
 # Inverse questions (entities.inverse).
 [reply.inverse_currency]
 es = ["{Object} es la moneda de {list}."]

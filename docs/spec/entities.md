@@ -334,12 +334,34 @@ people or buildings.
 
 ## Follow-ups (v0.8)
 
-A question that names no subject takes the one of the last **answered**
-entities turn of the conversation: the thing answered about (the work, for
-`entities.work`; the person, for `entities.works`), remembered in the
-conversation's memory only, never written to disk, for `RECENT_TURNS` (3)
-turns. A turn that was not answered («No tengo ese dato de «Narnia».»)
-remembers nothing; nor does a question.
+A question that names no subject takes one of the things the last
+**answered** turn that named any named, remembered in the conversation's
+memory only, never written to disk, for `RECENT_TURNS` (3) turns. A turn
+that was not answered («No tengo ese dato de «Narnia».») remembers
+nothing; nor does a question. A turn that names no thing (the time, a
+greeting) keeps what the last one named.
+
+**What an answer names**, the thing asked about first:
+
+- An entities answer: the thing answered about (the work, for
+  `entities.work`; the person, for `entities.works`), and the one thing it
+  answered when it is a thing of the pack (the capital, the birthplace, the
+  one director or author; not an occupation, and nothing when there are
+  several).
+- A `wikipedia` answer (an article, not a "which one?"): the page's thing,
+  by its Wikidata item, when the pack holds it; then the names its
+  question holds, the most popular thing of each, longest names first
+  («el alcalde de Madrid»: Madrid). A name does not start or end with an
+  article, a preposition or a conjunction. At most three.
+
+**Which one** — the things that have what is asked are the candidates:
+
+- One: it is answered.
+- Several: Talos asks between the first two, by name: «¿Te refieres a
+  «España» o a «Madrid»?» / "Do you mean Spain or Madrid?". The answer may
+  be the name or the place («la primera», "the second one"); «ninguna» /
+  "neither" lets it go.
+- None: the first, whose reply says it lacks it (below).
 
 **Recognises** — without a subject, in the forms each intent's rules give:
 
@@ -381,8 +403,13 @@ remembers nothing; nor does a question.
 - A classifier's guess with no subject is never answered from memory: only
   the rules above are.
 
-Out of scope: follow-ups on `wikipedia`, `define` and `translate`, and
-keeping the subject across restarts.
+A subject swap continues only the thing asked about: things only named
+(the capital answered, what a Wikipedia question named) have no question
+to ask again.
+
+Out of scope: follow-ups on `define` and `translate`, names in the text of
+a Wikipedia article (only its question and its item count), and keeping
+the subject across restarts.
 
 ```text
 [es] U: ¿cuál es la capital de Australia?
@@ -391,6 +418,20 @@ keeping the subject across restarts.
      T: Australia tiene 27.614.411 habitantes, según Wikidata (2026).
 [es] U: ¿y de Francia?
      T: Francia tiene … habitantes, según Wikidata (2026).
+[es] U: ¿cuál es la capital de España?
+     T: La capital de España es Madrid.
+[es] U: ¿y su moneda?
+     T: La moneda de España es el euro.           (Madrid has none)
+[es] U: ¿cuál es la capital de España?
+     T: La capital de España es Madrid.
+[es] U: ¿y cuántos habitantes tiene?
+     T: ¿Te refieres a «España» o a «Madrid»?
+[es] U: Madrid
+     T: Madrid (España) tiene … habitantes, según Wikidata (2026).
+[es] U: ¿quién es el alcalde de Madrid?
+     T: (Wikipedia's article)
+[es] U: ¿y cuántos habitantes tiene?
+     T: Madrid (España) tiene … habitantes, según Wikidata (2026).
 [en] U: who directed Interstellar?
      T: Interstellar (2014) was directed by Christopher Nolan.
 [en] U: what else did he direct?

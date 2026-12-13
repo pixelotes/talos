@@ -355,10 +355,11 @@ pub(crate) enum Memo {
     Entity(Entity),
 }
 
-/// The thing the last answered `entities` question was about
-/// (docs/spec/entities.md, follow-ups): what a later question that names no
-/// subject refers to, for a few turns. Kept in memory only, never written
-/// to disk.
+/// A thing of the entities pack an answer named (docs/spec/entities.md,
+/// follow-ups): the thing an `entities` question was about, the thing it
+/// answered, or a thing a `wikipedia` question or page named; what a later
+/// question that names no subject may refer to, for a few turns. Kept in
+/// memory only, never written to disk.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Entity {
     /// Its concept in the entities pack.
@@ -368,7 +369,8 @@ pub struct Entity {
     /// The intent that answered (`entities.figure`…), for "¿y de Francia?":
     /// the same question about another subject.
     pub intent: String,
-    /// The property asked (`population`…), for the same.
+    /// The property asked (`population`…), for the same; `None` for a
+    /// thing named but not asked about, which no swap continues.
     pub property: Option<String>,
 }
 
@@ -703,8 +705,9 @@ impl<'a> Context<'a> {
         self.memos.push(Memo::Topic(word.into()));
     }
 
-    /// Remembers the thing this answer was about, as the subject of
-    /// follow-ups that name none ([`ConversationState::last_entity`]). As
+    /// Remembers a thing this answer named, as a possible subject of
+    /// follow-ups that name none ([`ConversationState::last_entities`]):
+    /// the thing asked about first, then the others. As
     /// [`Context::remember_sense`]; call it only when answering.
     pub fn remember_entity(&mut self, entity: Entity) {
         self.memos.push(Memo::Entity(entity));

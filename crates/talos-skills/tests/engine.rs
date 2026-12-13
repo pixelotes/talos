@@ -581,3 +581,57 @@ fn miss_log_records_unhandled_and_doubtful_turns_only() {
     );
     assert!(lines[1].contains("asdf qwerty zxcv"), "{}", lines[1]);
 }
+
+/// What a Wikipedia question and its page name is remembered for the
+/// follow-ups of `entities` (docs/spec/entities.md): the page's thing, by
+/// its Wikidata item, and the names the question holds.
+#[cfg(feature = "knowledge")]
+#[test]
+fn wikipedia_answers_leave_their_things_for_follow_ups() {
+    use talos_core::{Knowledge, Status};
+
+    const ALCALDE: &str = r#"{"query":{"pages":[
+      {"title":"Alcalde de Madrid","index":1,"extract":"El alcalde de Madrid preside el Ayuntamiento de Madrid.",
+       "pageprops":{"wikibase_item":"Q5700000"},
+       "fullurl":"https://es.wikipedia.org/wiki/Alcalde_de_Madrid"}]}}"#;
+    const KAHLO: &str = r#"{"query":{"pages":[
+      {"title":"Frida Kahlo","index":1,"extract":"Frida Kahlo fue una pintora mexicana.",
+       "pageprops":{"wikibase_item":"Q5588"},
+       "fullurl":"https://es.wikipedia.org/wiki/Frida_Kahlo"}]}}"#;
+    let mut e = engine();
+    e.use_network(Box::new(Recorded(vec![
+        ("gsrsearch=alcalde%20de%20Madrid&", ALCALDE),
+        ("gsrsearch=Frida%20Kahlo&", KAHLO),
+    ])));
+    e.use_knowledge(
+        Knowledge::from_source(include_str!("../../../knowledge/test-entities.toml")).unwrap(),
+    );
+    let say = |text: &str| e.respond(turn(text));
+
+    // The page is no thing of the pack; the question names Madrid.
+    e.end(&ConvId::new("test"));
+    assert_eq!(
+        say("quién es el alcalde de Madrid").status,
+        Status::Answered
+    );
+    let habitantes = say("¿y cuántos habitantes tiene?");
+    assert_eq!(habitantes.status, Status::Answered);
+    assert_eq!(
+        habitantes.reply,
+        "Madrid (España) tiene 3.332.035 habitantes, según Wikidata (2026)."
+    );
+
+    // The page is a person of the pack, by its item.
+    e.end(&ConvId::new("test"));
+    assert_eq!(say("quién es Frida Kahlo").status, Status::Answered);
+    // No question to ask again: a swap right after Wikipedia is not
+    // entities'.
+    assert_ne!(
+        say("¿y de Francia?")
+            .intent
+            .as_ref()
+            .map(talos_core::IntentId::as_str),
+        Some("entities.place")
+    );
+    assert_eq!(say("¿dónde nació?").reply, "Frida Kahlo nació en Coyoacán.");
+}

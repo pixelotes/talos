@@ -48,13 +48,18 @@ struct Memory {
     mentions: Vec<(u32, String)>,
     /// The word of the last dictionary answer.
     topic: Option<String>,
-    /// The thing of the last answered entities question, and its turn.
-    entity: Option<(u32, crate::skill::Entity)>,
+    /// The things the last answer that named any named, the thing asked
+    /// about first, and its turn.
+    entities: Option<(u32, Vec<crate::skill::Entity>)>,
 }
 
 /// How many turns back the recent context reaches (docs/spec/knowledge.md
 /// 2.2, step 3).
 const RECENT_TURNS: u32 = 3;
+
+/// How many things one answer may leave for follow-ups (a bound on
+/// memory: the thing asked about, the one answered, a few named).
+const MAX_ENTITIES: usize = 4;
 
 /// How many chosen senses a conversation keeps; past it, the first in key
 /// order makes room (a bound on memory, not a policy anyone relies on).
@@ -65,7 +70,7 @@ impl Memory {
         senses: BTreeMap::new(),
         mentions: Vec::new(),
         topic: None,
-        entity: None,
+        entities: None,
     };
 }
 
@@ -227,19 +232,32 @@ impl ConversationState {
         self.memory.topic.as_deref()
     }
 
-    /// The thing the last answered entities question was about, when it
-    /// was answered within the previous [`RECENT_TURNS`] turns: what a
-    /// question that names no subject refers to.
+    /// The things the last answer that named any named (the thing asked
+    /// about first, then the one answered, then others the question named),
+    /// when it was answered within the previous [`RECENT_TURNS`] turns:
+    /// what a question that names no subject may refer to. Empty otherwise.
+    #[must_use]
+    pub fn last_entities(&self) -> &[crate::skill::Entity] {
+        match &self.memory.entities {
+            Some((turn, things)) if *turn < self.turns && *turn + RECENT_TURNS >= self.turns => {
+                things
+            }
+            _ => &[],
+        }
+    }
+
+    /// The first of [`Self::last_entities`]: the thing the last answer was
+    /// about.
     #[must_use]
     pub fn last_entity(&self) -> Option<&crate::skill::Entity> {
-        let (turn, entity) = self.memory.entity.as_ref()?;
-        (*turn < self.turns && *turn + RECENT_TURNS >= self.turns).then_some(entity)
+        self.last_entities().first()
     }
 
     /// Applies what a handler asked to remember about this turn.
     pub(crate) fn apply_memos(&mut self, memos: Vec<crate::skill::Memo>) {
         use crate::skill::Memo;
         let turn = self.turns;
+        let mut things: Vec<crate::skill::Entity> = Vec::new();
         for memo in memos {
             match memo {
                 Memo::Sense(word, concept) => {
@@ -253,8 +271,18 @@ impl ConversationState {
                 }
                 Memo::Mention(concept) => self.memory.mentions.push((turn, concept)),
                 Memo::Topic(word) => self.memory.topic = Some(word),
-                Memo::Entity(entity) => self.memory.entity = Some((turn, entity)),
+                Memo::Entity(entity) => {
+                    if things.len() < MAX_ENTITIES
+                        && !things.iter().any(|t| t.concept == entity.concept)
+                    {
+                        things.push(entity);
+                    }
+                }
             }
+        }
+        // An answer that names things replaces what the last one named.
+        if !things.is_empty() {
+            self.memory.entities = Some((turn, things));
         }
         let from = turn.saturating_sub(RECENT_TURNS);
         self.memory.mentions.retain(|(t, _)| *t >= from);
@@ -504,6 +532,44 @@ mod tests {
         }
         state.begin_turn();
         assert!(state.last_entity().is_none());
+    }
+
+    #[test]
+    fn one_answer_leaves_several_things_and_the_next_replaces_them() {
+        let thing = |concept: &str, name: &str, property: Option<&str>| {
+            crate::skill::Memo::Entity(crate::skill::Entity {
+                concept: concept.to_owned(),
+                name: name.to_owned(),
+                intent: "entities.place".to_owned(),
+                property: property.map(str::to_owned),
+            })
+        };
+        let store = Conversations::new(10, 60);
+        let state = store.enter(&ConvId::new("a"), at(0));
+        let mut state = lock_state(&state);
+        state.begin_turn();
+        state.apply_memos(vec![
+            thing("wd:Q29", "España", Some("capital")),
+            thing("wd:Q2807", "Madrid", None),
+            thing("wd:Q29", "España", None),
+        ]);
+        state.begin_turn();
+        let names = |state: &ConversationState| -> Vec<String> {
+            state
+                .last_entities()
+                .iter()
+                .map(|e| e.name.clone())
+                .collect()
+        };
+        assert_eq!(names(&state), ["España", "Madrid"]);
+        assert_eq!(state.last_entity().map(|e| e.name.as_str()), Some("España"));
+        // A turn that names nothing keeps them; one that names any replaces them.
+        state.apply_memos(Vec::new());
+        state.begin_turn();
+        assert_eq!(names(&state), ["España", "Madrid"]);
+        state.apply_memos(vec![thing("wd:Q2807", "Madrid", Some("population"))]);
+        state.begin_turn();
+        assert_eq!(names(&state), ["Madrid"]);
     }
 
     #[test]

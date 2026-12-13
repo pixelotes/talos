@@ -74,6 +74,7 @@ const REPLIES: &[&str] = &[
     "ask_person",
     "which_one",
     "p_option",
+    "p_named",
     "inverse_currency",
     "inverse_official_language",
     "inverse_mouth",
@@ -181,12 +182,20 @@ fn work(cx: &mut Context<'_>, call: &Call<'_>) -> SkillResult {
         _ => &[false, true],
     };
     let Some(title) = named(call.slots, "work").map(crate::dict::unquote) else {
-        // «¿y quién la dirigió?»: the thing of the last answer, if recent.
-        if let Some(thing) = cx.conversation().last_entity().cloned()
-            && !cx.guessed()
-        {
-            return imp::answer_work_of(cx, call.lang, &thing, wanted)
-                .unwrap_or_else(|e| SkillResult::Fail(talos_core::SkillError(e.to_string())));
+        // «¿y quién la dirigió?»: a thing of the last answer, if recent.
+        if !cx.guessed() {
+            let property = call.slots.get("property");
+            let has = |k: &imp::Knowledge, thing: &imp::ConceptId| imp::has_people(k, thing, wanted);
+            match imp::follow(cx, call.lang, "work", property, has) {
+                Ok(imp::Followed::Thing(thing)) => {
+                    return imp::answer_work_of(cx, call.lang, &thing, wanted).unwrap_or_else(
+                        |e| SkillResult::Fail(talos_core::SkillError(e.to_string())),
+                    );
+                }
+                Ok(imp::Followed::Ask(ask)) => return ask,
+                Ok(imp::Followed::Nothing) => {}
+                Err(e) => return SkillResult::Fail(talos_core::SkillError(e.to_string())),
+            }
         }
         return SkillResult::Ask(Expectation::slot("work"), Message::new("ask_work"));
     };
@@ -238,35 +247,33 @@ fn works(cx: &mut Context<'_>, call: &Call<'_>) -> SkillResult {
 
     use crate::dict::text;
 
+    let followed: &[bool] = match text(call.slots, "property") {
+        Some("author") => &[true],
+        Some("director") => &[false],
+        _ => &[true, false],
+    };
     let Some(person) = text(call.slots, "person").map(crate::dict::unquote) else {
-        // «¿qué más ha dirigido?»: the person of the last answer, if recent.
-        if let Some(thing) = cx.conversation().last_entity().cloned()
-            && !cx.guessed()
+        // «¿qué más ha dirigido?»: a person of the last answer, if recent.
+        if !cx.guessed()
+            && let Some(result) = works_of_last(cx, call, followed)
         {
-            let wanted: &[bool] = match text(call.slots, "property") {
-                Some("author") => &[true],
-                Some("director") => &[false],
-                _ => &[true, false],
-            };
-            return imp::answer_works_of(cx, call.lang, &thing, wanted)
-                .unwrap_or_else(|e| SkillResult::Fail(talos_core::SkillError(e.to_string())));
+            return result;
         }
         return SkillResult::Ask(Expectation::slot("person"), Message::new("ask_person"));
     };
+    // The answer to "which one?": the person chosen.
+    if let Some(thing) = imp::chosen(&person, "entities.works") {
+        return imp::answer_works_of(cx, call.lang, &thing, followed)
+            .unwrap_or_else(|e| SkillResult::Fail(talos_core::SkillError(e.to_string())));
+    }
     if PRONOUNS.contains(&person.to_lowercase().as_str()) {
-        // "what else did he direct?" about the person of the last answer;
+        // "what else did he direct?" about a person of the last answer;
         // "what did you write?" is not this skill's.
         let me = ["you", "i", "we", "me", "tu", "tú", "usted", "yo"];
         if !me.contains(&person.to_lowercase().as_str())
-            && let Some(thing) = cx.conversation().last_entity().cloned()
+            && let Some(result) = works_of_last(cx, call, followed)
         {
-            let wanted: &[bool] = match text(call.slots, "property") {
-                Some("author") => &[true],
-                Some("director") => &[false],
-                _ => &[true, false],
-            };
-            return imp::answer_works_of(cx, call.lang, &thing, wanted)
-                .unwrap_or_else(|e| SkillResult::Fail(talos_core::SkillError(e.to_string())));
+            return result;
         }
         return SkillResult::Decline;
     }
@@ -292,6 +299,21 @@ fn works(cx: &mut Context<'_>, call: &Call<'_>) -> SkillResult {
         .unwrap_or_else(|e| SkillResult::Fail(talos_core::SkillError(e.to_string())))
 }
 
+/// «¿qué más ha escrito?»: the works of a person the last answer named;
+/// `None` when it named nothing (or too long ago).
+#[cfg(feature = "knowledge")]
+fn works_of_last(cx: &mut Context<'_>, call: &Call<'_>, wanted: &[bool]) -> Option<SkillResult> {
+    let property = call.slots.get("property");
+    let has = |k: &imp::Knowledge, thing: &imp::ConceptId| imp::has_works(k, thing, wanted);
+    Some(match imp::follow(cx, call.lang, "person", property, has) {
+        Ok(imp::Followed::Thing(thing)) => imp::answer_works_of(cx, call.lang, &thing, wanted)
+            .unwrap_or_else(|e| SkillResult::Fail(talos_core::SkillError(e.to_string()))),
+        Ok(imp::Followed::Ask(ask)) => ask,
+        Ok(imp::Followed::Nothing) => return None,
+        Err(e) => SkillResult::Fail(talos_core::SkillError(e.to_string())),
+    })
+}
+
 #[cfg(feature = "knowledge")]
 fn fact(cx: &mut Context<'_>, call: &Call<'_>) -> SkillResult {
     use talos_core::{Expectation, Message};
@@ -310,13 +332,21 @@ fn fact(cx: &mut Context<'_>, call: &Call<'_>) -> SkillResult {
             .collect(),
     };
     let Some(subject) = named(call.slots, "subject").map(crate::dict::unquote) else {
-        // «¿y cuántos habitantes tiene?»: the thing of the last answer, if
+        // «¿y cuántos habitantes tiene?»: a thing of the last answer, if
         // recent; else asked, as before.
-        if let Some(thing) = cx.conversation().last_entity().cloned()
-            && !cx.guessed()
-        {
-            return imp::answer_fact_of(cx, call.lang, &thing, &wanted)
-                .unwrap_or_else(|e| SkillResult::Fail(talos_core::SkillError(e.to_string())));
+        if !cx.guessed() {
+            let property = call.slots.get("property");
+            let has = |k: &imp::Knowledge, thing: &imp::ConceptId| imp::has_any(k, thing, &wanted);
+            match imp::follow(cx, call.lang, "subject", property, has) {
+                Ok(imp::Followed::Thing(thing)) => {
+                    return imp::answer_fact_of(cx, call.lang, &thing, &wanted).unwrap_or_else(
+                        |e| SkillResult::Fail(talos_core::SkillError(e.to_string())),
+                    );
+                }
+                Ok(imp::Followed::Ask(ask)) => return ask,
+                Ok(imp::Followed::Nothing) => {}
+                Err(e) => return SkillResult::Fail(talos_core::SkillError(e.to_string())),
+            }
         }
         return SkillResult::Ask(Expectation::slot("subject"), Message::new("ask_subject"));
     };
@@ -353,7 +383,16 @@ fn follow_swap(cx: &mut Context<'_>, call: &Call<'_>) -> Option<SkillResult> {
     if text(call.slots, "subject").is_some_and(|s| imp::chosen(s, "").is_some()) {
         return None;
     }
-    let Some(last) = cx.conversation().last_entity().cloned() else {
+    // The thing the last question asked about: a thing only named (the
+    // capital answered, a thing a Wikipedia question named) has no
+    // question to ask again.
+    let Some(last) = cx
+        .conversation()
+        .last_entities()
+        .iter()
+        .find(|thing| thing.property.is_some())
+        .cloned()
+    else {
         return Some(SkillResult::Decline);
     };
     let previous = cx.conversation().last_intent().map(talos_core::IntentId::as_str);
@@ -427,9 +466,28 @@ fn compare(cx: &mut Context<'_>, call: &Call<'_>) -> SkillResult {
         .unwrap_or_else(|e| SkillResult::Fail(talos_core::SkillError(e.to_string())))
 }
 
+/// Remembers, for follow-ups, the things of the entities pack another
+/// skill's answer named: the page's Wikidata item (`item`, "Q2807"), then
+/// the names the question's text holds («el alcalde de Madrid»: Madrid),
+/// the most popular thing of each. Nothing without an entities pack.
+#[cfg(feature = "knowledge")]
+pub(crate) fn remember_named(cx: &mut Context<'_>, lang: talos_core::Lang, item: Option<&str>, text: &str) {
+    // A miss or an unreadable pack loses only the follow-up.
+    let _ = imp::remember_named(cx, lang, item, text);
+}
+
+#[cfg(not(feature = "knowledge"))]
+pub(crate) fn remember_named(
+    _cx: &mut Context<'_>,
+    _lang: talos_core::Lang,
+    _item: Option<&str>,
+    _text: &str,
+) {
+}
+
 #[cfg(feature = "knowledge")]
 mod imp {
-    use talos_core::knowledge::{ConceptId, Knowledge};
+    pub(super) use talos_core::knowledge::{ConceptId, Knowledge};
     use talos_core::{Choice, Context, Error, Expectation, Lang, Message, SkillResult, Value};
 
     use super::SKILL;
@@ -594,6 +652,191 @@ mod imp {
         readings(name)
             .iter()
             .any(|reading| k.entities_named(reading).is_ok_and(|found| !found.is_empty()))
+    }
+
+    /// What a question that names no subject refers to
+    /// (docs/spec/entities.md, follow-ups).
+    pub(super) enum Followed {
+        /// The thing it is about.
+        Thing(talos_core::Entity),
+        /// "Which one?", between two things that have what is asked.
+        Ask(SkillResult),
+        /// Nothing remembered, or too long ago.
+        Nothing,
+    }
+
+    /// Among the things the last answer named, the one that has what is
+    /// asked (`has`); when several do, "which one?" between the first two
+    /// (the thing asked about first), its answer brought back in `slot` as
+    /// the chosen thing ([`chosen`]), the asked property kept; when none
+    /// does, the first, whose reply says it lacks it.
+    pub(super) fn follow(
+        cx: &mut Context<'_>,
+        lang: Lang,
+        slot: &str,
+        property: Option<&Value>,
+        has: impl Fn(&Knowledge, &ConceptId) -> Result<bool, Error>,
+    ) -> Result<Followed, Error> {
+        let things = cx.conversation().last_entities().to_vec();
+        let Some(first) = things.first().cloned() else {
+            return Ok(Followed::Nothing);
+        };
+        let Some(k) = store(cx) else {
+            return Ok(Followed::Thing(first));
+        };
+        let mut holding = Vec::new();
+        for thing in things {
+            if has(k, &ConceptId::new(thing.concept.clone()))? {
+                holding.push(thing);
+            }
+        }
+        let (a, b) = match holding.as_slice() {
+            [] => return Ok(Followed::Thing(first)),
+            [one] => return Ok(Followed::Thing(one.clone())),
+            [a, b, ..] => (a, b),
+        };
+        let name = |thing: &talos_core::Entity| -> Result<String, Error> {
+            Ok(k.entity_name(&ConceptId::new(thing.concept.clone()), lang)?
+                .unwrap_or_else(|| thing.name.clone()))
+        };
+        let (name_a, name_b) = (name(a)?, name(b)?);
+        let option = |cx: &Context<'_>, name: &str| piece(cx, SKILL, lang, "p_named", &[("name", name)]);
+        let text_a = option(cx, &name_a);
+        let text_b = option(cx, &name_b);
+        let mut expectation = Expectation::choice(
+            slot,
+            vec![
+                Choice::new(a.concept.as_str(), choice_names(&name_a)),
+                Choice::new(b.concept.as_str(), choice_names(&name_b)),
+                Choice::new(NEITHER, NEITHER_NAMES),
+            ],
+        );
+        if let Some(p) = property {
+            expectation = expectation.keeping("property", p.clone());
+        }
+        Ok(Followed::Ask(SkillResult::Ask(
+            expectation,
+            Message::new("which_one").var("a", text_a).var("b", text_b),
+        )))
+    }
+
+    /// Whether a thing has any of the properties asked.
+    pub(super) fn has_any(
+        k: &Knowledge,
+        thing: &ConceptId,
+        wanted: &[&Property],
+    ) -> Result<bool, Error> {
+        for property in wanted {
+            if holds(k, thing, property)? {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    /// Whether a work has an author (`true`) or a director (`false`) of
+    /// those asked.
+    pub(super) fn has_people(k: &Knowledge, thing: &ConceptId, wanted: &[bool]) -> Result<bool, Error> {
+        for &author in wanted {
+            let predicate = if author { "written_by" } else { "directed_by" };
+            if !k.entity_objects(thing, predicate)?.is_empty() {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    /// Whether a person wrote (`true`) or directed (`false`) works of
+    /// those asked.
+    pub(super) fn has_works(k: &Knowledge, thing: &ConceptId, wanted: &[bool]) -> Result<bool, Error> {
+        for &author in wanted {
+            let predicate = if author { "written_by" } else { "directed_by" };
+            if !k.entity_subjects(thing, predicate)?.is_empty() {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    /// Words a name is not taken to start or end with when looked for in a
+    /// question («el alcalde de Madrid» holds «Madrid», not «de Madrid»).
+    const JOINERS: &[&str] = &[
+        "el", "la", "los", "las", "lo", "un", "una", "unos", "unas", "de", "del", "al", "a",
+        "en", "y", "e", "o", "u", "con", "por", "para", "sobre", "que", "the", "an", "of",
+        "in", "on", "and", "or", "for", "to", "at", "by", "with", "from", "about",
+    ];
+
+    /// The longest span of words looked up as a name.
+    const SPAN: usize = 6;
+
+    /// How many words of a question are looked at (a bound on lookups).
+    const WORDS: usize = 16;
+
+    /// How many things the names in one question may leave.
+    const NAMED: usize = 3;
+
+    /// The things the names in a text name, longest names first, the most
+    /// popular thing of each; words already part of a name found are not
+    /// looked at again.
+    fn mentioned(k: &Knowledge, text: &str) -> Result<Vec<ConceptId>, Error> {
+        let words: Vec<&str> = text
+            .split_whitespace()
+            .map(|w| w.trim_matches(|c: char| !c.is_alphanumeric()))
+            .filter(|w| !w.is_empty())
+            .take(WORDS)
+            .collect();
+        let joiner = |w: &str| JOINERS.contains(&talos_core::knowledge::key(w).as_str());
+        let mut taken = vec![false; words.len()];
+        let mut found: Vec<(usize, ConceptId)> = Vec::new();
+        for len in (1..=SPAN.min(words.len())).rev() {
+            for start in 0..=words.len() - len {
+                let span = &words[start..start + len];
+                if taken[start..start + len].iter().any(|t| *t)
+                    || joiner(span[0])
+                    || joiner(span[len - 1])
+                    || talos_core::knowledge::key(&span.join(" ")).chars().count() < 3
+                {
+                    continue;
+                }
+                if let Some((_, thing)) = k.entities_named_ranked(&span.join(" "))?.into_iter().next() {
+                    taken[start..start + len].iter_mut().for_each(|t| *t = true);
+                    if !found.iter().any(|(_, c)| *c == thing) {
+                        found.push((start, thing));
+                    }
+                }
+            }
+        }
+        // In the order the question says them.
+        found.sort_by_key(|(start, _)| *start);
+        Ok(found.into_iter().map(|(_, thing)| thing).take(NAMED).collect())
+    }
+
+    pub(super) fn remember_named(
+        cx: &mut Context<'_>,
+        lang: Lang,
+        item: Option<&str>,
+        text: &str,
+    ) -> Result<(), Error> {
+        let Some(k) = store(cx) else {
+            return Ok(());
+        };
+        let mut things: Vec<ConceptId> = item
+            .filter(|q| q.starts_with('Q') && q[1..].chars().all(|c| c.is_ascii_digit()))
+            .map(|q| ConceptId::new(format!("wd:{q}")))
+            .into_iter()
+            .collect();
+        things.extend(mentioned(k, text)?);
+        for thing in things {
+            if let Some(name) = k.entity_name(&thing, lang)? {
+                cx.remember_entity(talos_core::Entity {
+                    concept: thing.as_str().to_owned(),
+                    name,
+                    intent: "wikipedia.about".to_owned(),
+                    property: None,
+                });
+            }
+        }
+        Ok(())
     }
 
     /// The work of the last answer: who directed or wrote it.
@@ -838,6 +1081,7 @@ mod imp {
         people: &[ConceptId],
         author: bool,
     ) -> Result<SkillResult, Error> {
+        let ids = people;
         let people = names(k, people, lang)?;
         let Some(work) = k.entity_name(thing, lang)? else {
             return Ok(SkillResult::Decline);
@@ -858,6 +1102,15 @@ mod imp {
             intent: "entities.work".to_owned(),
             property: Some(if author { "author" } else { "director" }.to_owned()),
         });
+        // The one person answered, for «¿dónde nació?» after it.
+        if let ([one], [name]) = (ids, people.as_slice()) {
+            cx.remember_entity(talos_core::Entity {
+                concept: one.as_str().to_owned(),
+                name: name.clone(),
+                intent: "entities.work".to_owned(),
+                property: None,
+            });
+        }
         Ok(SkillResult::Answer(
             Message::new(if author { "author" } else { "director" })
                 .var("work", work)
@@ -1172,9 +1425,19 @@ mod imp {
         thing: &ConceptId,
         property: &Property,
     ) -> Result<Option<SkillResult>, Error> {
+        let mut answered: Option<(ConceptId, String)> = None;
         let (value, many) = if property.shape == Shape::Items {
             let things = k.entity_objects(thing, property.predicate)?;
             let found = names(k, &things, lang)?;
+            // The one thing answered (the capital, the birthplace), for a
+            // follow-up about it; not an occupation, which is no thing to
+            // ask about.
+            if let ([one], [name]) = (things.as_slice(), found.as_slice())
+                && property.name != "occupation"
+                && one != thing
+            {
+                answered = Some((one.clone(), name.clone()));
+            }
             if found.is_empty() {
                 return Ok(None);
             }
@@ -1246,6 +1509,14 @@ mod imp {
             intent: property.intent.to_owned(),
             property: Some(property.name.to_owned()),
         });
+        if let Some((one, name)) = answered {
+            cx.remember_entity(talos_core::Entity {
+                concept: one.as_str().to_owned(),
+                name,
+                intent: property.intent.to_owned(),
+                property: None,
+            });
+        }
         Ok(Some(SkillResult::Answer(
             Message::new(id)
                 .var("subject", subject.clone())

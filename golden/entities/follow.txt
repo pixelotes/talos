@@ -27,6 +27,32 @@ Given: hint = es
      T: ¿Te refieres a «Córdoba» (Argentina) o a «Córdoba» (España)?
                                                   → asks · entities.place · subject
 
+# The thing answered is remembered too. A follow-up that only one of the
+# two can answer takes that one; one that both can, asks which.
+[es] U: ¿cuál es la capital de España?
+     T: La capital de España es Madrid.           → answered · entities.place · subject=España
+[es] U: ¿y su moneda?
+     T: La moneda de España es el euro.           → answered · entities.country · subject=España
+[es] U: ¿cuál es la capital de España?
+     T: La capital de España es Madrid.           → answered · entities.place · subject=España
+[es] U: ¿y cuántos habitantes tiene?
+     T: ¿Te refieres a «España» o a «Madrid»?     → asks · entities.figure · subject
+[es] U: Madrid
+     T: Madrid (España) tiene 3.332.035 habitantes, según Wikidata (2026).
+                                                  → answered · entities.figure · subject=Madrid
+[es] U: ¿y su superficie?
+     T: Madrid (España) tiene una superficie de 604 km².
+                                                  → answered · entities.figure · subject=Madrid
+[es] U: ¿cuál es la capital de España?
+     T: La capital de España es Madrid.           → answered · entities.place · subject=España
+[es] U: ¿y cuántos habitantes tiene?
+     T: ¿Te refieres a «España» o a «Madrid»?     → asks · entities.figure · subject
+[es] U: la primera
+     T: España tiene 48.619.695 habitantes, según Wikidata (2026).
+                                                  → answered · entities.figure · subject=España
+[es] U: ¿y de Francia?
+     T: No tengo ese dato de «Francia».           → unhandled · entities.place · subject=Francia
+
 # Pronouns: a person, then a work; a property the thing does not have is
 # said, and nothing else is looked for.
 [es] U: ¿dónde nació Frida Kahlo?
@@ -92,6 +118,14 @@ Given: hint = en
 [en] U: what about its currency?
      T: The currency of Australia is Australian dollar.
                                                   → answered · entities.country · subject=Australia
+
+[en] U: what's the capital of Spain?
+     T: The capital of Spain is Madrid.           → answered · entities.place · subject=Spain
+[en] U: and its population?
+     T: Do you mean Spain or Madrid?              → asks · entities.figure · subject
+[en] U: Madrid
+     T: Madrid (Spain) has 3,332,035 inhabitants, according to Wikidata (2026).
+                                                  → answered · entities.figure · subject=Madrid
 
 [en] U: how many people live in Lyon?
      T: Lyon (France) has 519,127 inhabitants, according to Wikidata (2026).
