@@ -88,6 +88,9 @@ pub(crate) struct Page {
     pub(crate) url: String,
     /// A page that only lists the subjects of that name.
     pub(crate) list: bool,
+    /// Its Wikidata item (`Q2807`), when it has one: how the entities
+    /// pack knows the same thing.
+    pub(crate) item: Option<String>,
 }
 
 /// What looking a subject up gave.
@@ -110,7 +113,7 @@ fn url(query: &str, lang: Lang) -> String {
         "https://{}.wikipedia.org/w/api.php?action=query&format=json&formatversion=2\
          &redirects=1&generator=search&gsrnamespace=0&gsrlimit={MATCHES}&gsrsearch={}\
          &prop=extracts%7Cpageprops%7Cinfo&exintro=1&explaintext=1&exlimit={MATCHES}\
-         &ppprop=disambiguation&inprop=url",
+         &ppprop=disambiguation%7Cwikibase_item&inprop=url",
         lang.code(),
         encode(query)
     )
@@ -143,6 +146,11 @@ pub(crate) fn pages(body: &str) -> Option<Vec<Page>> {
                 list: page
                     .get("pageprops")
                     .is_some_and(|p| p.get("disambiguation").is_some()),
+                item: page
+                    .get("pageprops")
+                    .and_then(|p| p.get("wikibase_item"))
+                    .and_then(serde_json::Value::as_str)
+                    .map(str::to_owned),
             },
         ));
     }
@@ -321,6 +329,9 @@ fn about(cx: &mut Context<'_>, call: &Call<'_>) -> SkillResult {
     }
     match found {
         Found::Article(page) => {
+            // What the question and the page name, for «¿y cuántos
+            // habitantes tiene?» after it (docs/spec/entities.md).
+            crate::entities::remember_named(cx, lang, page.item.as_deref(), &subject);
             lines.push(article_text(cx, lang, &page));
             SkillResult::Answer(Message::new("about").var("text", lines.join("\n")))
         }
