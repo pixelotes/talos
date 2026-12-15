@@ -253,6 +253,20 @@ split. Nothing new is stored: the links are the pack's own claims, and
 no classifier example changed (the subject slot already takes any
 phrase).
 
+## Amendment: lists and superlatives (v0.9, 2026-12-15)
+
+`entities.list` and `entities.rank` read the stored places backwards.
+The pack keeps no class for its things, so a kind (country, river,
+island, city, division) is read from the facts a thing has; for cities
+that reading needs a density floor and a few name words to keep out
+regions and metropolitan areas, and stays loose in lists. A rebuild with
+a class claim would make it exact; it is not needed for the answers
+v0.9 gives. A superlative starts from the figure and checks kind and
+scope thing by thing (one scan of the figure, about 50 ms), since
+reading every place of a continent took up to a second. Only the
+countries of a continent are counted: nothing else is held as a closed
+set.
+
 ## Alternatives considered
 
 - **Query Wikidata at run time** (like `wikipedia`). Always fresh, no disk;

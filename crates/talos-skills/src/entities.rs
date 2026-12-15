@@ -140,6 +140,37 @@ const REPLIES: &[&str] = &[
     "c_died_in",
     "c_currency",
     "c_official_language",
+    "ask_place",
+    "list_count",
+    "list_full",
+    "list_more",
+    "list_some_m",
+    "list_some_f",
+    "list_none",
+    "list_uncounted",
+    "rank",
+    "rank_none",
+    "r_world",
+    "r_in",
+    "rf_population",
+    "rf_area",
+    "rf_length",
+    "k_country",
+    "k_river",
+    "k_island",
+    "k_city",
+    "k_division",
+    "r_country_population_most",
+    "r_country_population_least",
+    "r_country_area_most",
+    "r_country_area_least",
+    "r_city_population_most",
+    "r_island_area_most",
+    "r_island_area_least",
+    "r_island_population_most",
+    "r_island_population_least",
+    "r_river_length_most",
+    "r_river_length_least",
 ];
 
 impl Skill for Entities {
@@ -159,6 +190,8 @@ impl Skill for Entities {
             | "entities.element" => fact(cx, call),
             "entities.inverse" => inverse(cx, call),
             "entities.compare" => compare(cx, call),
+            "entities.list" => list(cx, call),
+            "entities.rank" => rank(cx, call),
             _ => SkillResult::Decline,
         }
     }
@@ -196,6 +229,16 @@ fn compare(_cx: &mut Context<'_>, _call: &Call<'_>) -> SkillResult {
     // «¿qué es más grande, un elefante o una ballena?» is not about the
     // pack's things: another skill's, if any.
     SkillResult::Decline
+}
+
+#[cfg(not(feature = "knowledge"))]
+fn list(_cx: &mut Context<'_>, _call: &Call<'_>) -> SkillResult {
+    SkillResult::Unable(talos_core::Message::new("no_pack"))
+}
+
+#[cfg(not(feature = "knowledge"))]
+fn rank(_cx: &mut Context<'_>, _call: &Call<'_>) -> SkillResult {
+    SkillResult::Unable(talos_core::Message::new("no_pack"))
 }
 
 #[cfg(not(feature = "knowledge"))]
@@ -277,6 +320,48 @@ const POINTERS: &[&str] = &[
 fn named<'a>(slots: &'a talos_core::Slots, slot: &str) -> Option<&'a str> {
     crate::dict::text(slots, slot)
         .filter(|text| !POINTERS.contains(&text.trim().to_lowercase().as_str()))
+}
+
+/// «países de África», «¿cuántos países hay en Asia?», "rivers of Spain"
+/// (docs/spec/entities.md, lists and superlatives).
+#[cfg(feature = "knowledge")]
+fn list(cx: &mut Context<'_>, call: &Call<'_>) -> SkillResult {
+    use talos_core::{Expectation, Message};
+
+    use crate::dict::text;
+
+    let Some(kind) = text(call.slots, "kind").and_then(imp::Kind::parse) else {
+        return SkillResult::Decline;
+    };
+    let Some(place) = named(call.slots, "place").map(crate::dict::unquote) else {
+        return SkillResult::Ask(Expectation::slot("place"), Message::new("ask_place"));
+    };
+    // «países de habla alemana» is `entities.inverse`'s.
+    let keyed = talos_core::knowledge::key(&place);
+    if keyed.starts_with("habla ") || keyed.starts_with("que ") {
+        return SkillResult::Decline;
+    }
+    let count = text(call.slots, "count").is_some();
+    imp::answer_list(cx, call.lang, kind, &place, count)
+        .unwrap_or_else(|e| SkillResult::Fail(talos_core::SkillError(e.to_string())))
+}
+
+/// «el país más poblado de África», "the longest river in the world".
+#[cfg(feature = "knowledge")]
+fn rank(cx: &mut Context<'_>, call: &Call<'_>) -> SkillResult {
+    use crate::dict::text;
+
+    let (Some(kind), Some(figure)) = (
+        text(call.slots, "kind").and_then(imp::Kind::parse),
+        text(call.slots, "property").and_then(imp::Figure::parse),
+    ) else {
+        return SkillResult::Decline;
+    };
+    let least = text(call.slots, "order") == Some("least");
+    let place = named(call.slots, "place").map(crate::dict::unquote);
+    let place = place.filter(|p| !imp::is_world(p));
+    imp::answer_rank(cx, call.lang, kind, figure, least, place.as_deref())
+        .unwrap_or_else(|e| SkillResult::Fail(talos_core::SkillError(e.to_string())))
 }
 
 #[cfg(feature = "knowledge")]
@@ -1277,6 +1362,12 @@ mod imp {
             let name = k.entity_name(thing, lang)?.unwrap_or_else(|| subject.to_owned());
             return Ok(SkillResult::Unable(Message::new("unknown_fact").var("subject", name)));
         }
+        // Held without what was asked («la densidad del catalán»): no typo,
+        // so no other name offered.
+        if readings(subject).iter().any(|r| k.entities_named(r).is_ok_and(|f| !f.is_empty())) {
+            cx.report("subject", Value::Text(subject.to_owned()));
+            return Ok(SkillResult::Unable(Message::new("unknown_fact").var("subject", subject.to_owned())));
+        }
         suggest(cx, k, lang, subject, "subject", "unknown_fact", offer, has)
     }
 
@@ -1473,6 +1564,425 @@ mod imp {
         Ok(None)
     }
 
+    /// A kind of thing a list or a superlative reads (docs/spec/entities.md,
+    /// lists and superlatives), told by the facts a thing has.
+    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+    pub(super) enum Kind {
+        Country,
+        River,
+        Island,
+        City,
+        Division,
+    }
+
+    /// A figure a superlative ranks by.
+    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+    pub(super) enum Figure {
+        Population,
+        Area,
+        Length,
+    }
+
+    impl Figure {
+        pub(super) fn parse(text: &str) -> Option<Self> {
+            match text {
+                "population" => Some(Self::Population),
+                "area" => Some(Self::Area),
+                "length" => Some(Self::Length),
+                _ => None,
+            }
+        }
+
+        fn predicate(self) -> &'static str {
+            match self {
+                Self::Population => "population",
+                Self::Area => "area",
+                Self::Length => "length",
+            }
+        }
+
+        fn shape(self) -> Shape {
+            match self {
+                Self::Population => Shape::Count,
+                Self::Area => Shape::Area,
+                Self::Length => Shape::Length,
+            }
+        }
+    }
+
+    /// Where a list or a superlative looks.
+    enum Scope {
+        World,
+        Continent(ConceptId),
+        Country(ConceptId),
+        Division(ConceptId),
+    }
+
+    impl Kind {
+        pub(super) fn parse(text: &str) -> Option<Self> {
+            match text {
+                "country" => Some(Self::Country),
+                "river" => Some(Self::River),
+                "island" => Some(Self::Island),
+                "city" => Some(Self::City),
+                "division" => Some(Self::Division),
+                _ => None,
+            }
+        }
+
+        fn id(self) -> &'static str {
+            match self {
+                Self::Country => "country",
+                Self::River => "river",
+                Self::Island => "island",
+                Self::City => "city",
+                Self::Division => "division",
+            }
+        }
+
+        /// The predicates a thing of this kind has and has not.
+        fn reading(self) -> (&'static [&'static str], &'static [&'static str]) {
+            match self {
+                Self::Country => (&["continent", "currency"], &[]),
+                Self::River => (&["length", "mouth"], &[]),
+                Self::Island => (&["body_of_water", "area"], &["length", "mouth"]),
+                Self::City => (
+                    &["population", "area", "elevation", "located_in"],
+                    &["capital", "continent", "length", "body_of_water", "currency"],
+                ),
+                Self::Division => (&[], &[]),
+            }
+        }
+
+        /// The things of this kind in some containers: countries, a
+        /// continent for countries, a place for divisions; or the world's
+        /// with none (not for a city, whose reading needs its countries).
+        fn members(self, k: &Knowledge, containers: &[ConceptId], figure: Option<Figure>) -> Result<Vec<talos_core::knowledge::Member>, Error> {
+            let (need, lack) = self.reading();
+            let world = containers.is_empty();
+            let (link, need) = match self {
+                Self::Division => ("located_in", need),
+                Self::Country if !world => ("continent", &need[1..]),
+                _ if !world => ("country", need),
+                _ => (need[0], &need[1..]),
+            };
+            k.entities_within(&talos_core::knowledge::Within {
+                containers,
+                link,
+                need,
+                lack,
+                figure: figure.map(Figure::predicate),
+            })
+        }
+    }
+
+    /// The fewest people per km² a city has (a region, an island or a
+    /// metropolitan area has fewer); a place with no area is no city (most
+    /// metropolitan areas have none).
+    const CITY_DENSITY: f64 = 300.0;
+
+    /// Words in the name of a metropolitan area, which the pack holds with
+    /// the facts of a city (as it does a district or a region, told by
+    /// the words in [`dense`]).
+    const METRO: &[&str] = &["metropolitan area", "metroplex", "area metropolitana", "zona metropolitana", "region metropolitana"];
+
+    /// Whether a member read as a city is one: dense enough, and not named
+    /// as a metropolitan area.
+    fn dense(k: &Knowledge, member: &talos_core::knowledge::Member) -> Result<bool, Error> {
+        for lang in [Lang::En, Lang::Es] {
+            let name = talos_core::knowledge::key(&k.entity_name(&member.concept, lang)?.unwrap_or_default());
+            let division = name.split(' ').any(|w| matches!(w, "region" | "district" | "distrito" | "county" | "condado" | "comarca"));
+            if division || name.starts_with("greater ") || METRO.iter().any(|m| name.contains(m)) {
+                return Ok(false);
+            }
+        }
+        let number = |raw: Option<String>| raw.and_then(|r| r.parse::<f64>().ok());
+        let people = match number(member.figure.clone()) {
+            Some(n) => Some(n),
+            None => number(k.entity_literals(&member.concept, "population")?.into_iter().next()),
+        };
+        let area = number(k.entity_literals(&member.concept, "area")?.into_iter().next());
+        Ok(match (people, area) {
+            (Some(people), Some(m2)) if m2 > 0.0 => people / (m2 / 1e6) >= CITY_DENSITY,
+            _ => false,
+        })
+    }
+
+    /// «el mundo», "the world": no container.
+    pub(super) fn is_world(place: &str) -> bool {
+        let keyed = talos_core::knowledge::key(place);
+        let bare = keyed.strip_prefix("el ").or_else(|| keyed.strip_prefix("the ")).unwrap_or(&keyed);
+        matches!(bare, "mundo" | "planeta" | "tierra" | "world" | "planet" | "earth" | "globe")
+    }
+
+    /// Where a typed place leads: the most popular thing it names that is
+    /// a continent, a country or a place with divisions.
+    fn scope(k: &Knowledge, place: &str) -> Result<Option<Scope>, Error> {
+        let continent = |t: &ConceptId| -> Result<bool, Error> { Ok(!k.entity_subjects(t, "continent")?.is_empty()) };
+        let country = |t: &ConceptId| -> Result<bool, Error> {
+            Ok(!k.entity_objects(t, "continent")?.is_empty() && !k.entity_objects(t, "currency")?.is_empty())
+        };
+        let divided = |t: &ConceptId| -> Result<bool, Error> { Ok(!k.entity_subjects(t, "located_in")?.is_empty()) };
+        let any = |t: &ConceptId| -> Result<bool, Error> { Ok(continent(t)? || country(t)? || divided(t)?) };
+        let keyed = talos_core::knowledge::key(place);
+        // Common names the pack does not hold for its continents.
+        let place = match keyed.as_str() {
+            "sudamerica" | "suramerica" | "sur de america" => "América del Sur",
+            "norteamerica" | "norte de america" => "América del Norte",
+            _ => place,
+        };
+        let Some((_, thing)) = candidates(k, place, &any)?.into_iter().next() else {
+            return Ok(None);
+        };
+        Ok(Some(if continent(&thing)? {
+            Scope::Continent(thing)
+        } else if country(&thing)? {
+            Scope::Country(thing)
+        } else {
+            Scope::Division(thing)
+        }))
+    }
+
+    /// The things of a kind within a scope, each once, most popular first.
+    fn gather(k: &Knowledge, kind: Kind, scope: &Scope, figure: Option<Figure>) -> Result<Vec<talos_core::knowledge::Member>, Error> {
+        let countries = |continent: Option<&ConceptId>| -> Result<Vec<ConceptId>, Error> {
+            let on: Vec<ConceptId> = continent.into_iter().cloned().collect();
+            Ok(Kind::Country.members(k, &on, None)?.into_iter().map(|m| m.concept).collect())
+        };
+        let one = |c: &ConceptId| vec![c.clone()];
+        Ok(match (kind, scope) {
+            (Kind::Division, Scope::World) | (Kind::Country, Scope::Country(_) | Scope::Division(_)) => Vec::new(),
+            (Kind::Division | Kind::Country, Scope::Continent(c) | Scope::Country(c) | Scope::Division(c)) => {
+                kind.members(k, &one(c), figure)?
+            }
+            (Kind::City, Scope::World) => kind.members(k, &countries(None)?, figure)?,
+            (_, Scope::World) => kind.members(k, &[], figure)?,
+            (_, Scope::Continent(c)) => kind.members(k, &countries(Some(c))?, figure)?,
+            (_, Scope::Country(c)) => kind.members(k, &one(c), figure)?,
+            (_, Scope::Division(c)) => {
+                // A division holds its places directly («provincia de
+                // Granada»): its own things of the kind, if any.
+                let (need, lack) = kind.reading();
+                let need: Vec<&str> = need.iter().copied().filter(|p| *p != "located_in").collect();
+                k.entities_within(&talos_core::knowledge::Within {
+                    containers: &one(c),
+                    link: "located_in",
+                    need: &need,
+                    lack,
+                    figure: figure.map(Figure::predicate),
+                })?
+            }
+        })
+    }
+
+    /// Whether a thing is inside a scope and of a kind, checked from the
+    /// thing (for superlatives): the scope's countries are read once.
+    struct Inside {
+        world: bool,
+        continent: Option<ConceptId>,
+        countries: std::collections::HashSet<String>,
+        division: Option<ConceptId>,
+    }
+
+    impl Inside {
+        fn new(k: &Knowledge, scope: &Scope) -> Result<Self, Error> {
+            let mut inside = Self { world: false, continent: None, countries: std::collections::HashSet::new(), division: None };
+            match scope {
+                Scope::World => inside.world = true,
+                Scope::Continent(c) => {
+                    inside.continent = Some(c.clone());
+                    let on = [c.clone()];
+                    inside.countries = Kind::Country.members(k, &on, None)?.into_iter().map(|m| m.concept.as_str().to_owned()).collect();
+                }
+                Scope::Country(c) => {
+                    inside.countries.insert(c.as_str().to_owned());
+                }
+                Scope::Division(c) => inside.division = Some(c.clone()),
+            }
+            Ok(inside)
+        }
+
+        fn has(k: &Knowledge, thing: &ConceptId, predicate: &str) -> Result<bool, Error> {
+            const LITERALS: &[&str] = &["population", "area", "elevation", "length"];
+            Ok(if LITERALS.contains(&predicate) {
+                !k.entity_literals(thing, predicate)?.is_empty()
+            } else {
+                !k.entity_objects(thing, predicate)?.is_empty()
+            })
+        }
+
+        fn holds(&self, k: &Knowledge, kind: Kind, thing: &ConceptId) -> Result<bool, Error> {
+            // The scope first: one read rules out most of the world.
+            let countries = k.entity_objects(thing, "country")?;
+            let inside = if self.world {
+                kind != Kind::City || !countries.is_empty()
+            } else if let Some(division) = &self.division {
+                k.entity_objects(thing, "located_in")?.contains(division)
+            } else if kind == Kind::Country {
+                self.continent.as_ref().is_some_and(|c| k.entity_objects(thing, "continent").is_ok_and(|on| on.contains(c)))
+            } else {
+                countries.iter().any(|c| self.countries.contains(c.as_str()))
+            };
+            if !inside {
+                return Ok(false);
+            }
+            let (need, lack) = kind.reading();
+            // Then what rules most things out: a fact a country or a region
+            // has, then the rarest fact of the kind.
+            for p in lack {
+                if Self::has(k, thing, p)? {
+                    return Ok(false);
+                }
+            }
+            for p in need.iter().rev() {
+                if !Self::has(k, thing, p)? {
+                    return Ok(false);
+                }
+            }
+            Ok(true)
+        }
+    }
+
+    /// How many a list names before «y N más».
+    const LISTED_PLACES: usize = 10;
+
+    pub(super) fn answer_list(cx: &mut Context<'_>, lang: Lang, kind: Kind, place: &str, count: bool) -> Result<SkillResult, Error> {
+        let Some(k) = store(cx) else {
+            return Ok(SkillResult::Unable(Message::new("no_pack")));
+        };
+        let Some(scope) = scope(k, place)? else {
+            cx.report("place", Value::Text(place.to_owned()));
+            return Ok(SkillResult::Unable(Message::new("unknown_fact").var("subject", place.to_owned())));
+        };
+        let container = match &scope {
+            Scope::Continent(c) | Scope::Country(c) | Scope::Division(c) => c.clone(),
+            Scope::World => unreachable!("a list always has a place"),
+        };
+        let where_ = k.entity_name(&container, lang)?.unwrap_or_else(|| place.to_owned());
+        cx.report("place", Value::Text(where_.clone()));
+        let kinds = piece(cx, SKILL, lang, &format!("k_{}", kind.id()), &[]);
+        // Cities by population: a town's popularity in the pack says little
+        // about its size.
+        let figure = (kind == Kind::City).then_some(Figure::Population);
+        let mut members = gather(k, kind, &scope, figure)?;
+        if figure.is_some() {
+            let size = |m: &talos_core::knowledge::Member| m.figure.as_deref().and_then(|f| f.parse::<f64>().ok()).unwrap_or(0.0);
+            members.sort_by(|a, b| size(b).total_cmp(&size(a)).then_with(|| a.rank.cmp(&b.rank)));
+        }
+        if members.is_empty() {
+            return Ok(SkillResult::Unable(Message::new("list_none").var("kinds", kinds).var("place", where_)));
+        }
+        let full = kind == Kind::Country && matches!(scope, Scope::Continent(_));
+        let total = members.len().to_string();
+        if count {
+            if !full {
+                return Ok(SkillResult::Unable(Message::new("list_uncounted").var("kinds", kinds).var("place", where_)));
+            }
+            return Ok(SkillResult::Answer(Message::new("list_count").var("place", where_).var("n", total).var("kinds", kinds)));
+        }
+        let mut shown: Vec<ConceptId> = Vec::new();
+        for m in &members {
+            if shown.len() == LISTED_PLACES {
+                break;
+            }
+            if kind != Kind::City || dense(k, m)? {
+                shown.push(m.concept.clone());
+            }
+        }
+        let items = join(&names(k, &shown, lang)?, &piece(cx, SKILL, lang, "word_and", &[]));
+        if let Some(first) = shown.first() {
+            cx.remember_entity(talos_core::Entity {
+                concept: first.as_str().to_owned(),
+                name: k.entity_name(first, lang)?.unwrap_or_default(),
+                intent: "entities.list".to_owned(),
+                property: None,
+            });
+        }
+        let message = if !full {
+            let id = if matches!(kind, Kind::Country | Kind::River) { "list_some_m" } else { "list_some_f" };
+            Message::new(id).var("kinds", kinds).var("place", where_).var("items", items)
+        } else if members.len() > LISTED_PLACES {
+            let names: Vec<String> = names(k, &shown, lang)?;
+            let rest = (members.len() - LISTED_PLACES).to_string();
+            Message::new("list_more").var("place", where_).var("n", total).var("kinds", kinds).var("items", names.join(", ")).var("rest", rest)
+        } else {
+            Message::new("list_full").var("place", where_).var("n", total).var("kinds", kinds).var("items", items)
+        };
+        Ok(SkillResult::Answer(message))
+    }
+
+    pub(super) fn answer_rank(cx: &mut Context<'_>, lang: Lang, kind: Kind, figure: Figure, least: bool, place: Option<&str>) -> Result<SkillResult, Error> {
+        let Some(k) = store(cx) else {
+            return Ok(SkillResult::Unable(Message::new("no_pack")));
+        };
+        let (scope, where_) = match place {
+            None => (Scope::World, None),
+            Some(place) => {
+                let Some(scope) = scope(k, place)? else {
+                    cx.report("place", Value::Text(place.to_owned()));
+                    return Ok(SkillResult::Unable(Message::new("unknown_fact").var("subject", place.to_owned())));
+                };
+                let container = match &scope {
+                    Scope::Continent(c) | Scope::Country(c) | Scope::Division(c) => c.clone(),
+                    Scope::World => unreachable!("a place is no world"),
+                };
+                let name = k.entity_name(&container, lang)?.unwrap_or_else(|| place.to_owned());
+                cx.report("place", Value::Text(name.clone()));
+                (scope, Some(name))
+            }
+        };
+        let what = piece(cx, SKILL, lang, &format!("r_{}_{}_{}", kind.id(), figure.predicate(), if least { "least" } else { "most" }), &[]);
+        let scoped = match &where_ {
+            None => piece(cx, SKILL, lang, "r_world", &[]),
+            Some(name) => piece(cx, SKILL, lang, "r_in", &[("place", name)]),
+        };
+        // From the figure down (or up), the first thing that is of the
+        // kind and inside the scope: a few checks instead of reading every
+        // place of a continent.
+        // Countries are few: read them all.
+        let mut ranked: Vec<(ConceptId, f64)> = if kind == Kind::Country {
+            gather(k, kind, &scope, Some(figure))?
+                .into_iter()
+                .filter_map(|m| Some((m.concept, m.figure?.parse::<f64>().ok()?)))
+                .collect()
+        } else {
+            k.entities_by_figure(figure.predicate())?
+        };
+        ranked.retain(|(_, v)| *v > 0.0);
+        ranked.sort_by(|(a, va), (b, vb)| {
+            let by = if least { va.total_cmp(vb) } else { vb.total_cmp(va) };
+            by.then_with(|| a.as_str().cmp(b.as_str()))
+        });
+        let inside = Inside::new(k, &scope)?;
+        let mut best = None;
+        for (thing, value) in ranked {
+            if inside.holds(k, kind, &thing)? {
+                let member = talos_core::knowledge::Member { concept: thing, rank: 0, figure: Some(value.to_string()) };
+                if kind != Kind::City || dense(k, &member)? {
+                    best = Some(member);
+                    break;
+                }
+            }
+        }
+        let Some(best) = best else {
+            return Ok(SkillResult::Unable(Message::new("rank_none").var("what", what).var("scope", scoped)));
+        };
+        let name = k.entity_name(&best.concept, lang)?.unwrap_or_default();
+        let raw = best.figure.unwrap_or_default();
+        let value = written(cx, &raw, figure.shape(), lang).unwrap_or(raw);
+        let year: String = k.entities_version().map_or_default(|v| v.chars().take(4).collect());
+        let figure_text = piece(cx, SKILL, lang, &format!("rf_{}", figure.predicate()), &[("n", &value), ("year", &year)]);
+        cx.remember_entity(talos_core::Entity {
+            concept: best.concept.as_str().to_owned(),
+            name: name.clone(),
+            intent: "entities.rank".to_owned(),
+            property: None,
+        });
+        Ok(SkillResult::Answer(
+            Message::new("rank").var("what", capitalise(&what)).var("scope", scoped).var("name", name).var("figure", figure_text),
+        ))
+    }
+
     /// What a chained subject is asked: a fact, or a person's works.
     #[derive(Clone, Copy)]
     pub(super) enum Asked<'a> {
@@ -1529,20 +2039,6 @@ mod imp {
             Asked::Fact(wanted) => answer_fact_of(cx, lang, &reached, wanted)?,
             Asked::Works(wanted) => answer_works_of(cx, lang, &reached, wanted)?,
         };
-        // The things the chain passed through, nearest the answer first,
-        // after the one it reached (remembered by the answer).
-        for (_, from, to) in chain.steps.iter().rev() {
-            for thing in [to, from] {
-                if *thing != chain.thing {
-                    cx.remember_entity(talos_core::Entity {
-                        concept: thing.as_str().to_owned(),
-                        name: name(thing)?,
-                        intent: "entities.place".to_owned(),
-                        property: None,
-                    });
-                }
-            }
-        }
         Ok(Some(match result {
             SkillResult::Answer(m) => SkillResult::Answer(wrap(cx, m)),
             SkillResult::Unable(m) => SkillResult::Unable(wrap(cx, m)),

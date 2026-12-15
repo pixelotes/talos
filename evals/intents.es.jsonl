@@ -565,3 +565,27 @@
 {"id": "es-0569", "text": "¿qué moneda usa el país de Rosalía?", "lang": "es", "intent": "entities.country", "slots": {"subject": "el país de Rosalía", "property": "currency"}}
 {"id": "es-0570", "text": "¿cuándo murió el autor de El Quijote?", "lang": "es", "intent": "entities.life", "slots": {"subject": "el autor de El Quijote", "property": "died_on"}}
 {"id": "es-0571", "text": "¿qué superficie tiene la ciudad natal de Picasso?", "lang": "es", "intent": "entities.figure", "slots": {"subject": "la ciudad natal de Picasso", "property": "area"}}
+{"id": "es-0572", "text": "¿qué países hay en Sudamérica?", "lang": "es", "intent": "entities.list", "slots": {"kind": "country", "place": "Sudamérica"}}
+{"id": "es-0573", "text": "dime los países de Asia", "lang": "es", "intent": "entities.list", "slots": {"kind": "country", "place": "Asia"}}
+{"id": "es-0574", "text": "¿cuántos países tiene Europa?", "lang": "es", "intent": "entities.list", "slots": {"kind": "country", "place": "Europa", "count": "yes"}}
+{"id": "es-0575", "text": "¿cuántos países hay en Oceanía?", "lang": "es", "intent": "entities.list", "slots": {"kind": "country", "place": "Oceanía", "count": "yes"}}
+{"id": "es-0576", "text": "ríos de Francia", "lang": "es", "intent": "entities.list", "slots": {"kind": "river", "place": "Francia"}}
+{"id": "es-0577", "text": "¿qué ríos pasan por Alemania?", "lang": "es", "intent": "entities.list", "slots": {"kind": "river", "place": "Alemania"}}
+{"id": "es-0578", "text": "¿qué islas tiene Grecia?", "lang": "es", "intent": "entities.list", "slots": {"kind": "island", "place": "Grecia"}}
+{"id": "es-0579", "text": "¿qué ciudades hay en Portugal?", "lang": "es", "intent": "entities.list", "slots": {"kind": "city", "place": "Portugal"}}
+{"id": "es-0580", "text": "las principales ciudades de Italia", "lang": "es", "intent": "entities.list", "slots": {"kind": "city", "place": "Italia"}}
+{"id": "es-0581", "text": "provincias de Castilla y León", "lang": "es", "intent": "entities.list", "slots": {"kind": "division", "place": "Castilla y León"}}
+{"id": "es-0582", "text": "¿cuáles son los estados de Brasil?", "lang": "es", "intent": "entities.list", "slots": {"kind": "division", "place": "Brasil"}}
+{"id": "es-0583", "text": "enumera las regiones de Chile", "lang": "es", "intent": "entities.list", "slots": {"kind": "division", "place": "Chile"}}
+{"id": "es-0584", "text": "¿cuál es el país más poblado de Asia?", "lang": "es", "intent": "entities.rank", "slots": {"kind": "country", "place": "Asia", "property": "population", "order": "most"}}
+{"id": "es-0585", "text": "el país más pequeño de Europa", "lang": "es", "intent": "entities.rank", "slots": {"kind": "country", "place": "Europa", "property": "area", "order": "least"}}
+{"id": "es-0586", "text": "¿qué país es el más grande de Sudamérica?", "lang": "es", "intent": "entities.rank", "slots": {"kind": "country", "place": "Sudamérica", "property": "area", "order": "most"}}
+{"id": "es-0587", "text": "¿cuál es el río más largo de Italia?", "lang": "es", "intent": "entities.rank", "slots": {"kind": "river", "place": "Italia", "property": "length", "order": "most"}}
+{"id": "es-0588", "text": "¿cuál es el río más largo del mundo?", "lang": "es", "intent": "entities.rank", "slots": {"kind": "river", "property": "length", "order": "most"}}
+{"id": "es-0589", "text": "¿cuál es la ciudad con más habitantes de Alemania?", "lang": "es", "intent": "entities.rank", "slots": {"kind": "city", "place": "Alemania", "property": "population", "order": "most"}}
+{"id": "es-0590", "text": "la ciudad más grande de Colombia", "lang": "es", "intent": "entities.rank", "slots": {"kind": "city", "place": "Colombia", "property": "population", "order": "most"}}
+{"id": "es-0591", "text": "¿cuál es la isla más grande de Indonesia?", "lang": "es", "intent": "entities.rank", "slots": {"kind": "island", "place": "Indonesia", "property": "area", "order": "most"}}
+{"id": "es-0592", "text": "¿cuál es el país menos poblado de África?", "lang": "es", "intent": "entities.rank", "slots": {"kind": "country", "place": "África", "property": "population", "order": "least"}}
+{"id": "es-0593", "text": "¿qué país tiene más habitantes del mundo?", "lang": "es", "intent": "entities.rank", "slots": {"kind": "country", "property": "population", "order": "most"}}
+{"id": "es-0594", "text": "¿cuál es la isla más grande del mundo?", "lang": "es", "intent": "entities.rank", "slots": {"kind": "island", "property": "area", "order": "most"}}
+{"id": "es-0595", "text": "dime el país más extenso de Asia", "lang": "es", "intent": "entities.rank", "slots": {"kind": "country", "place": "Asia", "property": "area", "order": "most"}}
