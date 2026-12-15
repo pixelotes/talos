@@ -401,6 +401,59 @@ miedo?», «¿quién es mayor, tú o yo?».
 **Does not** — compare more than two, say by how much, or read heights of
 people or buildings.
 
+## Chained questions (v0.9)
+
+A subject can describe another thing instead of naming it. The question
+is answered about the thing reached, and the reply first says each link
+it followed:
+
+```text
+[es] U: ¿cuántos habitantes tiene la capital de Francia?
+     T: La capital de Francia es París. París (Francia) tiene 2.103.778 habitantes, según Wikidata (2026).
+[es] U: ¿cuándo nació el director de Alien?
+     T: Alien es una película de Ridley Scott. Ridley Scott nació el 30 de noviembre de 1937.
+[en] U: what continent is the country where Shakira was born in?
+     T: Shakira was born in Barranquilla. Barranquilla is in Colombia. Colombia is in South America.
+```
+
+- **Links**, each a fact the skill already reads:
+  - capital: «la capital de X», "the capital of X";
+  - country (a place's country, else a person's nationality): «el país de
+    X», "the country of X";
+  - continent: «el continente de X»;
+  - director, author: «el director / la directora de X», «el autor / la
+    autora / el escritor / la escritora de X»; "the director / author /
+    writer of X";
+  - birthplace, place of death: «el lugar de nacimiento de X», «la ciudad
+    natal de X», «el lugar donde nació / murió X»; "the birthplace of X",
+    "the place where X was born / died";
+  - the country of a birthplace, two links in one: «el país donde nació
+    X», «el país de nacimiento de X»; "the country where X was born";
+  - currency, official language: «la moneda de X», «el idioma / la lengua
+    (oficial) de X»; "the currency / (official) language of X".
+- **The full name first.** When the pack holds the whole subject as a name
+  («El Señor de los Anillos», «Capital Federal»), it is that thing and no
+  chain is read.
+- **At most two links** besides the name inside them: «el país donde nació
+  el director de Alien» is read; a third link is not.
+- **One thing per link**: the most popular thing of the inner name that
+  has what the link reads, then the first value it holds. No "which one?"
+  is asked inside a chain (as `entities.works` and comparisons do not);
+  the sentences of the chain show which was taken.
+- **The chain's sentences** need no gender: «Alien es una película de
+  Ridley Scott», «Drácula es obra de Bram Stoker», «Shakira nació en
+  Barranquilla», «Lyon está en Francia».
+- **A link that cannot be followed** is said, with the links followed
+  before it: «Frida Kahlo nació en Coyoacán. No tengo ese dato de
+  «Coyoacán».» (unhandled, the intent kept).
+- **Where**: the subjects of the fact intents (`entities.place`,
+  `entities.figure`, `entities.life`, `entities.country`,
+  `entities.element`) and the person of `entities.works` («¿qué otras
+  películas dirigió el director de Alien?»).
+- **Follow-ups**: every thing of the chain counts as named, the last
+  reached first («¿y cuántos habitantes tiene?» after «la capital de
+  Francia» is about París).
+
 ## Without Wikipedia (v0.9)
 
 «¿quién es / fue X?», «háblame de X», "who was X?", "tell me about X"

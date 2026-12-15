@@ -1,0 +1,58 @@
+# Chained questions (v0.9, docs/spec/entities.md): a subject that
+# describes another thing is followed link by link, each link said before
+# the answer. From the fixture knowledge/test-entities.toml.
+# Given: now defaults to 2027-03-14 18:42 Europe/Madrid.
+
+Given: pack = knowledge/test-entities.toml
+Given: hint = es
+
+# One link.
+[es] U: ¿cuántos habitantes tiene la capital de España?
+     T: La capital de España es Madrid. Madrid (España) tiene 3.332.035 habitantes, según Wikidata (2026).
+                                                  → answered · entities.figure · subject=Madrid
+[es] U: ¿cuándo nació el director de Interstellar?
+     T: Interstellar es una película de Christopher Nolan. Christopher Nolan nació el 30 de julio de 1970.
+                                                  → answered · entities.life · subject=Christopher Nolan
+
+# Two links: the country of a birthplace.
+[es] U: ¿en qué continente está el país donde nació Frida Kahlo?
+     T: Frida Kahlo nació en Coyoacán. Coyoacán está en México. México está en América del Norte.
+                                                  → answered · entities.place · subject=México
+
+# A person's works through a chain.
+[es] U: ¿qué películas dirigió el director de Interstellar?
+     T: Interstellar es una película de Christopher Nolan. Algunas películas de Christopher Nolan: «Batman Begins» (2005), «The Dark Knight» (2008), «Inception» (2010), «Interstellar» (2014) y «Oppenheimer» (2023).
+                                                  → answered · entities.works · person=Christopher Nolan
+
+# A link that cannot be followed is said after the ones that could.
+[es] U: ¿cuál es la capital de la ciudad natal de Frida Kahlo?
+     T: Frida Kahlo nació en Coyoacán. No tengo ese dato de «Coyoacán».
+                                                  → unhandled · entities.place · subject=Coyoacán
+
+# A name inside a chain is read whole, «de los» and all.
+[es] U: ¿cuándo murió el autor de El Señor de los Anillos?
+     T: El Señor de los Anillos es obra de J. R. R. Tolkien. J. R. R. Tolkien murió el 2 de septiembre de 1973.
+                                                  → answered · entities.life · subject=J. R. R. Tolkien
+
+# Follow-ups: the thing reached first.
+[es] U: ¿cuántos habitantes tiene la capital de España?
+     T: La capital de España es Madrid. Madrid (España) tiene 3.332.035 habitantes, según Wikidata (2026).
+                                                  → answered · entities.figure · subject=Madrid
+[es] U: ¿y su superficie?
+     T: Madrid (España) tiene una superficie de 604 km².
+                                                  → answered · entities.figure · subject=Madrid
+
+Given: hint = en
+
+[en] U: how many people live in the capital of Spain?
+     T: The capital of Spain is Madrid. Madrid (Spain) has 3,332,035 inhabitants, according to Wikidata (2026).
+                                                  → answered · entities.figure · subject=Madrid
+[en] U: when was the director of Interstellar born?
+     T: Interstellar was directed by Christopher Nolan. Christopher Nolan was born on 30 July 1970.
+                                                  → answered · entities.life · subject=Christopher Nolan
+[en] U: what continent is the country where Frida Kahlo was born in?
+     T: Frida Kahlo was born in Coyoacán. Coyoacán is in Mexico. Mexico is in North America.
+                                                  → answered · entities.place · subject=Mexico
+[en] U: what films did the director of Interstellar make?
+     T: Interstellar was directed by Christopher Nolan. Some films by Christopher Nolan: "Batman Begins" (2005), "The Dark Knight" (2008), "Inception" (2010), "Interstellar" (2014) and "Oppenheimer" (2023).
+                                                  → answered · entities.works · person=Christopher Nolan

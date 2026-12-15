@@ -559,3 +559,9 @@
 {"id": "en-0563", "text": "what's the population density of Singapore?", "lang": "en", "intent": "entities.figure", "slots": {"subject": "Singapore", "property": "density"}}
 {"id": "en-0564", "text": "how densely populated is Malta", "lang": "en", "intent": "entities.figure", "slots": {"subject": "Malta", "property": "density"}}
 {"id": "en-0565", "text": "do you know the density of the Netherlands", "lang": "en", "intent": "entities.figure", "slots": {"subject": "the Netherlands", "property": "density"}, "tags": ["indirect"]}
+{"id": "en-0566", "text": "how many people live in the capital of Peru?", "lang": "en", "intent": "entities.figure", "slots": {"subject": "the capital of Peru", "property": "population"}}
+{"id": "en-0567", "text": "when was the director of Jaws born?", "lang": "en", "intent": "entities.life", "slots": {"subject": "the director of Jaws", "property": "born_on"}}
+{"id": "en-0568", "text": "which continent is the country where Pelé was born in?", "lang": "en", "intent": "entities.place", "slots": {"subject": "the country where Pelé was born", "property": "continent"}, "tags": ["long"]}
+{"id": "en-0569", "text": "what currency does the country of Björk use?", "lang": "en", "intent": "entities.country", "slots": {"subject": "the country of Björk", "property": "currency"}}
+{"id": "en-0570", "text": "where did the author of Hamlet die?", "lang": "en", "intent": "entities.life", "slots": {"subject": "the author of Hamlet", "property": "died_in"}}
+{"id": "en-0571", "text": "what's the elevation of the birthplace of Mozart?", "lang": "en", "intent": "entities.figure", "slots": {"subject": "the birthplace of Mozart", "property": "elevation"}}
