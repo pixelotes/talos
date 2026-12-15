@@ -560,6 +560,54 @@ id = "wd:Q211983"
 kind = "entity"
 es = [{ lemma = "Ashley Olsen", pos = "name", rank = 221 }]
 
+# «El Señor de los Anillos»: the novel and three films of one director,
+# about as popular, and a fourth film of another director far behind
+# (plan v0.9, slice 1b: one answer for all, no "which one?").
+[[concept]]
+id = "wd:Q15228"
+kind = "entity"
+es = [{ lemma = "El Señor de los Anillos", pos = "name", rank = 30 }]
+en = [{ lemma = "The Lord of the Rings", pos = "name", rank = 30 }]
+
+[[concept]]
+id = "wd:Q127367"
+kind = "entity"
+es = [{ lemma = "El Señor de los Anillos: la Comunidad del Anillo", pos = "name", rank = 40 }, { lemma = "El Señor de los Anillos", pos = "alias", rank = 40 }]
+en = [{ lemma = "The Lord of the Rings: The Fellowship of the Ring", pos = "name", rank = 40 }, { lemma = "The Lord of the Rings", pos = "alias", rank = 40 }]
+
+[[concept]]
+id = "wd:Q131074"
+kind = "entity"
+es = [{ lemma = "El Señor de los Anillos: el retorno del Rey", pos = "name", rank = 45 }, { lemma = "El Señor de los Anillos", pos = "alias", rank = 45 }]
+en = [{ lemma = "The Lord of the Rings: The Return of the King", pos = "name", rank = 45 }, { lemma = "The Lord of the Rings", pos = "alias", rank = 45 }]
+
+[[concept]]
+id = "wd:Q164963"
+kind = "entity"
+es = [{ lemma = "El Señor de los Anillos: las dos torres", pos = "name", rank = 52 }, { lemma = "El Señor de los Anillos", pos = "alias", rank = 52 }]
+en = [{ lemma = "The Lord of the Rings: The Two Towers", pos = "name", rank = 52 }, { lemma = "The Lord of the Rings", pos = "alias", rank = 52 }]
+
+[[concept]]
+id = "wd:Q378913"
+kind = "entity"
+es = [{ lemma = "El Señor de los Anillos", pos = "name", rank = 900 }]
+en = [{ lemma = "The Lord of the Rings", pos = "name", rank = 900 }]
+
+[[concept]]
+id = "wd:Q4465"
+kind = "entity"
+es = [{ lemma = "Peter Jackson", pos = "name", rank = 1000000 }]
+
+[[concept]]
+id = "wd:Q315441"
+kind = "entity"
+es = [{ lemma = "Ralph Bakshi", pos = "name", rank = 1000000 }]
+
+[[concept]]
+id = "wd:Q892"
+kind = "entity"
+es = [{ lemma = "J. R. R. Tolkien", pos = "name", rank = 1000000 }]
+
 [relations]
 claims = [
   { id = 1, s = "wd:Q13417189", p = "instance_of", o = "wd:Q11424" },
@@ -673,4 +721,19 @@ claims = [
   { id = 238, s = "wd:Q211983", p = "born_on", literal = "1986-06-13T00:00:00Z" },
   { id = 239, s = "wd:Q29", p = "capital", o = "wd:Q2807" },
   { id = 240, s = "wd:Q29", p = "population", literal = "48619695" },
+  { id = 241, s = "wd:Q15228", p = "instance_of", o = "wd:Q7725634" },
+  { id = 242, s = "wd:Q15228", p = "written_by", o = "wd:Q892" },
+  { id = 243, s = "wd:Q15228", p = "published", literal = "1954-07-29T00:00:00Z" },
+  { id = 244, s = "wd:Q127367", p = "instance_of", o = "wd:Q11424" },
+  { id = 245, s = "wd:Q127367", p = "directed_by", o = "wd:Q4465" },
+  { id = 246, s = "wd:Q127367", p = "published", literal = "2001-12-19T00:00:00Z" },
+  { id = 247, s = "wd:Q131074", p = "instance_of", o = "wd:Q11424" },
+  { id = 248, s = "wd:Q131074", p = "directed_by", o = "wd:Q4465" },
+  { id = 249, s = "wd:Q131074", p = "published", literal = "2003-12-01T00:00:00Z" },
+  { id = 250, s = "wd:Q164963", p = "instance_of", o = "wd:Q11424" },
+  { id = 251, s = "wd:Q164963", p = "directed_by", o = "wd:Q4465" },
+  { id = 252, s = "wd:Q164963", p = "published", literal = "2002-12-05T00:00:00Z" },
+  { id = 253, s = "wd:Q378913", p = "instance_of", o = "wd:Q11424" },
+  { id = 254, s = "wd:Q378913", p = "directed_by", o = "wd:Q315441" },
+  { id = 255, s = "wd:Q378913", p = "published", literal = "1978-11-15T00:00:00Z" },
 ]

@@ -84,6 +84,56 @@ impl Knowledge {
         })
     }
 
+    /// How the pack writes a typed name for each thing it names ("El
+    /// Señor de los Anillos" for "el señor de los anillos"): the lemmas
+    /// whose form is the typed name's, most popular thing first, a name
+    /// before another name; one per thing.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::Knowledge`] when a database cannot be read.
+    pub fn entities_written(&self, text: &str) -> Result<Vec<(ConceptId, String)>, Error> {
+        let form = key(text);
+        if form.is_empty() || self.entities.is_empty() {
+            return Ok(Vec::new());
+        }
+        self.with(|conn| {
+            let mut found: Vec<(i64, bool, String, ConceptId)> = Vec::new();
+            for db in &self.entities {
+                let mut statement = conn
+                    .prepare_cached(&format!(
+                        "SELECT s.concept_id, s.rank, l.lemma, l.pos = 'alias' FROM {s}.form f \
+                         JOIN {s}.lexeme l ON l.id = f.lexeme_id \
+                         JOIN {s}.sense s ON s.lexeme_id = f.lexeme_id \
+                         WHERE f.form = ?1",
+                        s = db.schema
+                    ))
+                    .map_err(|e| sql_error(&e))?;
+                let rows = statement
+                    .query_map(params![form], |row| {
+                        Ok((
+                            row.get::<_, i64>(1)?,
+                            row.get::<_, bool>(3)?,
+                            row.get::<_, String>(2)?,
+                            ConceptId(row.get(0)?),
+                        ))
+                    })
+                    .map_err(|e| sql_error(&e))?;
+                for row in rows {
+                    found.push(row.map_err(|e| sql_error(&e))?);
+                }
+            }
+            found.sort();
+            let mut out: Vec<(ConceptId, String)> = Vec::new();
+            for (_, _, lemma, id) in found {
+                if !out.iter().any(|(c, _)| *c == id) {
+                    out.push((id, lemma));
+                }
+            }
+            Ok(out)
+        })
+    }
+
     /// Names close to a typed one, for "did you mean?" after a miss: every
     /// name of the entities packs within `max` edits (insertions, deletions,
     /// substitutions, swaps of two neighbours) of `text`, as the pack keys

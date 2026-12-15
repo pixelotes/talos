@@ -1,0 +1,51 @@
+# One answer for all (v0.9, docs/spec/entities.md "which one?"): when
+# every work "which one?" would choose among has the same people, the
+# answer names the set and asks nothing; when they differ, it still asks.
+# From the fixture knowledge/test-entities.toml.
+
+Given: pack = knowledge/test-entities.toml
+Given: hint = es
+
+# (a) The same director for every film of the name: answered at once.
+# Bakshi's film of 1978 is far less popular and is not one of them.
+[es] U: ¿quién dirigió El Señor de los Anillos?
+     T: Las películas llamadas «El Señor de los Anillos» de 2001, 2002 y 2003 son de Peter Jackson.
+                                                  → answered · entities.work · work=El Señor de los Anillos
+
+# (b) Different directors: still asked.
+[es] U: ¿quién dirigió Dune?
+     T: ¿Te refieres a «Dune» (2021) o a «Dune» (1984)?
+                                                  → asks · entities.work · work
+
+# (c) A typo: suggested, then answered at once on yes.
+[es] U: quién dirigió El Señor de los Anollos
+     T: No sé quién dirigió «El Señor de los Anollos». ¿Quizá quisiste decir «El Señor de los Anillos»?
+                                                  → asks · entities.work · confirm
+[es] U: sí
+     T: Las películas llamadas «El Señor de los Anillos» de 2001, 2002 y 2003 son de Peter Jackson.
+                                                  → answered · entities.work · confirm=yes work=El Señor de los Anillos
+
+# The novel has no director, so it is not among them; it is what
+# "who wrote" reads.
+[es] U: ¿quién escribió El Señor de los Anillos?
+     T: El Señor de los Anillos (1954) es obra de J. R. R. Tolkien.
+                                                  → answered · entities.work · work=El Señor de los Anillos
+
+Given: hint = en
+
+# (a)
+[en] U: who directed The Lord of the Rings?
+     T: The films called The Lord of the Rings from 2001, 2002 and 2003 were directed by Peter Jackson.
+                                                  → answered · entities.work · work=The Lord of the Rings
+
+# (b)
+[en] U: who directed Dune?
+     T: Do you mean Dune (2021) or Dune (1984)?   → asks · entities.work · work
+
+# (c)
+[en] U: who directed the Lord of the Rongs
+     T: I don't know who directed the Lord of the Rongs. Did you mean The Lord of the Rings?
+                                                  → asks · entities.work · confirm
+[en] U: yes
+     T: The films called The Lord of the Rings from 2001, 2002 and 2003 were directed by Peter Jackson.
+                                                  → answered · entities.work · confirm=yes work=The Lord of the Rings

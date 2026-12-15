@@ -212,6 +212,19 @@ planned. A cold read from an SD card on the board is still to be measured
 - **Comparisons** read one figure of two things; no new data.
 - No schema or pack change.
 
+## Amendment: one answer for all (v0.9, 2026-12-15)
+
+- **"Which one?" is not asked when it would not change the answer.** On
+  0.8.1, «¿quién dirigió El Señor de los Anillos?» asked between two of
+  Peter Jackson's three films. Before asking, every thing within the
+  factor of 10 is answered. If all the answers are the same (the same
+  people, or the same values, compared by id), the answer is given at once
+  and names the set of works.
+- **Only two options remain** when the answers differ. Measured on the
+  pack: *las dos torres* (`wd:Q164963`) holds the name; it was left out by
+  this rule, not by the data.
+- No schema or pack change.
+
 ## Alternatives considered
 
 - **Query Wikidata at run time** (like `wikipedia`). Always fresh, no disk;

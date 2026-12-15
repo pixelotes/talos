@@ -111,6 +111,9 @@ const REPLIES: &[&str] = &[
     "p_years_one",
     "p_years_about",
     "p_about",
+    "director_same",
+    "author_same",
+    "p_from_years",
 ];
 
 impl Skill for Entities {
@@ -650,6 +653,9 @@ mod imp {
             Ok(false)
         };
         let found = candidates(k, title, &has)?;
+        if let Some(same) = same_people(cx, k, lang, title, &found, wanted)? {
+            return Ok(same);
+        }
         if let Some(ask) = which_one(cx, k, lang, "work", &found, offer.property.as_ref())? {
             return Ok(ask);
         }
@@ -1170,7 +1176,9 @@ mod imp {
             Ok(false)
         };
         let found = candidates(k, subject, &has)?;
-        if let Some(ask) = which_one(cx, k, lang, "subject", &found, offer.property.as_ref())? {
+        if !same_fact(k, &found, wanted)?
+            && let Some(ask) = which_one(cx, k, lang, "subject", &found, offer.property.as_ref())?
+        {
             return Ok(ask);
         }
         for (_, thing) in &found {
@@ -1239,6 +1247,182 @@ mod imp {
             }
         }
         Ok(Vec::new())
+    }
+
+    /// The things "which one?" would choose among: every one within
+    /// [`SECOND`] of the most popular, in the order found.
+    fn rivals(found: &[(i64, ConceptId)]) -> Vec<&ConceptId> {
+        let Some((first, _)) = found.first() else {
+            return Vec::new();
+        };
+        found
+            .iter()
+            .filter(|(rank, _)| *rank < (first + 1) * SECOND)
+            .map(|(_, thing)| thing)
+            .collect()
+    }
+
+    /// What a work answers to "who directed / wrote it?": whether by its
+    /// author, and its people sorted by id, from the first of `wanted` it
+    /// has.
+    fn people_of(
+        k: &Knowledge,
+        thing: &ConceptId,
+        wanted: &[bool],
+    ) -> Result<Option<(bool, Vec<ConceptId>)>, Error> {
+        for &author in wanted {
+            let predicate = if author { "written_by" } else { "directed_by" };
+            let mut people = k.entity_objects(thing, predicate)?;
+            if !people.is_empty() {
+                people.sort();
+                return Ok(Some((author, people)));
+            }
+        }
+        Ok(None)
+    }
+
+    /// One answer for all (v0.9): when every work "which one?" would
+    /// choose among has the same people, the answer names the set («Las
+    /// películas llamadas «X» de 2001, 2002 y 2003 son de Y»), with no
+    /// question. `None` when there is one work, or the people differ.
+    fn same_people(
+        cx: &mut Context<'_>,
+        k: &Knowledge,
+        lang: Lang,
+        title: &str,
+        found: &[(i64, ConceptId)],
+        wanted: &[bool],
+    ) -> Result<Option<SkillResult>, Error> {
+        let works = rivals(found);
+        if works.len() < 2 {
+            return Ok(None);
+        }
+        let mut answer: Option<(bool, Vec<ConceptId>)> = None;
+        for work in &works {
+            let Some(this) = people_of(k, work, wanted)? else {
+                return Ok(None);
+            };
+            match &answer {
+                Some(first) if *first != this => return Ok(None),
+                Some(_) => {}
+                None => answer = Some(this),
+            }
+        }
+        let Some((author, ids)) = answer else {
+            return Ok(None);
+        };
+        // The people in the order the most popular work gives them.
+        let ordered = {
+            let predicate = if author { "written_by" } else { "directed_by" };
+            k.entity_objects(works[0], predicate)?
+        };
+        let people = names(k, &ordered, lang)?;
+        if people.is_empty() {
+            return Ok(None);
+        }
+        let mut years: Vec<i64> = Vec::new();
+        for work in &works {
+            if let Some(year) = k
+                .entity_literals(work, "published")?
+                .first()
+                .and_then(|d| year_of(d))
+                .and_then(|y| y.parse().ok())
+            {
+                years.push(year);
+            }
+        }
+        years.sort_unstable();
+        years.dedup();
+        let and = piece(cx, SKILL, lang, "word_and", &[]);
+        let years: Vec<String> = years.iter().map(ToString::to_string).collect();
+        let years = if years.is_empty() {
+            String::new()
+        } else {
+            piece(cx, SKILL, lang, "p_from_years", &[("years", &join(&years, &and))])
+        };
+        // The name as the pack writes it ("The Lord of the Rings"), else as
+        // typed.
+        let mut work = title.trim().to_owned();
+        'readings: for reading in readings(title) {
+            for (thing, name) in k.entities_written(&reading)? {
+                if works.contains(&&thing) {
+                    work = name;
+                    break 'readings;
+                }
+            }
+        }
+        cx.report("work", Value::Text(work.clone()));
+        if let ([one], [name]) = (ids.as_slice(), people.as_slice()) {
+            cx.remember_entity(talos_core::Entity {
+                concept: one.as_str().to_owned(),
+                name: name.clone(),
+                intent: "entities.work".to_owned(),
+                property: None,
+            });
+        }
+        Ok(Some(SkillResult::Answer(
+            Message::new(if author { "author_same" } else { "director_same" })
+                .var("work", work)
+                .var("years", years)
+                .var("people", join(&people, &and)),
+        )))
+    }
+
+    /// Whether every thing "which one?" would choose among gives the same
+    /// answer to the first of `wanted` it has (v0.9): then the most
+    /// popular answers, with no question. Compared by the pack's ids and
+    /// values, never by names.
+    fn same_fact(k: &Knowledge, found: &[(i64, ConceptId)], wanted: &[&Property]) -> Result<bool, Error> {
+        let things = rivals(found);
+        if things.len() < 2 {
+            return Ok(false);
+        }
+        let mut first: Option<(&str, Vec<String>)> = None;
+        for thing in things {
+            let mut key = None;
+            for property in wanted {
+                if holds(k, thing, property)? {
+                    key = Some((property.name, fact_key(k, thing, property)?));
+                    break;
+                }
+            }
+            let Some(key) = key else {
+                return Ok(false);
+            };
+            match &first {
+                Some(f) if *f != key => return Ok(false),
+                Some(_) => {}
+                None => first = Some(key),
+            }
+        }
+        Ok(true)
+    }
+
+    /// What a thing's answer to a property is made of: its objects' ids,
+    /// or the values the answer reads (both dates for an age, population
+    /// and area for a density), sorted.
+    fn fact_key(k: &Knowledge, thing: &ConceptId, property: &Property) -> Result<Vec<String>, Error> {
+        let predicates: &[&str] = match property.shape {
+            Shape::Items => {
+                let mut ids: Vec<String> = k
+                    .entity_objects(thing, property.predicate)?
+                    .into_iter()
+                    .map(|c| c.as_str().to_owned())
+                    .collect();
+                ids.sort();
+                return Ok(ids);
+            }
+            Shape::Age => &["born_on", "died_on", "published"],
+            Shape::Density => &["population", "area"],
+            _ => std::slice::from_ref(&property.predicate),
+        };
+        let mut values = Vec::new();
+        for predicate in predicates {
+            let mut these = k.entity_literals(thing, predicate)?;
+            these.sort();
+            values.push(format!("{predicate}={}", these.join("|")));
+        }
+        Ok(values)
     }
 
     /// What tells a thing from another of its name: a work's year, a

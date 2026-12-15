@@ -41,6 +41,17 @@ element of a symbol…) and `entities.compare` (one figure of two things).
   The chosen thing is answered as if named alone. `entities.work` and the
   facts ask; `entities.works`, inverse questions and comparisons take the
   most popular (ADR 0019, amendment of v0.8).
+- **One answer for all, no question** (v0.9). When every thing that
+  "which one?" would choose among gives the same answer to what was asked,
+  Talos answers instead of asking. "Every thing" means all those within the
+  factor of 10, not only the two it would offer. For a work, the reply names
+  the set: «Las películas llamadas «El Señor de los Anillos» de 2001,
+  2002 y 2003 son de Peter Jackson.» / "The films called The Lord of the
+  Rings from 2001, 2002 and 2003 were directed by Peter Jackson." For a
+  fact, it answers as for the most popular (the same value either way).
+  Answers are compared by the things and values the pack holds, not by
+  their names. When they differ, Talos asks as above, between the first
+  two.
 - **Unknown, said.** A name the pack does not hold, or holds only as
   something without what was asked, gets «No sé quién dirigió «X».» /
   "I don't know who wrote X." (unhandled, intent kept); nothing is
