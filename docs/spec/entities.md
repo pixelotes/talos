@@ -123,7 +123,9 @@ language's when it has none), its year when known, and the people:
 - «¿quién es / fue / era X?», "who is / was X" → `wikipedia.about`, always,
   even when X is in the pack (a director, an author, a character): this
   skill answers only questions that name what they ask for (director,
-  author, and later birth, capital…), never "who is".
+  author, and later birth, capital…), never "who is". From v0.9 the
+  pack answers "who is" only through `wikipedia`, when Wikipedia cannot
+  (below, "Without Wikipedia").
 - «¿de qué trata X?», plots, casts, ratings: not held; unhandled.
 - «¿qué películas dirigió X?» (the inverse): `entities.works`, below.
 - A title the pack does not hold: said to be unknown (see above), never
@@ -398,6 +400,53 @@ miedo?», «¿quién es mayor, tú o yo?».
 
 **Does not** — compare more than two, say by how much, or read heights of
 people or buildings.
+
+## Without Wikipedia (v0.9)
+
+«¿quién es / fue X?», «háblame de X», "who was X?", "tell me about X"
+stay `wikipedia.about`. When Wikipedia cannot answer and the pack holds
+X, the reply is a record of what the pack holds about X, put together
+from a template. This covers three cases: no network allowed (`talos`
+without `--net`), Wikipedia unreachable, or no article in either
+language. Otherwise the reply is `wikipedia`'s own (no network, could
+not reach it, not found). The reply carries the fallback `entities`.
+
+- **Which thing**: the most popular one the name names, as for any
+  entities question. No "which one?" is asked: the record says what it is.
+- **What it is** comes from the facts the thing has, since the pack holds
+  no reliable class:
+  - a **person** (a date of birth or an occupation): their place and date
+    of birth (and of death), at most three occupations, nationalities;
+  - a **work** (a director or an author): film or work, its year, its
+    people;
+  - an **element** (a symbol): symbol and atomic number;
+  - a **language** (speakers): speakers;
+  - a **country** (a capital and a currency): continent, capital,
+    population;
+  - a **river** (a mouth or a length): country, length, mouth;
+  - any other **place** (a country or a place it is in): where it is,
+    population.
+- **No sentence that needs gender.** The pack has no gender and no
+  demonyms. The record lists facts as labels («Ocupación: pintor.
+  Nacionalidad: México.»), as `entities.life` already does, and never says
+  «es un pintor mexicano».
+- Figures that change carry the snapshot's year, as elsewhere. The record
+  ends «Según Wikidata.» / "From Wikidata."
+- The thing described is remembered for follow-ups («¿cuándo murió?»).
+- **«¿y quién es?», «¿quién es él / ella?»**, "who is he / she?", with no
+  name: about the person or thing the last answer named, if recent (the
+  follow-ups' memory, below). Wikipedia is looked up with its name when
+  it can be; otherwise this record. With nothing remembered, the subject
+  is asked for (no name) or declined (a pronoun), as before.
+
+```text
+[es] U: ¿quién fue Frida Kahlo?        (sin red)
+     T: Frida Kahlo (Coyoacán, 6 de julio de 1907 – Coyoacán, 13 de julio de 1954).
+        Ocupación: pintor. Nacionalidad: México. Según Wikidata.
+[en] U: tell me about Australia        (no network)
+     T: Australia. Country in Oceania. Capital: Canberra. Population 27,614,411 (2026).
+        From Wikidata.
+```
 
 ## Follow-ups (v0.8)
 

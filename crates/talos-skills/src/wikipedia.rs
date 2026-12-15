@@ -37,6 +37,7 @@ const REPLIES: &[&str] = &[
     "p_article",
     "p_other_language",
     "word_or",
+    "from_pack",
 ];
 
 /// How many matches a search brings, and how many are offered as options.
@@ -53,6 +54,11 @@ const POINTERS: &[&str] = &[
     "ella", "ellos", "ellas", "you", "yourself", "me", "myself", "us", "that", "this", "it",
     "him", "her", "them", "talos",
 ];
+
+/// A subject that is only a person pointed at («¿quién es ella?», "who is
+/// he?"): the thing the last answer named, if recent; else declined
+/// (match form).
+const PEOPLE: &[&str] = &["el", "ella", "he", "she", "him", "her"];
 
 /// First words of what is not a subject: something of the speakers', or
 /// a comparison asking for an opinion (match form).
@@ -286,25 +292,54 @@ fn names(title: &str) -> Vec<String> {
     names
 }
 
+/// The thing the last answer named, if recent, a person first ("who"
+/// asks about one: the director, not the film): its name and concept.
+fn last_named(cx: &Context<'_>) -> Option<(String, String)> {
+    let things = cx.conversation().last_entities();
+    things
+        .iter()
+        .find(|e| crate::entities::is_person(cx, &e.concept))
+        .or_else(|| things.first())
+        .map(|e| (e.name.clone(), e.concept.clone()))
+}
+
 fn about(cx: &mut Context<'_>, call: &Call<'_>) -> SkillResult {
     let lang = call.lang;
-    let Some(subject) = text(call.slots, "subject")
-        .map(unquote)
-        .filter(|s| !s.is_empty())
-    else {
-        if cx.guessed() {
-            return SkillResult::Decline;
+    // «¿y quién es?», "who is she?": the thing the last answer named
+    // (docs/spec/entities.md, "Without Wikipedia").
+    let mut known: Option<String> = None;
+    let typed = text(call.slots, "subject").map(unquote).filter(|s| !s.is_empty());
+    let pointed = typed
+        .as_deref()
+        .is_some_and(|s| PEOPLE.contains(&talos_core::user::Correction::key(s).as_str()));
+    let subject = match typed {
+        Some(_) | None if cx.guessed() && pointed => return SkillResult::Decline,
+        Some(s) if !pointed => s,
+        _ => {
+            let remembered = if cx.guessed() { None } else { last_named(cx) };
+            match (remembered, pointed) {
+                (Some((name, concept)), _) => {
+                    known = Some(concept);
+                    name
+                }
+                (None, true) => return SkillResult::Decline,
+                (None, false) => {
+                    if cx.guessed() {
+                        return SkillResult::Decline;
+                    }
+                    return SkillResult::Ask(
+                        Expectation::slot("subject"),
+                        Message::new("ask_subject"),
+                    );
+                }
+            }
         }
-        return SkillResult::Ask(
-            Expectation::slot("subject"),
-            Message::new("ask_subject"),
-        );
     };
     // "Quién es tu cantante favorito", "who is the best footballer": about
     // the speakers, something pointed at, or an opinion; no article's.
     let key = talos_core::user::Correction::key(bare(&subject));
     let first = key.split(' ').next().unwrap_or_default();
-    if POINTERS.contains(&first) || NOT_SUBJECTS.contains(&first) {
+    if known.is_none() && (POINTERS.contains(&first) || NOT_SUBJECTS.contains(&first)) {
         return SkillResult::Decline;
     }
     // The title chosen comes back through the slot's reader, which trims
@@ -325,6 +360,18 @@ fn about(cx: &mut Context<'_>, call: &Call<'_>) -> SkillResult {
             cx.mark_fallback(Fallback::OTHER_LANGUAGE);
             lines.push(piece(cx, SKILL, lang, "p_other_language", &[]));
             found = other;
+        }
+    }
+    // Wikipedia cannot answer: what the entities pack holds, when it holds
+    // the subject (docs/spec/entities.md, "Without Wikipedia").
+    if matches!(found, Found::Off | Found::Failed | Found::Nothing) && article.is_none() {
+        let record = match &known {
+            Some(concept) => crate::entities::record_of(cx, lang, concept),
+            None => crate::entities::record_named(cx, lang, &subject),
+        };
+        if let Some(record) = record {
+            cx.mark_fallback(Fallback::ENTITIES);
+            return SkillResult::Answer(Message::new("from_pack").var("text", record));
         }
     }
     match found {

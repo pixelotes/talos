@@ -202,6 +202,13 @@ kind = "entity"
 es = [{ lemma = "Christopher Nolan", pos = "name", rank = 1000000 }]
 en = [{ lemma = "Christopher Nolan", pos = "name", rank = 1000000 }]
 
+# A person's record (v0.9): a date of birth and an occupation.
+[[concept]]
+id = "wd:Q2526255"
+kind = "entity"
+es = [{ lemma = "director de cine", pos = "name", rank = 1000000 }]
+en = [{ lemma = "film director", pos = "name", rank = 1000000 }]
+
 [[concept]]
 id = "wd:Q9545711"
 kind = "entity"
@@ -736,4 +743,6 @@ claims = [
   { id = 253, s = "wd:Q378913", p = "instance_of", o = "wd:Q11424" },
   { id = 254, s = "wd:Q378913", p = "directed_by", o = "wd:Q315441" },
   { id = 255, s = "wd:Q378913", p = "published", literal = "1978-11-15T00:00:00Z" },
+  { id = 256, s = "wd:Q25191", p = "born_on", literal = "1970-07-30T00:00:00Z" },
+  { id = 257, s = "wd:Q25191", p = "occupation", o = "wd:Q2526255" },
 ]
