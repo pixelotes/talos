@@ -102,6 +102,15 @@ const REPLIES: &[&str] = &[
     "p_length",
     "p_elevation",
     "p_born",
+    "density",
+    "age_alive",
+    "age_dead",
+    "age_work",
+    "age_work_new",
+    "p_years",
+    "p_years_one",
+    "p_years_about",
+    "p_about",
 ];
 
 impl Skill for Entities {
@@ -359,6 +368,17 @@ fn fact(cx: &mut Context<'_>, call: &Call<'_>) -> SkillResult {
         return imp::answer_fact_of(cx, call.lang, &thing, &wanted)
             .unwrap_or_else(|e| SkillResult::Fail(talos_core::SkillError(e.to_string())));
     }
+    // An age or a density of a name the pack does not hold («¿cuántos años
+    // tiene tu madre?») is not this skill's: declined, not "unknown".
+    // Without a pack nothing can be told apart: the reply says so.
+    if confirmed.is_none()
+        && !wanted.is_empty()
+        && wanted.iter().all(|p| matches!(p.name, "age" | "density"))
+        && imp::has_pack(cx)
+        && !imp::held(cx, &subject)
+    {
+        return SkillResult::Decline;
+    }
     let offer = imp::Offer {
         allowed: confirmed.is_none(),
         property: call.slots.get("property").cloned(),
@@ -510,6 +530,11 @@ mod imp {
         Elevation,
         /// As written (a symbol, an atomic number).
         Text,
+        /// Computed (v0.9): a person's age from their dates, or the years
+        /// since a work came out.
+        Age,
+        /// Computed (v0.9): the population over the area, per km².
+        Density,
     }
 
     /// One property the skill answers.
@@ -555,12 +580,14 @@ mod imp {
         prop("elevation", "entities.figure", "elevation", Shape::Elevation, true),
         prop("length", "entities.figure", "length", Shape::Length, false),
         prop("speakers", "entities.figure", "speakers", Shape::Count, false),
+        prop("density", "entities.figure", "population", Shape::Density, true),
         prop("born_on", "entities.life", "born_on", Shape::Date, false),
         prop("born_in", "entities.life", "born_in", Shape::Items, false),
         prop("died_on", "entities.life", "died_on", Shape::Date, false),
         prop("died_in", "entities.life", "died_in", Shape::Items, false),
         prop("nationality", "entities.life", "nationality", Shape::Items, false),
         prop("occupation", "entities.life", "occupation", Shape::Items, false),
+        prop("age", "entities.life", "born_on", Shape::Age, false),
         prop("currency", "entities.country", "currency", Shape::Items, false),
         prop("official_language", "entities.country", "official_language", Shape::Items, false),
         prop("symbol", "entities.element", "symbol", Shape::Text, false),
@@ -642,6 +669,11 @@ mod imp {
             _ => "unknown_work",
         };
         suggest(cx, k, lang, title, "work", id, offer, has)
+    }
+
+    /// Whether an entities pack is attached.
+    pub(super) fn has_pack(cx: &Context<'_>) -> bool {
+        store(cx).is_some()
     }
 
     /// Whether the pack holds a thing by this name, in any reading.
@@ -1148,15 +1180,25 @@ mod imp {
                 }
             }
         }
+        // Held, with what was asked, but nothing to answer from it (an age
+        // past [`OLDEST`]): unknown, with no other name offered.
+        if let Some((_, thing)) = found.first() {
+            let name = k.entity_name(thing, lang)?.unwrap_or_else(|| subject.to_owned());
+            return Ok(SkillResult::Unable(Message::new("unknown_fact").var("subject", name)));
+        }
         suggest(cx, k, lang, subject, "subject", "unknown_fact", offer, has)
     }
 
     /// Whether a thing has a property, as an object or as a value.
     fn holds(k: &Knowledge, thing: &ConceptId, property: &Property) -> Result<bool, Error> {
-        Ok(if property.shape == Shape::Items {
-            !k.entity_objects(thing, property.predicate)?.is_empty()
-        } else {
-            !k.entity_literals(thing, property.predicate)?.is_empty()
+        let literal = |predicate: &str| -> Result<bool, Error> {
+            Ok(!k.entity_literals(thing, predicate)?.is_empty())
+        };
+        Ok(match property.shape {
+            Shape::Items => !k.entity_objects(thing, property.predicate)?.is_empty(),
+            Shape::Age => literal("born_on")? || literal("published")?,
+            Shape::Density => literal("population")? && literal("area")?,
+            _ => literal(property.predicate)?,
         })
     }
 
@@ -1426,7 +1468,14 @@ mod imp {
         property: &Property,
     ) -> Result<Option<SkillResult>, Error> {
         let mut answered: Option<(ConceptId, String)> = None;
-        let (value, many) = if property.shape == Shape::Items {
+        let mut computed: Option<(&'static str, Vec<(&'static str, String)>)> = None;
+        let (value, many) = if matches!(property.shape, Shape::Age | Shape::Density) {
+            let Some((id, value, vars)) = derived(cx, k, lang, thing, property.shape)? else {
+                return Ok(None);
+            };
+            computed = Some((id, vars));
+            (value, false)
+        } else if property.shape == Shape::Items {
             let things = k.entity_objects(thing, property.predicate)?;
             let found = names(k, &things, lang)?;
             // The one thing answered (the capital, the birthplace), for a
@@ -1485,12 +1534,13 @@ mod imp {
         let year: String = k
             .entities_version()
             .map_or_default(|v| v.chars().take(4).collect());
-        let id: &'static str = match (property.name, many) {
+        let (computed_id, extra) = computed.unzip();
+        let id: &'static str = computed_id.unwrap_or(match (property.name, many) {
             ("capital", true) => "capital_many",
             ("currency", true) => "currency_many",
             ("official_language", true) => "official_language_many",
             (name, _) => name,
-        };
+        });
         // A river's name takes an article in Spanish even as a proper name
         // ("el Nilo"), which the questions about rivers need.
         let river = matches!(property.name, "length" | "mouth");
@@ -1503,9 +1553,32 @@ mod imp {
         };
         let of_subject = of(&subject, lang);
         cx.report("subject", Value::Text(name.clone()));
+        remember_fact(cx, thing, &name, property, answered);
+        let mut message = Message::new(id)
+            .var("subject", subject.clone())
+            .var("Subject", capitalise(&subject))
+            .var("of_subject", of_subject)
+            .var("where", place)
+            .var("value", value)
+            .var("year", year);
+        for (name, value) in extra.unwrap_or_default() {
+            message = message.var(name, value);
+        }
+        Ok(Some(SkillResult::Answer(message)))
+    }
+
+    /// Remembers, for follow-ups, the thing a fact was about, then the
+    /// one thing it answered (the capital, the birthplace).
+    fn remember_fact(
+        cx: &mut Context<'_>,
+        thing: &ConceptId,
+        name: &str,
+        property: &Property,
+        answered: Option<(ConceptId, String)>,
+    ) {
         cx.remember_entity(talos_core::Entity {
             concept: thing.as_str().to_owned(),
-            name: name.clone(),
+            name: name.to_owned(),
             intent: property.intent.to_owned(),
             property: Some(property.name.to_owned()),
         });
@@ -1517,15 +1590,148 @@ mod imp {
                 property: None,
             });
         }
-        Ok(Some(SkillResult::Answer(
-            Message::new(id)
-                .var("subject", subject.clone())
-                .var("Subject", capitalise(&subject))
-                .var("of_subject", of_subject)
-                .var("where", place)
-                .var("value", value)
-                .var("year", year),
-        )))
+    }
+
+    /// The oldest age a person with no death recorded is taken to be;
+    /// beyond it, Wikidata lacks the date (docs/spec/entities.md, age).
+    const OLDEST: i64 = 120;
+
+    /// A value computed from others (v0.9): the reply's id, its `value`
+    /// and the variables only it reads. `None` when the thing lacks what
+    /// the computation needs, or the result makes no sense.
+    #[allow(clippy::type_complexity)]
+    fn derived(
+        cx: &Context<'_>,
+        k: &Knowledge,
+        lang: Lang,
+        thing: &ConceptId,
+        shape: Shape,
+    ) -> Result<Option<(&'static str, String, Vec<(&'static str, String)>)>, Error> {
+        let first = |predicate: &str| -> Result<Option<String>, Error> {
+            Ok(k.entity_literals(thing, predicate)?.into_iter().next())
+        };
+        if shape == Shape::Density {
+            let (Some(people), Some(area)) = (first("population")?, first("area")?) else {
+                return Ok(None);
+            };
+            let (Ok(people), Ok(m2)) = (people.parse::<f64>(), area.parse::<f64>()) else {
+                return Ok(None);
+            };
+            let km2 = m2 / 1e6;
+            if km2 <= 0.0 || people < 0.0 {
+                return Ok(None);
+            }
+            let density = people / km2;
+            return Ok(Some(("density", grouped(density, usize::from(density < 10.0), lang), Vec::new())));
+        }
+        let now = cx.now().date_or_utc();
+        let today = Day {
+            ymd: (i64::from(now.year()), i64::from(now.month()), i64::from(now.day())),
+            exact: true,
+        };
+        if let Some(born) = first("born_on")? {
+            let (Some(from), Some(born_text)) = (Day::read(&born), when(cx, &born, lang)) else {
+                return Ok(None);
+            };
+            if let Some(died) = first("died_on")? {
+                let (Some(to), Some(died_text)) = (Day::read(&died), when(cx, &died, lang)) else {
+                    return Ok(None);
+                };
+                let (n, exact) = from.years_to(to);
+                if n < 0 {
+                    return Ok(None);
+                }
+                let about = if exact { String::new() } else { piece(cx, SKILL, lang, "p_about", &[]) };
+                return Ok(Some((
+                    "age_dead",
+                    born_text,
+                    vec![
+                        ("died", died_text),
+                        ("n", n.to_string()),
+                        ("about", about),
+                    ],
+                )));
+            }
+            let (n, exact) = from.years_to(today);
+            if !(0..=OLDEST).contains(&n) {
+                return Ok(None);
+            }
+            return Ok(Some((
+                "age_alive",
+                born_text,
+                vec![("years", years(cx, lang, n, exact))],
+            )));
+        }
+        let Some(published) = first("published")? else {
+            return Ok(None);
+        };
+        let (Some(from), Some(text)) = (Day::read(&published), when(cx, &published, lang)) else {
+            return Ok(None);
+        };
+        // A date is followed by more of the sentence («salió en 399 a. C.,
+        // hace…»), except where it ends it.
+        let (n, exact) = from.years_to(today);
+        Ok(Some(match n {
+            ..0 => return Ok(None),
+            0 => ("age_work_new", text.trim_end_matches('.').to_owned(), Vec::new()),
+            _ => ("age_work", text, vec![("years", years(cx, lang, n, exact))]),
+        }))
+    }
+
+    /// A count of years as the reply writes it: «13 años», «un año»,
+    /// «unos 13 años» when a date was a year alone.
+    fn years(cx: &Context<'_>, lang: Lang, n: i64, exact: bool) -> String {
+        let n_text = n.to_string();
+        let id = match (exact, n) {
+            (false, _) => "p_years_about",
+            (true, 1) => "p_years_one",
+            _ => "p_years",
+        };
+        piece(cx, SKILL, lang, id, &[("n", &n_text)])
+    }
+
+    /// A date as a reply writes it ([`date`]), or a bare year («2014»).
+    fn when(cx: &Context<'_>, raw: &str, lang: Lang) -> Option<String> {
+        date(cx, raw, lang).or_else(|| {
+            let year = year_of(raw)?;
+            Some(piece(cx, SKILL, lang, "p_year_only", &[("year", &year)]))
+        })
+    }
+
+    /// A day as Wikidata stores it, the year numbered as astronomers do;
+    /// `exact` unless it is a year alone (1 January, or no month).
+    #[derive(Debug, Clone, Copy)]
+    struct Day {
+        ymd: (i64, i64, i64),
+        exact: bool,
+    }
+
+    impl Day {
+        fn read(raw: &str) -> Option<Self> {
+            let (minus, rest) = raw.strip_prefix('-').map_or((false, raw), |r| (true, r));
+            let mut parts = rest.get(..rest.len().min(10))?.split('-');
+            let year: i64 = parts.next()?.parse().ok()?;
+            let year = if minus { -year } else { year };
+            let month: i64 = parts.next().and_then(|m| m.parse().ok()).unwrap_or(1);
+            let day: i64 = parts.next().and_then(|d| d.parse().ok()).unwrap_or(1);
+            Some(Self {
+                ymd: (year, month, day),
+                exact: (month, day) != (1, 1),
+            })
+        }
+
+        /// Whole years from this day to `later`, and whether that is
+        /// exact (both days known).
+        fn years_to(self, later: Self) -> (i64, bool) {
+            let (y0, m0, d0) = self.ymd;
+            let (y1, m1, d1) = later.ymd;
+            let exact = self.exact && later.exact;
+            let mut n = y1 - y0;
+            if exact && (m1, d1) < (m0, d0) {
+                n -= 1;
+            }
+            (n, exact)
+        }
     }
 
     /// One inverse question: the things whose `predicate` points at the
@@ -2003,7 +2209,7 @@ mod imp {
             }),
             Shape::Elevation => number().map(|m| grouped(m, 0, lang)),
             Shape::Date => date(cx, raw, lang),
-            Shape::Items => None,
+            Shape::Items | Shape::Age | Shape::Density => None,
         }
     }
 

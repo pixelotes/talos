@@ -551,3 +551,11 @@
 {"id": "es-0555", "text": "convierte 300 coronas suecas a euros", "lang": "es", "intent": "calc.convert", "slots": {"amount": "300", "from": "SEK", "to": "EUR"}}
 {"id": "es-0556", "text": "cambia 60 euros a francos suizos", "lang": "es", "intent": "calc.convert", "slots": {"amount": "60", "from": "EUR", "to": "CHF"}}
 {"id": "es-0557", "text": "1500 pesos mexicanos en euros", "lang": "es", "intent": "calc.convert", "slots": {"amount": "1500", "from": "MXN", "to": "EUR"}, "tags": ["short"]}
+{"id": "es-0558", "text": "¿cuántos años tiene Rafa Nadal?", "lang": "es", "intent": "entities.life", "slots": {"subject": "Rafa Nadal", "property": "age"}}
+{"id": "es-0559", "text": "¿qué edad tenía Lorca cuando lo mataron?", "lang": "es", "intent": "entities.life", "slots": {"subject": "Lorca", "property": "age"}, "tags": ["long"]}
+{"id": "es-0560", "text": "a qué edad murió Mozart", "lang": "es", "intent": "entities.life", "slots": {"subject": "Mozart", "property": "age"}}
+{"id": "es-0561", "text": "¿hace cuánto se estrenó Titanic?", "lang": "es", "intent": "entities.life", "slots": {"subject": "Titanic", "property": "age"}}
+{"id": "es-0562", "text": "oye, ¿cuántos años hace que se publicó La Regenta?", "lang": "es", "intent": "entities.life", "slots": {"subject": "La Regenta", "property": "age"}, "tags": ["informal"]}
+{"id": "es-0563", "text": "¿qué densidad de población tiene Holanda?", "lang": "es", "intent": "entities.figure", "slots": {"subject": "Holanda", "property": "density"}}
+{"id": "es-0564", "text": "densidad de Mónaco", "lang": "es", "intent": "entities.figure", "slots": {"subject": "Mónaco", "property": "density"}, "tags": ["short"]}
+{"id": "es-0565", "text": "¿me dices cuál es la densidad de población de Bangladés?", "lang": "es", "intent": "entities.figure", "slots": {"subject": "Bangladés", "property": "density"}, "tags": ["indirect"]}

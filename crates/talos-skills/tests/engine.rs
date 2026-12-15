@@ -488,6 +488,7 @@ fn doubtful_bye(e: &Engine) -> &'static str {
         "time for me to say farewell, friend",
         "i bid you farewell for today",
         "farewell, dear friend",
+        "farewell my good friend",
     ];
     GOODBYES
         .iter()
