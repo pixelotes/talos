@@ -1961,6 +1961,19 @@ en = ["All right, then I don't know."]
 
 # "Which one?" when two things of a name are about as popular
 # (docs/spec/entities.md): each by its name and what tells it apart.
+# One answer for all the works of a name (v0.9): no "which one?".
+[reply.director_same]
+es = ["Las películas llamadas «{work}»{years} son de {people}."]
+en = ["The films called {work}{years} were directed by {people}."]
+
+[reply.author_same]
+es = ["Las obras llamadas «{work}»{years} son de {people}."]
+en = ["The works called {work}{years} were written by {people}."]
+
+[reply.p_from_years]
+es = [" de {years}"]
+en = [" from {years}"]
+
 [reply.which_one]
 es = ["¿Te refieres a {a} o a {b}?"]
 en = ["Do you mean {a} or {b}?"]
