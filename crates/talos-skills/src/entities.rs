@@ -114,6 +114,21 @@ const REPLIES: &[&str] = &[
     "director_same",
     "author_same",
     "p_from_years",
+    "d_occupation",
+    "d_nationality",
+    "d_film",
+    "d_work",
+    "d_element",
+    "d_language",
+    "d_country",
+    "d_country_bare",
+    "d_capital",
+    "d_population",
+    "d_river",
+    "d_river_bare",
+    "d_length",
+    "d_mouth",
+    "d_place",
 ];
 
 impl Skill for Entities {
@@ -497,6 +512,46 @@ fn compare(cx: &mut Context<'_>, call: &Call<'_>) -> SkillResult {
 pub(crate) fn remember_named(cx: &mut Context<'_>, lang: talos_core::Lang, item: Option<&str>, text: &str) {
     // A miss or an unreadable pack loses only the follow-up.
     let _ = imp::remember_named(cx, lang, item, text);
+}
+
+/// What the entities pack holds about the thing a name names, as a record
+/// for `wikipedia` when Wikipedia cannot answer (docs/spec/entities.md,
+/// "Without Wikipedia"); `None` when the pack is missing or holds nothing
+/// to say. The thing is remembered for follow-ups.
+#[cfg(feature = "knowledge")]
+pub(crate) fn record_named(cx: &mut Context<'_>, lang: talos_core::Lang, name: &str) -> Option<String> {
+    imp::record_named(cx, lang, name).ok().flatten()
+}
+
+/// [`record_named`] for a thing already known by its concept (the one the
+/// last answer named).
+#[cfg(feature = "knowledge")]
+pub(crate) fn record_of(cx: &mut Context<'_>, lang: talos_core::Lang, concept: &str) -> Option<String> {
+    imp::record_of(cx, lang, &imp::ConceptId::new(concept.to_owned()))
+        .ok()
+        .flatten()
+}
+
+/// Whether a thing of the pack is a person (it has a date of birth or an
+/// occupation): what «¿y quién es?» prefers among the things last named.
+#[cfg(feature = "knowledge")]
+pub(crate) fn is_person(cx: &Context<'_>, concept: &str) -> bool {
+    imp::is_person(cx, &imp::ConceptId::new(concept.to_owned()))
+}
+
+#[cfg(not(feature = "knowledge"))]
+pub(crate) fn is_person(_cx: &Context<'_>, _concept: &str) -> bool {
+    false
+}
+
+#[cfg(not(feature = "knowledge"))]
+pub(crate) fn record_named(_cx: &mut Context<'_>, _lang: talos_core::Lang, _name: &str) -> Option<String> {
+    None
+}
+
+#[cfg(not(feature = "knowledge"))]
+pub(crate) fn record_of(_cx: &mut Context<'_>, _lang: talos_core::Lang, _concept: &str) -> Option<String> {
+    None
 }
 
 #[cfg(not(feature = "knowledge"))]
@@ -1773,6 +1828,186 @@ mod imp {
                 intent: property.intent.to_owned(),
                 property: None,
             });
+        }
+    }
+
+    /// Whether a thing has a date of birth or an occupation.
+    pub(super) fn is_person(cx: &Context<'_>, thing: &ConceptId) -> bool {
+        store(cx).is_some_and(|k| {
+            k.entity_literals(thing, "born_on").is_ok_and(|v| !v.is_empty())
+                || k.entity_objects(thing, "occupation").is_ok_and(|v| !v.is_empty())
+        })
+    }
+
+    /// The record of the most popular thing a name names (any reading).
+    pub(super) fn record_named(cx: &mut Context<'_>, lang: Lang, name: &str) -> Result<Option<String>, Error> {
+        let Some(k) = store(cx) else {
+            return Ok(None);
+        };
+        let Some((_, thing)) = candidates(k, name, &|_| Ok(true))?.into_iter().next() else {
+            return Ok(None);
+        };
+        record_of(cx, lang, &thing)
+    }
+
+    /// What the pack holds about a thing, as labelled facts: what it is
+    /// told by the facts it has (a person, a work, an element, a language,
+    /// a country, a river, a place), never a sentence that needs its
+    /// gender. Remembered for follow-ups.
+    pub(super) fn record_of(cx: &mut Context<'_>, lang: Lang, thing: &ConceptId) -> Result<Option<String>, Error> {
+        let Some(k) = store(cx) else {
+            return Ok(None);
+        };
+        let Some(name) = k.entity_name(thing, lang)? else {
+            return Ok(None);
+        };
+        let and = piece(cx, SKILL, lang, "word_and", &[]);
+        let literal = |p: &str| -> Result<Option<String>, Error> { Ok(k.entity_literals(thing, p)?.into_iter().next()) };
+        let named = |p: &str, most: usize| -> Result<Vec<String>, Error> {
+            let ids: Vec<ConceptId> = k.entity_objects(thing, p)?.into_iter().filter(|o| o != thing).take(most).collect();
+            names(k, &ids, lang)
+        };
+        let year: String = k.entities_version().map_or_default(|v| v.chars().take(4).collect());
+        let count = |raw: &str| written(cx, raw, Shape::Count, lang);
+        let mut paren = String::new();
+        let mut lines: Vec<String> = Vec::new();
+        let mut line = |id: &str, vars: &[(&str, &str)]| lines.push(piece(cx, SKILL, lang, id, vars));
+        let born_on = literal("born_on")?;
+        let occupations = named("occupation", 3)?;
+        if born_on.is_some() || !occupations.is_empty() {
+            let side = |place: Vec<String>, date: Option<String>| -> String {
+                let date = date.and_then(|d| when(cx, &d, lang)).map(|d| bare_date(&d));
+                [place.into_iter().next(), date].into_iter().flatten().collect::<Vec<_>>().join(", ")
+            };
+            let born = side(named("born_in", 1)?, born_on);
+            let died = side(named("died_in", 1)?, literal("died_on")?);
+            paren = match (born.is_empty(), died.is_empty()) {
+                (_, false) => format!(" ({born} – {died})"),
+                (false, true) => format!(" ({born})"),
+                (true, true) => String::new(),
+            };
+            if !occupations.is_empty() {
+                line("d_occupation", &[("list", &join(&occupations, &and))]);
+            }
+            let nationality = named("nationality", 3)?;
+            if !nationality.is_empty() {
+                line("d_nationality", &[("list", &join(&nationality, &and))]);
+            }
+        } else if let Some((id, people)) = {
+            let directors = named("directed_by", 3)?;
+            if directors.is_empty() {
+                let authors = named("written_by", 3)?;
+                (!authors.is_empty()).then_some(("d_work", authors))
+            } else {
+                Some(("d_film", directors))
+            }
+        } {
+            if let Some(y) = literal("published")?.and_then(|d| year_of(&d)) {
+                paren = format!(" ({y})");
+            }
+            line(id, &[("people", &join(&people, &and))]);
+        } else if let Some(symbol) = literal("symbol")? {
+            let z = literal("atomic_number")?.and_then(|z| written(cx, &z, Shape::Text, lang)).unwrap_or_default();
+            line("d_element", &[("symbol", &symbol), ("z", &z)]);
+        } else if let Some(speakers) = literal("speakers")?.and_then(|n| count(&n)) {
+            line("d_language", &[("n", &speakers), ("year", &year)]);
+        } else {
+            let Some(found) = place_lines(cx, k, lang, thing)? else {
+                return Ok(None);
+            };
+            lines.extend(found);
+        }
+        if lines.is_empty() && paren.is_empty() {
+            return Ok(None);
+        }
+        cx.remember_entity(talos_core::Entity {
+            concept: thing.as_str().to_owned(),
+            name: name.clone(),
+            intent: "wikipedia.about".to_owned(),
+            property: None,
+        });
+        let mut text = format!("{}{paren}.", capitalise(&name));
+        for l in lines {
+            text.push(' ');
+            text.push_str(&capitalise(l.trim_end_matches('.')));
+            text.push('.');
+        }
+        Ok(Some(text))
+    }
+
+    /// The labelled facts of a place for its record: a country, a river,
+    /// or any other place; `None` when it is none of them.
+    fn place_lines(
+        cx: &Context<'_>,
+        k: &Knowledge,
+        lang: Lang,
+        thing: &ConceptId,
+    ) -> Result<Option<Vec<String>>, Error> {
+        let and = piece(cx, SKILL, lang, "word_and", &[]);
+        let literal = |p: &str| -> Result<Option<String>, Error> { Ok(k.entity_literals(thing, p)?.into_iter().next()) };
+        let named = |p: &str, most: usize| -> Result<Vec<String>, Error> {
+            let ids: Vec<ConceptId> = k.entity_objects(thing, p)?.into_iter().filter(|o| o != thing).take(most).collect();
+            names(k, &ids, lang)
+        };
+        let year: String = k.entities_version().map_or_default(|v| v.chars().take(4).collect());
+        let count = |raw: &str| written(cx, raw, Shape::Count, lang);
+        let mut lines: Vec<String> = Vec::new();
+        let mut line = |id: &str, vars: &[(&str, &str)]| lines.push(piece(cx, SKILL, lang, id, vars));
+        if !named("capital", 1)?.is_empty() && !named("currency", 1)?.is_empty() {
+            let continent = named("continent", 2)?;
+            if continent.is_empty() {
+                line("d_country_bare", &[]);
+            } else {
+                line("d_country", &[("continent", &join(&continent, &and))]);
+            }
+            line("d_capital", &[("name", &join(&named("capital", 2)?, &and))]);
+            if let Some(n) = literal("population")?.and_then(|n| count(&n)) {
+                line("d_population", &[("n", &n), ("year", &year)]);
+            }
+        } else if literal("length")?.is_some() || !named("mouth", 1)?.is_empty() {
+            let countries = named("country", 3)?;
+            if countries.is_empty() {
+                line("d_river_bare", &[]);
+            } else {
+                line("d_river", &[("country", &join(&countries, &and))]);
+            }
+            if let Some(km) = literal("length")?.and_then(|m| written(cx, &m, Shape::Length, lang)) {
+                line("d_length", &[("n", &km)]);
+            }
+            if let Some(mouth) = named("mouth", 1)?.into_iter().next() {
+                let mouth = if lang == Lang::En { the(&mouth) } else { with_article(&mouth, lang) };
+                line("d_mouth", &[("name", &mouth)]);
+            }
+        } else {
+            let mut places = named("located_in", 1)?;
+            for country in named("country", 1)? {
+                if !places.contains(&country) {
+                    places.push(country);
+                }
+            }
+            if places.is_empty() {
+                return Ok(None);
+            }
+            line("d_place", &[("where", &places.join(", "))]);
+            if let Some(n) = literal("population")?.and_then(|n| count(&n)) {
+                line("d_population", &[("n", &n), ("year", &year)]);
+            }
+        }
+        Ok(Some(lines))
+    }
+
+    /// A date without what leads it in a sentence («el 6 de julio de
+    /// 1907» → «6 de julio de 1907», "in 1907" → "1907").
+    fn bare_date(date: &str) -> String {
+        let mut rest = date.trim();
+        loop {
+            let next = ["el ", "en ", "on ", "in "]
+                .iter()
+                .find_map(|lead| rest.strip_prefix(lead));
+            match next {
+                Some(r) => rest = r,
+                None => return rest.to_owned(),
+            }
         }
     }
 

@@ -1,0 +1,91 @@
+# "Who is X?" without Wikipedia (v0.9, docs/spec/entities.md "Without
+# Wikipedia"): `wikipedia` answers with a record of what the entities pack
+# holds, when Wikipedia cannot. From the fixture knowledge/test-entities.toml.
+# Given: now defaults to 2027-03-14 18:42 Europe/Madrid.
+
+Given: pack = knowledge/test-entities.toml
+Given: hint = es
+
+# No network: a person, a work, a country, a language, an element, a place.
+[es] U: ¿quién fue Frida Kahlo?
+     T: Frida Kahlo (Coyoacán, 6 de julio de 1907 – Coyoacán, 13 de julio de 1954). Ocupación: pintor. Nacionalidad: México. Según Wikidata.
+                                                  → answered · wikipedia.about · subject=Frida Kahlo · fallback entities
+[es] U: háblame de Interstellar
+     T: Interstellar (2014). Película de Christopher Nolan. Según Wikidata.
+                                                  → answered · wikipedia.about · subject=Interstellar · fallback entities
+[es] U: qué sabes de Australia
+     T: Australia. País de Oceanía. Capital: Canberra. 27.614.411 habitantes (2026). Según Wikidata.
+                                                  → answered · wikipedia.about · subject=Australia · fallback entities
+[es] U: háblame del catalán
+     T: Catalán. Lengua: 4.873.396 hablantes (2026). Según Wikidata.
+                                                  → answered · wikipedia.about · subject=catalán · fallback entities
+[es] U: cuéntame algo del oro
+     T: Oro. Elemento químico: símbolo Au, número atómico 79. Según Wikidata.
+                                                  → answered · wikipedia.about · subject=oro · fallback entities
+[es] U: háblame de Lyon
+     T: Lyon. En Francia. 519.127 habitantes (2026). Según Wikidata.
+                                                  → answered · wikipedia.about · subject=Lyon · fallback entities
+
+# Not in the pack: Wikipedia's own reply, as before.
+[es] U: háblame de los agujeros negros
+     T: No tengo acceso a la red, así que no puedo consultar Wikipedia.
+                                                  → unhandled · wikipedia.about · subject=los agujeros negros
+
+# «¿y quién es?»: the person the last answer named, not the film.
+[es] U: ¿quién dirigió Interstellar?
+     T: Interstellar (2014) es una película de Christopher Nolan.
+                                                  → answered · entities.work · work=Interstellar
+[es] U: ¿y quién es?
+     T: Christopher Nolan (30 de julio de 1970). Ocupación: director de cine. Según Wikidata.
+                                                  → answered · wikipedia.about · subject=Christopher Nolan · fallback entities
+[es] U: ¿cuándo nació?
+     T: Christopher Nolan nació el 30 de julio de 1970.
+                                                  → answered · entities.life · subject=Christopher Nolan
+
+# A pronoun with nothing named: declined, as before.
+[es] U: ¿quién es ella?
+     T: No lo sé.                                 → unhandled · unknown-fact
+
+# Wikipedia unreachable.
+Given: network = down
+[es] U: ¿quién fue Frida Kahlo?
+     T: Frida Kahlo (Coyoacán, 6 de julio de 1907 – Coyoacán, 13 de julio de 1954). Ocupación: pintor. Nacionalidad: México. Según Wikidata.
+                                                  → answered · wikipedia.about · subject=Frida Kahlo · fallback entities
+
+# No article in either language.
+Given: network = crates/talos-skills/tests/data/wikipedia-nothing.json
+[es] U: ¿quién fue Frida Kahlo?
+     T: Frida Kahlo (Coyoacán, 6 de julio de 1907 – Coyoacán, 13 de julio de 1954). Ocupación: pintor. Nacionalidad: México. Según Wikidata.
+                                                  → answered · wikipedia.about · subject=Frida Kahlo · fallback entities
+
+# Wikipedia answers: its article, as before, also for «¿y quién es?».
+Given: network = crates/talos-skills/tests/data/wikipedia-kahlo.json
+[es] U: ¿quién fue Frida Kahlo?
+     T: Frida Kahlo fue una pintora mexicana.
+        Fuente: Wikipedia, «Frida Kahlo»: https://es.wikipedia.org/wiki/Frida_Kahlo
+                                                  → answered · wikipedia.about · subject=Frida Kahlo
+[es] U: ¿cuándo nació Frida Kahlo?
+     T: Frida Kahlo nació el 6 de julio de 1907.  → answered · entities.life · subject=Frida Kahlo
+[es] U: ¿y quién es?
+     T: Frida Kahlo fue una pintora mexicana.
+        Fuente: Wikipedia, «Frida Kahlo»: https://es.wikipedia.org/wiki/Frida_Kahlo
+                                                  → answered · wikipedia.about · subject=Frida Kahlo
+
+Given: network = none
+Given: hint = en
+
+[en] U: who was Frida Kahlo?
+     T: Frida Kahlo (Coyoacán, 6 July 1907 – Coyoacán, 13 July 1954). Occupation: painter. Citizenship: Mexico. From Wikidata.
+                                                  → answered · wikipedia.about · subject=Frida Kahlo · fallback entities
+[en] U: tell me about Australia
+     T: Australia. Country in Oceania. Capital: Canberra. Population 27,614,411 (2026). From Wikidata.
+                                                  → answered · wikipedia.about · subject=Australia · fallback entities
+[en] U: who directed Interstellar?
+     T: Interstellar (2014) was directed by Christopher Nolan.
+                                                  → answered · entities.work · work=Interstellar
+[en] U: who is he?
+     T: Christopher Nolan (30 July 1970). Occupation: film director. From Wikidata.
+                                                  → answered · wikipedia.about · subject=Christopher Nolan · fallback entities
+[en] U: who is she?
+     T: Christopher Nolan (30 July 1970). Occupation: film director. From Wikidata.
+                                                  → answered · wikipedia.about · subject=Christopher Nolan · fallback entities

@@ -92,6 +92,11 @@ command = { es = "/wiki", en = "/wiki", slot = "subject" }
   name = "article"
   type = "term"
 
+  # «¿y quién es?» with no name: the thing the last answer named.
+  [[intent.pattern]]
+  lang = "es"
+  regex = '^[¿¡\s]*(?:y\s+)?quien\s+(?:es|era|fue)[\s?.!]*$'
+
   [[intent.pattern]]
   lang = "es"
   regex = '^[¿¡\s]*(?:y\s+)?(?:me\s+)?(?:hablame|hablanos|hablas|hablemos|cuentame|cuentanos|cuentas)(?:\s+(?:algo|un\s+poco|mas|mas\s+cosas))?\s+(?:de|del|sobre|acerca\s+de|acerca\s+del)\s+(?<subject>.+?)[\s?.!]*$'
@@ -183,6 +188,13 @@ en = ["\"{subject}\" can be several things on Wikipedia and I can't tell which y
 [reply.not_found]
 es = ["No encuentro nada sobre «{subject}» en Wikipedia."]
 en = ["I can't find anything about \"{subject}\" on Wikipedia."]
+
+# Wikipedia could not answer (no network, unreachable, no article) and the
+# entities pack holds the subject: a record of its facts, composed by the
+# entities skill (docs/spec/entities.md, "Without Wikipedia").
+[reply.from_pack]
+es = ["{text} Según Wikidata."]
+en = ["{text} From Wikidata."]
 
 [reply.no_network]
 es = ["No tengo acceso a la red, así que no puedo consultar Wikipedia."]

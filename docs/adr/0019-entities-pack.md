@@ -225,6 +225,22 @@ planned. A cold read from an SD card on the board is still to be measured
   this rule, not by the data.
 - No schema or pack change.
 
+## Amendment: "who is" without Wikipedia (v0.9, 2026-12-15)
+
+- **The decision said "who is" is never this pack's.** That still holds
+  while Wikipedia answers. When it cannot (no network, unreachable, no
+  article), `wikipedia` answers from the pack instead of saying it cannot.
+  The answer is a record of the facts the pack holds, built from a
+  template, marked with the fallback `entities`. Offline this replaces
+  «No tengo acceso a la red» for the things the pack knows.
+- **No gendered sentence.** Without gender (`P21`) or demonyms, a Spanish
+  sentence like «es un director británico» would be wrong for many
+  people. The record lists labelled facts instead. Adding gender would
+  mean rebuilding the pack, which is left for a later decision.
+- What a thing is comes from the facts it has: the pack's `instance_of`
+  claims are not built from the snapshot.
+- No schema or pack change.
+
 ## Alternatives considered
 
 - **Query Wikidata at run time** (like `wikipedia`). Always fresh, no disk;

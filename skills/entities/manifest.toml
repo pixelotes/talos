@@ -1974,6 +1974,69 @@ en = ["The works called {work}{years} were written by {people}."]
 es = [" de {years}"]
 en = [" from {years}"]
 
+# Pieces of the record `wikipedia` gives when Wikipedia cannot answer
+# (v0.9, docs/spec/entities.md "Without Wikipedia"): labelled facts, no
+# sentence that needs a gender.
+[reply.d_occupation]
+es = ["ocupación: {list}"]
+en = ["occupation: {list}"]
+
+[reply.d_nationality]
+es = ["nacionalidad: {list}"]
+en = ["citizenship: {list}"]
+
+[reply.d_film]
+es = ["película de {people}"]
+en = ["film by {people}"]
+
+[reply.d_work]
+es = ["obra de {people}"]
+en = ["work by {people}"]
+
+[reply.d_element]
+es = ["elemento químico: símbolo {symbol}, número atómico {z}"]
+en = ["chemical element: symbol {symbol}, atomic number {z}"]
+
+[reply.d_language]
+es = ["lengua: {n} hablantes ({year})"]
+en = ["language: {n} speakers ({year})"]
+
+[reply.d_country]
+es = ["país de {continent}"]
+en = ["country in {continent}"]
+
+[reply.d_country_bare]
+es = ["país"]
+en = ["country"]
+
+[reply.d_capital]
+es = ["capital: {name}"]
+en = ["capital: {name}"]
+
+[reply.d_population]
+es = ["{n} habitantes ({year})"]
+en = ["population {n} ({year})"]
+
+[reply.d_river]
+es = ["río de {country}"]
+en = ["river in {country}"]
+
+[reply.d_river_bare]
+es = ["río"]
+en = ["river"]
+
+[reply.d_length]
+es = ["longitud: {n} km"]
+en = ["length: {n} km"]
+
+[reply.d_mouth]
+es = ["desemboca en {name}"]
+en = ["flows into {name}"]
+
+[reply.d_place]
+es = ["en {where}"]
+en = ["in {where}"]
+
 [reply.which_one]
 es = ["¿Te refieres a {a} o a {b}?"]
 en = ["Do you mean {a} or {b}?"]

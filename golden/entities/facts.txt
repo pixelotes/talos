@@ -73,10 +73,11 @@ Given: hint = en
 [en] U: what's the atomic number of gold?
      T: The atomic number of gold is 79.          → answered · entities.element · subject=gold
 
-# "Who was X" stays the encyclopedia's.
+# "Who was X" stays the encyclopedia's; without the network, its answer
+# is the pack's record (v0.9).
 [en] U: who was Marie Curie?
-     T: I have no network access, so I can't look that up on Wikipedia.
-                                                  → unhandled · wikipedia.about · subject=Marie Curie
+     T: Marie Curie (7 November 1867). From Wikidata.
+                                                  → answered · wikipedia.about · subject=Marie Curie · fallback entities
 
 # A misspelt name: the close one is offered.
 Given: hint = none

@@ -275,7 +275,7 @@ all the same and answers that it has no network access (`unhandled`).
 | `weather` | current and forecast for a place | yes |
 | `search` | a short factual summary from a configured source | yes |
 | `news` | today's headlines from a configured source | yes |
-| `wikipedia` | the opening of the article about a subject, as written, with its title and address ("háblame de…", "quién fue…", "tell me about…", `/wiki`); asks which when a name is several things; also what `define` falls back to for a word no dictionary has. An extractive summary of the whole article is planned | yes |
+| `wikipedia` | the opening of the article about a subject, as written, with its title and address ("háblame de…", "quién fue…", "tell me about…", `/wiki`); asks which when a name is several things; also what `define` falls back to for a word no dictionary has. Without Wikipedia (no network, unreachable, no article), a record of what the entities pack holds, when it holds the subject (v0.9). An extractive summary of the whole article is planned | yes |
 
 Notes:
 

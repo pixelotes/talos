@@ -117,6 +117,9 @@ impl Fallback {
     /// The definition in the other language, given when asked for because
     /// there is none in the conversation's language.
     pub const OTHER_LANGUAGE: Fallback = Fallback(Cow::Borrowed("other-language"));
+    /// A record of what the entities pack holds about a subject, because
+    /// Wikipedia could not answer (docs/spec/entities.md, v0.9).
+    pub const ENTITIES: Fallback = Fallback(Cow::Borrowed("entities"));
 
     /// A fallback by name.
     #[must_use]

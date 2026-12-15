@@ -51,19 +51,20 @@ Given: hint = none
 
 # "Who is / was X" is the encyclopedia's, even for someone the pack names
 # (docs/spec/entities.md): only a question that names a director or an
-# author is this skill's.
+# author is this skill's. Without the network, `wikipedia` answers with
+# the pack's record of X when it holds X (v0.9, "Without Wikipedia").
 [es] U: ¿Quién fue Marie Curie?
-     T: No tengo acceso a la red, así que no puedo consultar Wikipedia.
-                                                  → unhandled · wikipedia.about · subject=Marie Curie
+     T: Marie Curie (7 de noviembre de 1867). Según Wikidata.
+                                                  → answered · wikipedia.about · subject=Marie Curie · fallback entities
 [es] U: ¿Quién era Isaac Newton?
      T: No tengo acceso a la red, así que no puedo consultar Wikipedia.
                                                   → unhandled · wikipedia.about · subject=Isaac Newton
 [en] U: who is Christopher Nolan
-     T: I have no network access, so I can't look that up on Wikipedia.
-                                                  → unhandled · wikipedia.about · subject=Christopher Nolan
+     T: Christopher Nolan (30 July 1970). Occupation: film director. From Wikidata.
+                                                  → answered · wikipedia.about · subject=Christopher Nolan · fallback entities
 [es] U: quién fue Drácula
-     T: No tengo acceso a la red, así que no puedo consultar Wikipedia.
-                                                  → unhandled · wikipedia.about · subject=Drácula
+     T: Drácula de Bram Stoker (1992). Película de Francis Ford Coppola. Según Wikidata.
+                                                  → answered · wikipedia.about · subject=Drácula · fallback entities
 
 # A miss offers a close name the pack holds with what was asked
 # (docs/spec/entities.md, "Did you mean?"): yes asks again with it.
