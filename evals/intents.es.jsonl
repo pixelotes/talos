@@ -559,3 +559,9 @@
 {"id": "es-0563", "text": "¿qué densidad de población tiene Holanda?", "lang": "es", "intent": "entities.figure", "slots": {"subject": "Holanda", "property": "density"}}
 {"id": "es-0564", "text": "densidad de Mónaco", "lang": "es", "intent": "entities.figure", "slots": {"subject": "Mónaco", "property": "density"}, "tags": ["short"]}
 {"id": "es-0565", "text": "¿me dices cuál es la densidad de población de Bangladés?", "lang": "es", "intent": "entities.figure", "slots": {"subject": "Bangladés", "property": "density"}, "tags": ["indirect"]}
+{"id": "es-0566", "text": "¿cuántos habitantes tiene la capital de Portugal?", "lang": "es", "intent": "entities.figure", "slots": {"subject": "la capital de Portugal", "property": "population"}}
+{"id": "es-0567", "text": "¿dónde nació el director de Tiburón?", "lang": "es", "intent": "entities.life", "slots": {"subject": "el director de Tiburón", "property": "born_in"}}
+{"id": "es-0568", "text": "¿en qué continente está el país donde nació Messi?", "lang": "es", "intent": "entities.place", "slots": {"subject": "el país donde nació Messi", "property": "continent"}, "tags": ["long"]}
+{"id": "es-0569", "text": "¿qué moneda usa el país de Rosalía?", "lang": "es", "intent": "entities.country", "slots": {"subject": "el país de Rosalía", "property": "currency"}}
+{"id": "es-0570", "text": "¿cuándo murió el autor de El Quijote?", "lang": "es", "intent": "entities.life", "slots": {"subject": "el autor de El Quijote", "property": "died_on"}}
+{"id": "es-0571", "text": "¿qué superficie tiene la ciudad natal de Picasso?", "lang": "es", "intent": "entities.figure", "slots": {"subject": "la ciudad natal de Picasso", "property": "area"}}

@@ -1099,7 +1099,7 @@ courtesy = false
 
   [[intent.pattern]]
   lang = "es"
-  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:que|cual\s+es\s+la)\s+moneda\s+(?:se\s+usa\s+en|usan\s+en|hay\s+en|tiene|(?:de|del|de\s+la|de\s+los|de\s+las)\s+)(?<subject>.+?)[\s?.!]*$'''
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:que|cual\s+es\s+la)\s+moneda\s+(?:se\s+usa\s+en|usan\s+en|hay\s+en|tiene|usa|utiliza|(?:de|del|de\s+la|de\s+los|de\s+las)\s+)(?<subject>.+?)[\s?.!]*$'''
   slots = { property = "currency" }
 
   [[intent.pattern]]
@@ -2036,6 +2036,52 @@ en = ["flows into {name}"]
 [reply.d_place]
 es = ["en {where}"]
 en = ["in {where}"]
+
+# Chained questions (v0.9, docs/spec/entities.md): a sentence per link
+# followed ({lead}), then the answer about the thing reached ({text}).
+[reply.chained]
+es = ["{lead} {text}"]
+en = ["{lead} {text}"]
+
+[reply.c_capital]
+es = ["la capital de {from} es {to}."]
+en = ["the capital of {from} is {to}."]
+
+[reply.c_country]
+es = ["{from} está en {to}."]
+en = ["{from} is in {to}."]
+
+[reply.c_nationality]
+es = ["nacionalidad de {from}: {to}."]
+en = ["{from}'s citizenship: {to}."]
+
+[reply.c_continent]
+es = ["{from} está en {to}."]
+en = ["{from} is in {to}."]
+
+[reply.c_directed_by]
+es = ["{from} es una película de {to}."]
+en = ["{from} was directed by {to}."]
+
+[reply.c_written_by]
+es = ["{from} es obra de {to}."]
+en = ["{from} was written by {to}."]
+
+[reply.c_born_in]
+es = ["{from} nació en {to}."]
+en = ["{from} was born in {to}."]
+
+[reply.c_died_in]
+es = ["{from} murió en {to}."]
+en = ["{from} died in {to}."]
+
+[reply.c_currency]
+es = ["moneda de {from}: {to}."]
+en = ["{from}'s currency: {to}."]
+
+[reply.c_official_language]
+es = ["lengua oficial de {from}: {to}."]
+en = ["{from}'s official language: {to}."]
 
 [reply.which_one]
 es = ["¿Te refieres a {a} o a {b}?"]

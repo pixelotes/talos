@@ -241,6 +241,18 @@ planned. A cold read from an SD card on the board is still to be measured
   claims are not built from the snapshot.
 - No schema or pack change.
 
+## Amendment: chained questions (v0.9, 2026-12-15)
+
+A subject may describe a thing through a link («la capital de Francia»,
+"the director of Alien", «el país donde nació Shakira»). The skill
+follows at most two links over facts it already reads, taking the most
+popular thing that has the link and its first value, without asking
+"which one?", and says each link before the answer so the reading is
+visible. The full name is tried first, so a title held whole is never
+split. Nothing new is stored: the links are the pack's own claims, and
+no classifier example changed (the subject slot already takes any
+phrase).
+
 ## Alternatives considered
 
 - **Query Wikidata at run time** (like `wikipedia`). Always fresh, no disk;

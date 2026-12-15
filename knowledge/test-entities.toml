@@ -273,6 +273,14 @@ id = "wd:Q3114"
 kind = "entity"
 es = [{ lemma = "Canberra", pos = "name", rank = 1000000 }]
 
+# Chained questions (v0.9): Frida Kahlo's birthplace leads to a country
+# and a continent.
+[[concept]]
+id = "wd:Q49"
+kind = "entity"
+es = [{ lemma = "América del Norte", pos = "name", rank = 1000000 }]
+en = [{ lemma = "North America", pos = "name", rank = 1000000 }]
+
 [[concept]]
 id = "wd:Q55643"
 kind = "entity"
@@ -745,4 +753,7 @@ claims = [
   { id = 255, s = "wd:Q378913", p = "published", literal = "1978-11-15T00:00:00Z" },
   { id = 256, s = "wd:Q25191", p = "born_on", literal = "1970-07-30T00:00:00Z" },
   { id = 257, s = "wd:Q25191", p = "occupation", o = "wd:Q2526255" },
+  { id = 258, s = "wd:Q1003", p = "country", o = "wd:Q96" },
+  { id = 259, s = "wd:Q96", p = "continent", o = "wd:Q49" },
+  { id = 260, s = "wd:Q892", p = "died_on", literal = "1973-09-02T00:00:00Z" },
 ]

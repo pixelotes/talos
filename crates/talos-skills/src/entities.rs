@@ -129,6 +129,17 @@ const REPLIES: &[&str] = &[
     "d_length",
     "d_mouth",
     "d_place",
+    "chained",
+    "c_capital",
+    "c_country",
+    "c_nationality",
+    "c_continent",
+    "c_directed_by",
+    "c_written_by",
+    "c_born_in",
+    "c_died_in",
+    "c_currency",
+    "c_official_language",
 ];
 
 impl Skill for Entities {
@@ -321,6 +332,14 @@ fn works(cx: &mut Context<'_>, call: &Call<'_>) -> SkillResult {
         Some("director") => &[false],
         _ => &[true, false],
     };
+    // «¿qué otras películas dirigió el director de Alien?»
+    if confirmed.is_none() && !imp::held(cx, &person) {
+        match imp::answer_chain(cx, call.lang, &person, imp::Asked::Works(followed)) {
+            Ok(Some(result)) => return result,
+            Ok(None) => {}
+            Err(e) => return SkillResult::Fail(talos_core::SkillError(e.to_string())),
+        }
+    }
     let loose = text(call.slots, "loose").is_some();
     imp::answer_works(cx, call.lang, &person, wanted, loose, &offer)
         .unwrap_or_else(|e| SkillResult::Fail(talos_core::SkillError(e.to_string())))
@@ -385,6 +404,15 @@ fn fact(cx: &mut Context<'_>, call: &Call<'_>) -> SkillResult {
     if let Some(thing) = imp::chosen(&subject, call.intent.as_str()) {
         return imp::answer_fact_of(cx, call.lang, &thing, &wanted)
             .unwrap_or_else(|e| SkillResult::Fail(talos_core::SkillError(e.to_string())));
+    }
+    // «la capital de Francia»: a chain of links to the thing asked about
+    // (docs/spec/entities.md, chained questions).
+    if confirmed.is_none() && !imp::held(cx, &subject) {
+        match imp::answer_chain(cx, call.lang, &subject, imp::Asked::Fact(&wanted)) {
+            Ok(Some(result)) => return result,
+            Ok(None) => {}
+            Err(e) => return SkillResult::Fail(talos_core::SkillError(e.to_string())),
+        }
     }
     // An age or a density of a name the pack does not hold («¿cuántos años
     // tiene tu madre?») is not this skill's: declined, not "unknown".
@@ -1302,6 +1330,224 @@ mod imp {
             }
         }
         Ok(Vec::new())
+    }
+
+    /// One link of a chain: the words that lead to the inner subject (and
+    /// follow it), and the predicates followed, each step trying its
+    /// options in order (a place's country, else a person's nationality).
+    struct Link {
+        lead: &'static str,
+        tail: &'static str,
+        steps: &'static [&'static [&'static str]],
+    }
+
+    const fn link(lead: &'static str, tail: &'static str, steps: &'static [&'static [&'static str]]) -> Link {
+        Link { lead, tail, steps }
+    }
+
+    const BORN_COUNTRY: &[&[&str]] = &[&["born_in"], &["country"]];
+
+    /// The links a subject may describe, in the match form, the longest
+    /// lead first; a lead ending in «de » also reads «del ».
+    const LINKS: &[Link] = &[
+        link("pais donde nacio ", "", BORN_COUNTRY),
+        link("pais de nacimiento de ", "", BORN_COUNTRY),
+        link("pais natal de ", "", BORN_COUNTRY),
+        link("country where ", " was born", BORN_COUNTRY),
+        link("country of birth of ", "", BORN_COUNTRY),
+        link("lugar de nacimiento de ", "", &[&["born_in"]]),
+        link("ciudad de nacimiento de ", "", &[&["born_in"]]),
+        link("ciudad natal de ", "", &[&["born_in"]]),
+        link("pueblo natal de ", "", &[&["born_in"]]),
+        link("lugar donde nacio ", "", &[&["born_in"]]),
+        link("ciudad donde nacio ", "", &[&["born_in"]]),
+        link("birthplace of ", "", &[&["born_in"]]),
+        link("place of birth of ", "", &[&["born_in"]]),
+        link("hometown of ", "", &[&["born_in"]]),
+        link("place where ", " was born", &[&["born_in"]]),
+        link("city where ", " was born", &[&["born_in"]]),
+        link("lugar donde murio ", "", &[&["died_in"]]),
+        link("ciudad donde murio ", "", &[&["died_in"]]),
+        link("place where ", " died", &[&["died_in"]]),
+        link("city where ", " died", &[&["died_in"]]),
+        link("capital de ", "", &[&["capital"]]),
+        link("capital of ", "", &[&["capital"]]),
+        link("pais de ", "", &[&["country", "nationality"]]),
+        link("country of ", "", &[&["country", "nationality"]]),
+        link("continente de ", "", &[&["continent"]]),
+        link("continent of ", "", &[&["continent"]]),
+        link("director de ", "", &[&["directed_by"]]),
+        link("directora de ", "", &[&["directed_by"]]),
+        link("director of ", "", &[&["directed_by"]]),
+        link("autor de ", "", &[&["written_by"]]),
+        link("autora de ", "", &[&["written_by"]]),
+        link("escritor de ", "", &[&["written_by"]]),
+        link("escritora de ", "", &[&["written_by"]]),
+        link("author of ", "", &[&["written_by"]]),
+        link("writer of ", "", &[&["written_by"]]),
+        link("moneda de ", "", &[&["currency"]]),
+        link("currency of ", "", &[&["currency"]]),
+        link("idioma oficial de ", "", &[&["official_language"]]),
+        link("lengua oficial de ", "", &[&["official_language"]]),
+        link("idioma de ", "", &[&["official_language"]]),
+        link("lengua de ", "", &[&["official_language"]]),
+        link("official language of ", "", &[&["official_language"]]),
+        link("language of ", "", &[&["official_language"]]),
+    ];
+
+    impl Link {
+        /// The inner subject, when `text` (the match form, without a
+        /// leading article) is this link.
+        fn inner<'t>(&self, text: &'t str) -> Option<&'t str> {
+            let rest = text.strip_prefix(self.lead).or_else(|| {
+                let stem = self.lead.strip_suffix("de ")?;
+                text.strip_prefix(stem)?.strip_prefix("del ")
+            })?;
+            let inner = rest.strip_suffix(self.tail)?.trim();
+            (!inner.is_empty()).then_some(inner)
+        }
+    }
+
+    /// A chain followed: the thing reached, each step (the predicate, from
+    /// what, to what), and the step that could not be followed, if any.
+    struct Chain {
+        thing: ConceptId,
+        steps: Vec<(&'static str, ConceptId, ConceptId)>,
+        missing: Option<ConceptId>,
+    }
+
+    /// How many links a chain may have besides the name inside them.
+    const LINKED: usize = 2;
+
+    /// The chain a subject describes, if it is one: the most popular
+    /// thing of the inner name that has what the link reads (or an inner
+    /// chain, within [`LINKED`]), then the first value of each step.
+    fn resolve(k: &Knowledge, text: &str, links: usize) -> Result<Option<Chain>, Error> {
+        if links == 0 {
+            return Ok(None);
+        }
+        let keyed = talos_core::knowledge::key(text);
+        let bare = ["el ", "la ", "los ", "las ", "the "]
+            .iter()
+            .find_map(|a| keyed.strip_prefix(a))
+            .unwrap_or(&keyed);
+        for link in LINKS {
+            let Some(inner) = link.inner(bare) else {
+                continue;
+            };
+            let first = link.steps[0];
+            let has = |t: &ConceptId| -> Result<bool, Error> {
+                for p in first {
+                    if !k.entity_objects(t, p)?.is_empty() {
+                        return Ok(true);
+                    }
+                }
+                Ok(false)
+            };
+            let mut chain = match candidates(k, inner, &has)?.into_iter().next() {
+                Some((_, thing)) => Chain { thing, steps: Vec::new(), missing: None },
+                None => match resolve(k, inner, links - 1)? {
+                    Some(chain) if chain.missing.is_none() => chain,
+                    Some(chain) => return Ok(Some(chain)),
+                    None => continue,
+                },
+            };
+            for options in link.steps {
+                let from = chain.thing.clone();
+                let mut next = None;
+                for p in *options {
+                    if let Some(to) = k.entity_objects(&from, p)?.into_iter().find(|t| *t != from) {
+                        next = Some((*p, to));
+                        break;
+                    }
+                }
+                let Some((p, to)) = next else {
+                    chain.missing = Some(from);
+                    return Ok(Some(chain));
+                };
+                chain.steps.push((p, from, to.clone()));
+                chain.thing = to;
+            }
+            return Ok(Some(chain));
+        }
+        Ok(None)
+    }
+
+    /// What a chained subject is asked: a fact, or a person's works.
+    #[derive(Clone, Copy)]
+    pub(super) enum Asked<'a> {
+        Fact(&'a [&'a Property]),
+        Works(&'a [bool]),
+    }
+
+    /// The answer about the thing a chain reaches, after a sentence per
+    /// link («La capital de Francia es París.»); a link that cannot be
+    /// followed is said after the ones that could. `None` when the subject
+    /// is no chain, or there is no pack.
+    pub(super) fn answer_chain(
+        cx: &mut Context<'_>,
+        lang: Lang,
+        subject: &str,
+        asked: Asked<'_>,
+    ) -> Result<Option<SkillResult>, Error> {
+        let Some(k) = store(cx) else {
+            return Ok(None);
+        };
+        let Some(chain) = resolve(k, subject, LINKED)? else {
+            return Ok(None);
+        };
+        let name = |c: &ConceptId| -> Result<String, Error> { Ok(k.entity_name(c, lang)?.unwrap_or_default()) };
+        let mut lead: Vec<String> = Vec::new();
+        for (predicate, from, to) in &chain.steps {
+            let from = name(from)?;
+            let mut to = name(to)?;
+            if lang == Lang::Es && matches!(*predicate, "currency" | "official_language") {
+                to = lowercase_first(&to);
+            }
+            let id = format!("c_{predicate}");
+            lead.push(capitalise(&piece(cx, SKILL, lang, &id, &[("from", &from), ("to", &to)])));
+        }
+        let lead = lead.join(" ");
+        let wrap = |cx: &Context<'_>, m: Message| -> Message {
+            let vars: Vec<(&str, &str)> = m.vars.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect();
+            let text = piece(cx, SKILL, lang, m.id, &vars);
+            Message::new("chained").var("lead", lead.clone()).var("text", text)
+        };
+        if let Some(stuck) = &chain.missing {
+            let stuck = name(stuck)?;
+            cx.report("subject", Value::Text(stuck.clone()));
+            let m = Message::new("unknown_fact").var("subject", stuck);
+            return Ok(Some(SkillResult::Unable(if lead.is_empty() { m } else { wrap(cx, m) })));
+        }
+        let reached = talos_core::Entity {
+            concept: chain.thing.as_str().to_owned(),
+            name: name(&chain.thing)?,
+            intent: String::new(),
+            property: None,
+        };
+        let result = match asked {
+            Asked::Fact(wanted) => answer_fact_of(cx, lang, &reached, wanted)?,
+            Asked::Works(wanted) => answer_works_of(cx, lang, &reached, wanted)?,
+        };
+        // The things the chain passed through, nearest the answer first,
+        // after the one it reached (remembered by the answer).
+        for (_, from, to) in chain.steps.iter().rev() {
+            for thing in [to, from] {
+                if *thing != chain.thing {
+                    cx.remember_entity(talos_core::Entity {
+                        concept: thing.as_str().to_owned(),
+                        name: name(thing)?,
+                        intent: "entities.place".to_owned(),
+                        property: None,
+                    });
+                }
+            }
+        }
+        Ok(Some(match result {
+            SkillResult::Answer(m) => SkillResult::Answer(wrap(cx, m)),
+            SkillResult::Unable(m) => SkillResult::Unable(wrap(cx, m)),
+            other => other,
+        }))
     }
 
     /// The things "which one?" would choose among: every one within
