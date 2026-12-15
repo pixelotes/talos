@@ -132,7 +132,7 @@ It does not answer:
 
 - **Deterministic.** Same input, same state and same clock give the same
   answer, byte for byte. No sampling, no model in the answer path.
-- **Light.** A 4.5 MB binary; 8 to 10 MB of memory; a turn in microseconds to
+- **Light.** A 5.1 MB binary; about 12 MB of memory; a turn in microseconds to
   about a millisecond.
 - **Bilingual.** Spanish and English, each written natively.
 - **Standalone.** Every skill is built in. Nothing else has to be running,
@@ -198,8 +198,8 @@ pack costs disk, not memory: Talos reads it page by page with a 256 KB cache.
 | `dictionary-es` (optional) | better Spanish definitions | 80 MB | the dictionary's own |
 | `entities` | `entities` | 127 MB | CC0 (Wikidata) |
 
-Measured peak memory of a process answering a mixed conversation: 10.5 MB with
-no pack, 12.0 MB with all three.
+Measured peak memory of a process answering a mixed conversation: 12 MB with
+no pack, 13.5 MB with all three.
 
 ### The vocabulary pack
 
@@ -265,11 +265,11 @@ in [evals/BASELINE.md](evals/BASELINE.md) and
 
 | | Now | Target |
 |---|---|---|
-| Intents recognised, on the evaluation batteries (359 phrases each) | 93 % (es), 91 % (en) | 92 %, 95 % |
-| Wrongly accepted, of 99 messages that should not be | 2 (es), 2 (en) | at most 3 |
+| Intents recognised, on the evaluation batteries (503 phrases each) | 93 % (es), 91 % (en) | 92 %, 95 % |
+| Wrongly accepted, of 113 messages that should not be | 2 (es), 2 (en) | at most 3 |
 | Small talk ending in "I didn't understand that" (90 turns) | 23 % (es), 20 % (en) | 15 % |
-| Binary | 4.5 MB (3.7 MB without the network client) | 6 MB |
-| Memory, a mixed conversation with every pack attached | about 12 MB | 20 MB |
+| Binary | 5.1 MB (4.3 MB without the network client) | 6 MB |
+| Memory, a mixed conversation with every pack attached | about 13.5 MB | 20 MB |
 | A dictionary lookup, p99 | 1.3 ms | 10 ms |
 
 The batteries are small: retraining alone moves them by about a point, so
