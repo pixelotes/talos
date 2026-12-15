@@ -530,7 +530,7 @@ priority = 61
 courtesy = false
 
   [intent.examples]
-  es = ["¿cuántos habitantes tiene Madrid?", "¿cuántas personas viven en Sevilla?", "población de Valencia", "¿cuál es la población de México?", "¿cuánta gente vive en Tokio?", "¿cuántos vecinos tiene Teruel?", "¿qué superficie tiene España?", "¿cuál es la extensión de Rusia?", "¿cuántos kilómetros cuadrados tiene Portugal?", "superficie de Mallorca", "¿a qué altitud está Madrid?", "¿qué altitud tiene La Paz?", "altitud de Granada", "¿cuánto mide el Ebro?", "¿cuánto mide el río Tajo?", "¿qué longitud tiene el Nilo?", "longitud del Misisipi", "¿cuántos hablantes tiene el euskera?", "¿cuánta gente habla catalán?", "¿cuántas personas hablan portugués?", "cuantos habitantes tiene bilbao", "y cuántos habitantes tiene Cádiz", "¿cuántos kilómetros tiene el Duero?", "dime la población de Lima", "extensión de Brasil"]
+  es = ["¿cuántos habitantes tiene Madrid?", "¿cuántas personas viven en Sevilla?", "población de Valencia", "¿cuál es la población de México?", "¿cuánta gente vive en Tokio?", "¿cuántos vecinos tiene Teruel?", "¿qué superficie tiene España?", "¿cuál es la extensión de Rusia?", "¿cuántos kilómetros cuadrados tiene Portugal?", "superficie de Mallorca", "¿a qué altitud está Madrid?", "¿qué altitud tiene La Paz?", "altitud de Granada", "¿cuánto mide el Ebro?", "¿cuánto mide el río Tajo?", "¿qué longitud tiene el Nilo?", "longitud del Misisipi", "¿cuántos hablantes tiene el euskera?", "¿cuánta gente habla catalán?", "¿cuántas personas hablan portugués?", "cuantos habitantes tiene bilbao", "y cuántos habitantes tiene Cádiz", "¿cuántos kilómetros tiene el Duero?", "dime la población de Lima", "extensión de Brasil", "¿qué densidad de población tiene Japón?", "densidad de población de la India", "¿cuál es la densidad de Malta?"]
   en = ["how many people live in Madrid?", "how many inhabitants does Seville have?", "population of Valencia", "what is the population of Mexico?", "how many people are there in Tokyo", "how many residents does Teruel have", "what is the area of Spain?", "what's the surface area of Russia", "how many square kilometres is Portugal", "area of Majorca", "what is the elevation of Madrid?", "how high above sea level is La Paz?", "altitude of Granada", "how long is the Ebro?", "how long is the river Tagus", "what's the length of the Nile", "length of the Mississippi", "how many people speak Basque?", "how many speakers does Catalan have?", "how many speakers of Portuguese", "how many people live in bilbao", "and how many people live in Cadiz", "how big is Andorra in square kilometres", "tell me the population of Lima", "whats the population of rome"]
 
   [[intent.slot]]
@@ -764,6 +764,42 @@ courtesy = false
   regex = '''^(?:and\s+)?(?:what\s+about\s+|how\s+about\s+)?how\s+many\s+(?:people\s+speak\s+it|speakers\s+does\s+it\s+have)[\s?.!]*$'''
   slots = { property = "speakers" }
 
+  # v0.9: density, computed (docs/spec/entities.md, entities.figure).
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:que|cual\s+es\s+la)\s+densidad(?:\s+de\s+poblacion)?\s+(?:tiene|de|del)\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "density" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:la\s+)?densidad(?:\s+de\s+poblacion)?\s+(?:de|del)\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "density" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:what(?:\s+is|\x27s|s)\s+)?(?:the\s+)?(?:population\s+)?density\s+of\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "density" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:what(?:\s+is|\x27s|s)\s+)?(?<subject>.+?)(?:\x27s|s)\s+population\s+density[\s?.!]*$'''
+  slots = { property = "density" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?how\s+(?:densely\s+populated|dense)\s+is\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "density" }
+
+  # v0.9: density, following up.
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:(?:cual|que)\s+(?:es|era)\s+|dime\s+)?su\s+densidad(?:\s+de\s+poblacion)?|que\s+densidad(?:\s+de\s+poblacion)?\s+tiene)[\s?.!]*$'''
+  slots = { property = "density" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:what\s+about\s+|how\s+about\s+)?(?:(?:what\s+is\s+|what\x27s\s+|whats\s+)?its\s+(?:population\s+)?density|how\s+densely\s+populated\s+is\s+it)[\s?.!]*$'''
+  slots = { property = "density" }
 
 [[intent]]
 id = "entities.life"
@@ -771,8 +807,8 @@ priority = 61
 courtesy = false
 
   [intent.examples]
-  es = ["¿cuándo nació Picasso?", "¿en qué año nació Cervantes?", "¿cuándo nació Shakira?", "fecha de nacimiento de Velázquez", "¿dónde nació Dalí?", "¿en qué ciudad nació Mozart?", "lugar de nacimiento de Lorca", "¿cuándo murió Goya?", "¿en qué año murió Napoleón?", "¿cuándo falleció Gaudí?", "fecha de muerte de Cervantes", "¿dónde murió Van Gogh?", "¿dónde falleció Frida Kahlo?", "¿de qué nacionalidad era Mozart?", "nacionalidad de Shakira", "¿qué nacionalidad tiene Messi?", "¿a qué se dedicaba Ramón y Cajal?", "¿a qué se dedica Rosalía?", "¿cuál era la profesión de Cervantes?", "ocupación de Marie Curie", "cuando nacio beethoven", "donde nacio einstein", "y cuándo murió Picasso", "¿en qué país nació Chopin?", "¿en qué trabajaba Galileo?"]
-  en = ["when was Picasso born?", "what year was Cervantes born?", "when was Shakira born", "date of birth of Velázquez", "where was Dalí born?", "where was Mozart born", "birthplace of Lorca", "when did Goya die?", "what year did Napoleon die?", "when did Gaudí die", "date of death of Cervantes", "where did Van Gogh die?", "where did Frida Kahlo die", "what nationality was Mozart?", "nationality of Shakira", "what nationality is Messi?", "what did Marie Curie do for a living?", "what was Cervantes's job?", "what is Rosalía's profession", "occupation of Ramón y Cajal", "when was beethoven born", "where was einstein born", "and when did Picasso die?", "place of birth of Chopin", "what was Galileo's occupation"]
+  es = ["¿cuándo nació Picasso?", "¿en qué año nació Cervantes?", "¿cuándo nació Shakira?", "fecha de nacimiento de Velázquez", "¿dónde nació Dalí?", "¿en qué ciudad nació Mozart?", "lugar de nacimiento de Lorca", "¿cuándo murió Goya?", "¿en qué año murió Napoleón?", "¿cuándo falleció Gaudí?", "fecha de muerte de Cervantes", "¿dónde murió Van Gogh?", "¿dónde falleció Frida Kahlo?", "¿de qué nacionalidad era Mozart?", "nacionalidad de Shakira", "¿qué nacionalidad tiene Messi?", "¿a qué se dedicaba Ramón y Cajal?", "¿a qué se dedica Rosalía?", "¿cuál era la profesión de Cervantes?", "ocupación de Marie Curie", "cuando nacio beethoven", "donde nacio einstein", "y cuándo murió Picasso", "¿en qué país nació Chopin?", "¿en qué trabajaba Galileo?", "¿cuántos años tiene Messi?", "¿qué edad tenía Cervantes al morir?", "¿a qué edad falleció Chopin?", "¿hace cuánto salió El Quijote?", "¿cuántos años hace que se estrenó Alien?", "edad de Lola Flores"]
+  en = ["when was Picasso born?", "what year was Cervantes born?", "when was Shakira born", "date of birth of Velázquez", "where was Dalí born?", "where was Mozart born", "birthplace of Lorca", "when did Goya die?", "what year did Napoleon die?", "when did Gaudí die", "date of death of Cervantes", "where did Van Gogh die?", "where did Frida Kahlo die", "what nationality was Mozart?", "nationality of Shakira", "what nationality is Messi?", "what did Marie Curie do for a living?", "what was Cervantes's job?", "what is Rosalía's profession", "occupation of Ramón y Cajal", "when was beethoven born", "where was einstein born", "and when did Picasso die?", "place of birth of Chopin", "what was Galileo's occupation", "how old is Tom Hanks?", "how old was John Lennon when he died?", "what age did Elvis Presley die at?", "how long ago was Moby Dick published?", "how many years ago did Star Wars come out?", "age of Paul McCartney"]
 
   [[intent.slot]]
   name = "subject"
@@ -980,6 +1016,62 @@ courtesy = false
   regex = '''^(?:and\s+)?(?:what\s+about\s+|how\s+about\s+)?(?:(?:what|which)(?:\s+is|\x27s|s|\s+was)\s+|tell\s+me\s+)?(?:his|her)\s+(?:job|profession|occupation)[\s?.!]*$'''
   slots = { property = "occupation" }
 
+  # v0.9: age, computed from the dates (docs/spec/entities.md, entities.life).
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:cuantos\s+anos|que\s+edad)\s+(?:tiene|tenia|cumple)\s+(?<subject>.+?)(?:\s+(?:cuando\s+(?:murio|fallecio|lo\s+mataron|la\s+mataron)|al\s+morir))?[\s?.!]*$'''
+  slots = { property = "age" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?a\s+que\s+edad\s+(?:murio|fallecio)\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "age" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:cual\s+(?:es|era)\s+)?(?:la\s+)?edad\s+(?:de|del)\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "age" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:hace\s+cuanto(?:\s+tiempo)?|cuantos\s+anos\s+hace)\s+(?:de\s+)?(?:que\s+)?(?:salio|se\s+estreno|se\s+publico|se\s+escribio)\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "age" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?how\s+old\s+(?:is|was)\s+(?<subject>.+?)(?:\s+when\s+(?:he|she|they)\s+died)?[\s?.!]*$'''
+  slots = { property = "age" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:do\s+you\s+know|any\s+idea|tell\s+me|can\s+you\s+tell\s+me)\s+how\s+old\s+(?<subject>.+?)\s+(?:is|was)(?:\s+when\s+(?:he|she|they)\s+died)?[\s?.!]*$'''
+  slots = { property = "age" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:at\s+)?what\s+age\s+did\s+(?<subject>.+?)\s+die(?:\s+at)?[\s?.!]*$'''
+  slots = { property = "age" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:what(?:\s+is|\x27s|s)\s+)?(?:the\s+)?age\s+of\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "age" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?how\s+(?:long|many\s+years)\s+ago\s+(?:did|was)\s+(?<subject>.+?)\s+(?:come\s+out|released|published|written|premiered?)[\s?.!]*$'''
+  slots = { property = "age" }
+
+  # v0.9: age, following up.
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:cuantos\s+anos|que\s+edad)\s+(?:tiene|tenia)(?:\s+(?:cuando\s+(?:murio|fallecio|lo\s+mataron|la\s+mataron)|al\s+morir))?|a\s+que\s+edad\s+(?:murio|fallecio)|(?:(?:cual|que)\s+(?:es|era)\s+)?su\s+edad|hace\s+cuanto\s+(?:salio|se\s+estreno|se\s+publico|se\s+escribio))[\s?.!]*$'''
+  slots = { property = "age" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:what\s+about\s+|how\s+about\s+)?(?:(?:what\s+is\s+|what\x27s\s+|whats\s+)?(?:his|her|its|their)\s+age|how\s+long\s+ago\s+did\s+it\s+come\s+out)[\s?.!]*$'''
+  slots = { property = "age" }
 
 [[intent]]
 id = "entities.country"
@@ -1792,6 +1884,42 @@ en = ["The symbol for {of_subject} is {value}."]
 [reply.atomic_number]
 es = ["El número atómico {of_subject} es {value}."]
 en = ["The atomic number of {of_subject} is {value}."]
+
+[reply.density]
+es = ["{Subject}{where} tiene una densidad de {value} hab./km², según Wikidata ({year})."]
+en = ["{Subject}{where} has a population density of {value} inhabitants per km², according to Wikidata ({year})."]
+
+[reply.age_alive]
+es = ["{Subject} tiene {years}: nació {value} y Wikidata no registra su muerte."]
+en = ["{Subject} is {years} old: born {value}, with no death recorded in Wikidata."]
+
+[reply.age_dead]
+es = ["{Subject} murió {died}, con {about}{n} años."]
+en = ["{Subject} died {died}, at the age of {about}{n}."]
+
+[reply.age_work]
+es = ["{Subject} salió {value}, hace {years}."]
+en = ["{Subject} came out {value}, {years} ago."]
+
+[reply.age_work_new]
+es = ["{Subject} salió {value}."]
+en = ["{Subject} came out {value}."]
+
+[reply.p_years]
+es = ["{n} años"]
+en = ["{n} years"]
+
+[reply.p_years_one]
+es = ["un año"]
+en = ["one year"]
+
+[reply.p_years_about]
+es = ["unos {n} años"]
+en = ["about {n} years"]
+
+[reply.p_about]
+es = ["unos "]
+en = ["about "]
 
 [reply.unknown_fact]
 es = ["No tengo ese dato de «{subject}»."]

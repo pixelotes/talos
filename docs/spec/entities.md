@@ -205,13 +205,28 @@ X", "what's the area of X?", "how high is X above sea level?", "how long is
 X?", "how many speakers does X have?".
 
 **Slots** — `subject`; `property` (internal: `population`, `area`,
-`elevation`, `length`, `speakers`).
+`elevation`, `length`, `speakers`, and from v0.9 `density`).
 
 ```text
 [es] U: ¿cuántos habitantes tiene Lyon?
      T: Lyon (Francia) tiene 519.127 habitantes, según Wikidata (2026).
 [en] U: how long is the Nile?
      T: The Nile is 6,650 km long.
+```
+
+**Density (v0.9)** — «¿qué densidad de población tiene X?», «densidad de
+(población de) X», «¿cuál es la densidad de X?»; "population density of
+X", "what's the density of X?", "how densely populated is X?". Computed:
+the population over the area, in inhabitants per km², whole from 10 up,
+one decimal below. A place without both is «No tengo ese dato». Dated by
+the snapshot, as the population is; the country is named as for the
+population.
+
+```text
+[es] U: ¿qué densidad de población tiene Lyon?
+     T: Lyon (Francia) tiene una densidad de 10.845 hab./km², según Wikidata (2026).
+[en] U: population density of Australia
+     T: Australia has a population density of 3.6 inhabitants per km², according to Wikidata (2026).
 ```
 
 **Does not** — "how tall is" a person or a building, heights of mountains
@@ -237,6 +252,47 @@ was X?", "what did X do (for a living)?".
 
 **Does not** — «¿quién fue X?» → `wikipedia.about` (above). A death date
 the pack lacks is said to be unknown, never read as "alive".
+
+**Age (v0.9)** — `property = age`, computed from the dates the pack holds
+and the turn's date (the injected clock: deterministic):
+
+- **A person**: «¿cuántos años tiene X?», «¿qué edad tiene X?», «¿cuántos
+  años tenía X cuando murió?», «¿a qué edad murió X?», «edad de X»; "how
+  old is X?", "how old was X when they died?", "at what age did X die?",
+  "age of X". With a date of death, the age at death; without one, the age
+  today, **and the reply says that no death is recorded** rather than
+  saying X is alive (the rule above). Over 120 years with no death
+  recorded: «No tengo ese dato» (Wikidata lacks the date, the person is not
+  that old).
+- **A work**: the same questions («¿cuántos años tiene Interstellar?»)
+  and «¿hace cuánto salió / se estrenó / se publicó X?», «¿cuántos años
+  hace que se publicó X?»; "how long ago did X come out?", "how many years
+  ago was X published / released?". The years since it came out; «salió»
+  / "came out" fits both films and books.
+- **Exact when the dates are**: a full date gives whole years, counted to
+  the day. A year alone (stored as 1 January) gives «unos N años» /
+  "about N". A work from this year: «salió en 2027» / "came out in 2027",
+  with no count.
+- One date per thing: a person's birth before a work's publication when a
+  thing has both (none does in the pack).
+- **Declines a name the pack does not hold**, instead of saying it does not
+  know: «¿cuántos años tiene tu madre?», «¿cuántos años tiene un siglo?»
+  are not this skill's when an entities pack is attached (without one, the
+  reply says there is no pack, as for any question), and the turn goes on as
+  if no rule had matched (as the loose patterns of `entities.works` do). So
+  a misspelt name gets no "did you mean?" here. This applies to density
+  too («¿qué densidad tiene el agua?»).
+- Follow-ups: «¿y cuántos años tiene?», «¿qué edad tenía?», «¿a qué edad
+  murió?»; "how old is she?", "how old was he when he died?".
+
+```text
+[es] U: ¿cuántos años tenía Frida Kahlo cuando murió?
+     T: Frida Kahlo murió el 13 de julio de 1954, con 47 años.
+[es] U: ¿qué edad tiene Mary-Kate Olsen?
+     T: Mary-Kate Olsen tiene 40 años: nació el 13 de junio de 1986 y Wikidata no registra su muerte.
+[en] U: how long ago did Interstellar come out?
+     T: Interstellar came out in 2014, about 13 years ago.
+```
 
 ## entities.country
 

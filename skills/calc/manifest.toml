@@ -432,7 +432,7 @@ courtesy = false
     "i need to turn 5 gallons into liters", "can you convert 180 pounds to kilos?",
     "what's 2 miles in meters", "if it's 25 degrees celsius, what is that in fahrenheit?",
     "i want to know how many minutes are in 4.5 hours", "how many gb is 4096 mb",
-    "how fast is 60 mph in km/h"]
+    "how fast is 60 mph in km/h", "50 dollars in euros", "how much is 20 pounds in yen", "convert 300 danish kroner to euros", "200 norwegian kroner in us dollars", "how much are 80 swiss francs in euros", "500 icelandic kronur to pounds"]
 
   [[intent.slot]]
   name = "amount"

@@ -1,0 +1,85 @@
+# Computed facts (v0.9, docs/spec/entities.md): a person's age, the years
+# since a work came out, a place's density. From the fixture
+# knowledge/test-entities.toml.
+# Given: now defaults to 2027-03-14 18:42 Europe/Madrid.
+
+Given: pack = knowledge/test-entities.toml
+Given: hint = es
+
+# Age at death, from two full dates.
+[es] U: ¿cuántos años tenía Frida Kahlo cuando murió?
+     T: Frida Kahlo murió el 13 de julio de 1954, con 47 años.
+                                                  → answered · entities.life · subject=Frida Kahlo
+[es] U: ¿a qué edad murió Kahlo?
+     T: Frida Kahlo murió el 13 de julio de 1954, con 47 años.
+                                                  → answered · entities.life · subject=Frida Kahlo
+
+# No death recorded: the age today, and the reply says so.
+[es] U: ¿qué edad tiene Mary-Kate Olsen?
+     T: Mary-Kate Olsen tiene 40 años: nació el 13 de junio de 1986 y Wikidata no registra su muerte.
+                                                  → answered · entities.life · subject=Mary-Kate Olsen
+
+# A year alone before Christ and no death: past 120, unknown.
+[es] U: ¿cuántos años tiene Aristóteles?
+     T: No tengo ese dato de «Aristóteles».       → unhandled · entities.life · subject=Aristóteles
+
+# A work: the years since it came out (a year alone: «unos»).
+[es] U: ¿hace cuánto se estrenó Interstellar?
+     T: Interstellar salió en 2014, hace unos 13 años.
+                                                  → answered · entities.life · subject=Interstellar
+[es] U: ¿cuántos años tiene Interstellar?
+     T: Interstellar salió en 2014, hace unos 13 años.
+                                                  → answered · entities.life · subject=Interstellar
+
+# Density: population over area, the country named, dated.
+[es] U: ¿qué densidad de población tiene Lyon?
+     T: Lyon (Francia) tiene una densidad de 10.845 hab./km², según Wikidata (2026).
+                                                  → answered · entities.figure · subject=Lyon
+[es] U: densidad de Australia
+     T: Australia tiene una densidad de 3,6 hab./km², según Wikidata (2026).
+                                                  → answered · entities.figure · subject=Australia
+
+# A name the pack does not hold is declined, not "unknown".
+[es] U: ¿cuántos años tiene tu madre?
+     T: No lo sé.                                 → unhandled · unknown-fact
+[es] U: ¿qué densidad tiene el agua?
+     T: Eso no lo sé.                             → unhandled · unknown-fact
+
+# A thing without what it needs: unknown.
+[es] U: ¿qué densidad de población tiene el catalán?
+     T: No tengo ese dato de «el catalán».        → unhandled · entities.figure · subject=el catalán
+
+# Follow-ups.
+[es] U: ¿cuándo nació Frida Kahlo?
+     T: Frida Kahlo nació el 6 de julio de 1907.  → answered · entities.life · subject=Frida Kahlo
+[es] U: ¿y a qué edad murió?
+     T: Frida Kahlo murió el 13 de julio de 1954, con 47 años.
+                                                  → answered · entities.life · subject=Frida Kahlo
+[es] U: ¿cuántos habitantes tiene Lyon?
+     T: Lyon (Francia) tiene 519.127 habitantes, según Wikidata (2026).
+                                                  → answered · entities.figure · subject=Lyon
+[es] U: ¿y su densidad?
+     T: Lyon (Francia) tiene una densidad de 10.845 hab./km², según Wikidata (2026).
+                                                  → answered · entities.figure · subject=Lyon
+
+Given: hint = en
+
+[en] U: how old was Frida Kahlo when she died?
+     T: Frida Kahlo died on 13 July 1954, at the age of 47.
+                                                  → answered · entities.life · subject=Frida Kahlo
+[en] U: how old is Mary-Kate Olsen?
+     T: Mary-Kate Olsen is 40 years old: born on 13 June 1986, with no death recorded in Wikidata.
+                                                  → answered · entities.life · subject=Mary-Kate Olsen
+[en] U: how long ago did Interstellar come out?
+     T: Interstellar came out in 2014, about 13 years ago.
+                                                  → answered · entities.life · subject=Interstellar
+[en] U: what's the population density of Lyon?
+     T: Lyon (France) has a population density of 10,845 inhabitants per km², according to Wikidata (2026).
+                                                  → answered · entities.figure · subject=Lyon
+[en] U: how old is your mother?
+     T: I don't know that.                        → unhandled · unknown-fact
+[en] U: when was Frida Kahlo born?
+     T: Frida Kahlo was born on 6 July 1907.      → answered · entities.life · subject=Frida Kahlo
+[en] U: how old was she when she died?
+     T: Frida Kahlo died on 13 July 1954, at the age of 47.
+                                                  → answered · entities.life · subject=Frida Kahlo
