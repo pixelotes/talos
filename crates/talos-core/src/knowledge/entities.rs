@@ -329,37 +329,58 @@ impl Knowledge {
         })
     }
 
-    /// Every thing with a number for `predicate` (its first value, as
-    /// stored order goes), for a superlative to rank (v0.9): one scan of
-    /// that predicate's claims, about 30 ms for a figure every place has.
+    /// The things with the largest (or, `least`, the smallest positive)
+    /// numbers for `predicate`, in that order, ties by id in the same
+    /// direction, for a superlative to rank (v0.9); a thing with two values
+    /// comes twice; at most `limit` rows. A pack's `claim_figure` index
+    /// holds them in this order, so only those rows are read; a pack built
+    /// before it is scanned whole (about 40 ms).
     ///
     /// # Errors
     ///
     /// When a pack cannot be read.
-    pub fn entities_by_figure(&self, predicate: &str) -> Result<Vec<(ConceptId, f64)>, Error> {
+    pub fn entities_by_figure(
+        &self,
+        predicate: &str,
+        least: bool,
+        limit: usize,
+    ) -> Result<Vec<(ConceptId, f64)>, Error> {
         self.with(|conn| {
-            let mut seen: std::collections::HashSet<String> = std::collections::HashSet::new();
             let mut out: Vec<(ConceptId, f64)> = Vec::new();
             for db in &self.entities {
+                let order = if least { "ASC" } else { "DESC" };
                 let mut statement = conn
                     .prepare_cached(&format!(
-                        "SELECT c.subject, c.literal FROM {s}.claim c \
+                        "SELECT c.subject, CAST(c.literal AS REAL) AS v FROM {s}.claim c \
                          WHERE c.predicate = (SELECT id FROM {s}.predicate WHERE name = ?1) \
-                         AND c.literal IS NOT NULL AND c.negated = 0 AND c.retracted_at IS NULL ORDER BY c.id",
-                        s = db.schema
+                         AND c.literal IS NOT NULL AND CAST(c.literal AS REAL) > 0 \
+                         AND c.negated = 0 AND c.retracted_at IS NULL \
+                         ORDER BY v {order}, c.subject {order} LIMIT ?2",
+                        s = db.schema,
                     ))
                     .map_err(|e| sql_error(&e))?;
                 let rows = statement
-                    .query_map(params![predicate], |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?)))
+                    .query_map(
+                        params![predicate, i64::try_from(limit).unwrap_or(i64::MAX)],
+                        |row| Ok((row.get::<_, String>(0)?, row.get::<_, f64>(1)?)),
+                    )
                     .map_err(|e| sql_error(&e))?;
                 for row in rows {
-                    let (subject, literal) = row.map_err(|e| sql_error(&e))?;
-                    if let Ok(value) = literal.parse::<f64>()
-                        && seen.insert(subject.clone())
-                    {
-                        out.push((ConceptId(subject), value));
-                    }
+                    let (subject, value) = row.map_err(|e| sql_error(&e))?;
+                    out.push((ConceptId(subject), value));
                 }
+            }
+            if self.entities.len() > 1 {
+                // Several packs: the same order over all.
+                out.sort_by(|(a, va), (b, vb)| {
+                    let by = if least {
+                        va.total_cmp(vb)
+                    } else {
+                        vb.total_cmp(va)
+                    };
+                    by.then_with(|| a.as_str().cmp(b.as_str()))
+                });
+                out.truncate(limit);
             }
             Ok(out)
         })
@@ -430,8 +451,13 @@ impl Knowledge {
                     }
                     None => "NULL".to_owned(),
                 };
+                let rank = if within.popular {
+                    format!("(SELECT MIN(e.rank) FROM {s}.sense e WHERE e.concept_id = m.id)")
+                } else {
+                    "NULL".to_owned()
+                };
                 let sql = format!(
-                    "SELECT m.id, (SELECT MIN(e.rank) FROM {s}.sense e WHERE e.concept_id = m.id), {figure} \
+                    "SELECT m.id, {rank}, {figure} \
                      FROM ({base}) m{}{}",
                     if filters.is_empty() { "" } else { " WHERE " },
                     filters.join(" AND ")
@@ -717,6 +743,9 @@ pub struct Within<'a> {
     pub lack: &'a [&'a str],
     /// The predicate whose first literal is each member's figure.
     pub figure: Option<&'a str>,
+    /// Whether each member's popularity rank is read (a list's order); a
+    /// ranking by figure does without, which saves a lookup per member.
+    pub popular: bool,
 }
 
 /// One thing of [`Knowledge::entities_within`].

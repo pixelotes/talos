@@ -538,6 +538,17 @@ pub fn build_into(conn: &mut Connection, schema: &str, source: &str) -> Result<(
     tx.commit().map_err(|e| sql_error(&e))
 }
 
+/// Indexes a pack has on top of the store's schema (v0.9): the things with
+/// a predicate, and with its number in order, so that a superlative ("the
+/// largest island", «la ciudad más poblada de España») reads the top of a
+/// figure instead of every claim. A pack built before them still answers,
+/// by a scan of its claims. Not in `user.db`, whose claims no ranking reads.
+const PACK_INDEXES: &str = "\
+CREATE INDEX claim_predicate ON claim(predicate, subject);
+CREATE INDEX claim_figure ON claim(predicate, CAST(literal AS REAL), subject)
+  WHERE literal IS NOT NULL AND negated = 0 AND retracted_at IS NULL;
+";
+
 /// Builds a pack file from its source: in memory first, then written whole
 /// with `VACUUM INTO`, so the same source always gives the same bytes (with
 /// the same SQLite, which `Cargo.lock` fixes). An existing file at `out` is
@@ -550,6 +561,8 @@ pub fn build_into(conn: &mut Connection, schema: &str, source: &str) -> Result<(
 pub fn build_file(source: &str, out: &Path) -> Result<(), Error> {
     let mut conn = Connection::open_in_memory().map_err(|e| sql_error(&e))?;
     build_into(&mut conn, "main", source)?;
+    conn.execute_batch(PACK_INDEXES)
+        .map_err(|e| sql_error(&e))?;
     conn.execute_batch("ANALYZE").map_err(|e| sql_error(&e))?;
     match std::fs::remove_file(out) {
         Ok(()) => {}

@@ -196,7 +196,7 @@ pack costs disk, not memory: Talos reads it page by page with a 256 KB cache.
 |---|---|---|---|
 | `vocabulary` | `define`, `relations`, `translate` | 78 MB | CC BY 4.0, CC BY 3.0, WordNet, CC0 |
 | `dictionary-es` (optional) | better Spanish definitions | 80 MB | the dictionary's own |
-| `entities` | `entities` | 127 MB | CC0 (Wikidata) |
+| `entities` | `entities` | 146 MB | CC0 (Wikidata) |
 
 Measured peak memory of a process answering a mixed conversation: 12 MB with
 no pack, 13.5 MB with all three.
