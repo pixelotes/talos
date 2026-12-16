@@ -23,9 +23,9 @@ knowledge packs, and about 12 MB of memory.
 | `calc` | "cuánto es 12 por 12", "15% of 80", "100 km/h a millas por hora", "100 dólares en euros" | `/calc` |
 | `random` | "tira dos dados de 8 caras", "flip a coin", "elige entre pizza y sushi" | `/dado` `/roll`, `/moneda` `/coin` |
 | `define` | "qué significa guitarra", "what does bank mean" | `/definir` `/define` |
-| `relations` | "¿la ballena es un mamífero?", "tipos de árbol", "parts of a flower", "sinónimos de rápido", "opposite of generous" | `/tipos` `/kinds`, `/partes` `/parts`, `/sinonimos` `/synonyms`, `/antonimos` `/antonyms` |
+| `relations` | "¿la ballena es un mamífero?", "tipos de árbol", "parts of a flower", "¿la mano tiene dedos?", "sinónimos de rápido", "opposite of generous" | `/tipos` `/kinds`, `/partes` `/parts`, `/sinonimos` `/synonyms`, `/antonimos` `/antonyms` |
 | `translate` | "cómo se dice perro en inglés", "translate good morning to Spanish" | `/traduce` `/translate` |
-| `entities` | "quién dirigió Interstellar", "capital de Australia", "¿cuántos habitantes tiene Lyon?", "when was Frida Kahlo born?", "símbolo del oro" | |
+| `entities` | "quién dirigió Interstellar", "capital de Australia", "¿cuántos habitantes tiene Lyon?", "when was Frida Kahlo born?", "símbolo del oro", "¿cuántos años tenía Cervantes al morir?", "¿cuántos habitantes tiene la capital de Francia?", "el río más largo de Asia", "¿y el segundo?", "list the countries in Africa" | |
 | `wikipedia` | "háblame de Valencia", "quién fue Ramón y Cajal", "tell me about Lisbon" | `/wiki` |
 | `teach` | "cuando digo peli quiero decir dime un refrán" | |
 | `preferences` | "me llamo Ana", "I live in Lisbon", "olvida mi nombre" | |
@@ -199,7 +199,7 @@ pack costs disk, not memory: Talos reads it page by page with a 256 KB cache.
 | `entities` | `entities` | 146 MB | CC0 (Wikidata) |
 
 Measured peak memory of a process answering a mixed conversation: 12 MB with
-no pack, 13.5 MB with all three.
+no pack, 16.5 MB with all three (20 MB when it ranks places).
 
 ### The vocabulary pack
 
@@ -265,12 +265,13 @@ in [evals/BASELINE.md](evals/BASELINE.md) and
 
 | | Now | Target |
 |---|---|---|
-| Intents recognised, on the evaluation batteries (503 phrases each) | 93 % (es), 91 % (en) | 92 %, 95 % |
+| Intents recognised, on the evaluation batteries (543 phrases each, mean of 5 trainings) | 94.3 % (es), 92.8 % (en) | 93 %, 95 % |
 | Wrongly accepted, of 113 messages that should not be | 2 (es), 2 (en) | at most 3 |
 | Small talk ending in "I didn't understand that" (90 turns) | 23 % (es), 20 % (en) | 15 % |
-| Binary | 5.1 MB (4.3 MB without the network client) | 6 MB |
-| Memory, a mixed conversation with every pack attached | about 13.5 MB | 20 MB |
+| Binary | 5.4 MB (4.5 MB without the network client) | 6 MB |
+| Memory, a mixed conversation with every pack attached | about 16.5 MB; 20 MB with rankings of places | 20 MB |
 | A dictionary lookup, p99 | 1.3 ms | 10 ms |
+| A ranking of places ("the largest island"), worst seen | 18 ms | 50 ms |
 
 The batteries are small: retraining alone moves them by about a point, so
 compare changes by the mean of several seeds ([docs/MODEL.md](docs/MODEL.md)).
