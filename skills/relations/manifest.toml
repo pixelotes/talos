@@ -48,7 +48,8 @@ courtesy = false
     "¿el ajedrez es un deporte?", "¿la abeja es un insecto?", "¿es el lobo un cánido?", "¿el plátano es una fruta?",
     "¿el trigo es un cereal?", "¿una moto es un vehículo?", "¿el arroz es un cereal?", "¿el aguacate es una fruta?",
     "¿la foca es un tipo de pez?", "¿el bambú es una clase de hierba?", "¿el camello es un rumiante?",
-    "¿Plutón es un planeta?", "¿la Tierra es un planeta?", "¿el ratón es un roedor?", "¿la cobra es una serpiente?"]
+    "¿Plutón es un planeta?", "¿la Tierra es un planeta?", "¿el ratón es un roedor?", "¿la cobra es una serpiente?",
+    "¿el tomate cuenta como fruta?", "¿se considera la ballena un pez?", "¿es cierto que el murciélago es un ave?", "la araña es un insecto, ¿verdad?", "¿era Plutón un planeta?", "¿sabes si el pingüino es un ave?", "me preguntaba si el cacahuete es un fruto seco", "¿el delfín se considera un mamífero?", "¿es verdad que la fresa es una baya?", "¿los tomates se consideran verduras?"]
   en = ["is a peanut a nut", "is the whale a fish", "is a penguin a bird or not", "can we consider bread a cereal", "is a potato considered a vegetable", "does a dolphin count as a mammal", "is a whale a mammal?", "is a violin a musical instrument?", "are whales fish?", "are bats birds?",
     "is a penguin a bird?", "is a strawberry a fruit?", "is a sofa a piece of furniture?", "is gold a metal?",
     "is a rose a flower?", "is an oak a tree?", "is a shark a fish?", "is a dolphin a fish?", "are octopuses molluscs?",
@@ -60,7 +61,8 @@ courtesy = false
     "is a motorbike a vehicle?", "is rice a grain?", "is an avocado a fruit?", "is a seal a kind of fish?",
     "is bamboo a type of grass?", "is a camel a ruminant?", "is Pluto a planet?", "is the Earth a planet?",
     "is a mouse a rodent?", "is a cobra a snake?", "are ants insects?", "are peppers fruit?",
-    "so is a guitar a string instrument?", "is a bench a seat?"]
+    "so is a guitar a string instrument?", "is a bench a seat?",
+    "does a tomato count as a fruit?", "is a whale considered a fish?", "is it true that a bat is a bird?", "a spider is an insect, right?", "was Pluto a planet?", "do you know if a penguin is a bird?", "I wonder whether a peanut is a nut", "would a dolphin be classed as a mammal?", "is a shark regarded as a fish?", "are tomatoes considered vegetables?"]
 
   [[intent.slot]]
   name = "subject"
@@ -127,6 +129,65 @@ courtesy = false
   [[intent.pattern]]
   lang = "en"
   regex = '^(?:(?:so|and|ok|okay),?\s+)?are\s+(?<pair>[^?]+?)\s*\?[\s?.!]*$'
+
+  # v0.9: more of the spec's phrasings (knowledge.md, relations.is_a): «cuenta
+  # como», «se considera», «¿es cierto que…?», a tag question, the past, and
+  # the lead-ins «¿sabes si…?», «me preguntaba si…» (then the question mark
+  # may be missing).
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:(?:y|oye|pues|entonces|a\s+ver),?\s+)?(?:(?:sabes|sabrias\s+decirme|me\s+(?:puedes|podrias)\s+decir|me\s+dices|tienes\s+idea\s+de)\s+si\s+|me\s+preguntaba\s+si\s+|me\s+pregunto\s+si\s+)?(?:(?:el|la|los|las|un|una|unos|unas)\s+)?(?<subject>[^\s?,]+(?:\s+(?:de\s+)?[^\s?,]+){0,2}?)\s+(?:cuenta|cuentan)\s+como\s+(?:(?:un|una|unos|unas)\s+)?(?:(?:tipo|clase|especie)\s+de\s+)?(?<class>[^?,]+?)\s*\?[\s?!.]*$'''
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:(?:y|oye|pues|entonces|a\s+ver),?\s+)?(?:(?:sabes|sabrias\s+decirme|me\s+(?:puedes|podrias)\s+decir|me\s+dices|tienes\s+idea\s+de)\s+si\s+|me\s+preguntaba\s+si\s+|me\s+pregunto\s+si\s+)?(?:se\s+considera|se\s+consideran|se\s+puede\s+considerar)\s+(?:(?:el|la|los|las|un|una|unos|unas)\s+)?(?<subject>[^\s?,]+(?:\s+(?:de\s+)?[^\s?,]+){0,2}?)\s+(?:como\s+)?(?:(?:un|una|unos|unas)\s+)?(?:(?:tipo|clase|especie)\s+de\s+)?(?<class>[^?,]+?)\s*\?[\s?!.]*$'''
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:(?:y|oye|pues|entonces|a\s+ver),?\s+)?(?:(?:sabes|sabrias\s+decirme|me\s+(?:puedes|podrias)\s+decir|me\s+dices|tienes\s+idea\s+de)\s+si\s+|me\s+preguntaba\s+si\s+|me\s+pregunto\s+si\s+)?(?:(?:el|la|los|las|un|una|unos|unas)\s+)?(?<subject>[^\s?,]+(?:\s+(?:de\s+)?[^\s?,]+){0,2}?)\s+(?:se\s+considera|se\s+consideran|es\s+considerad[oa]|son\s+considerad[oa]s)\s+(?:como\s+)?(?:(?:un|una|unos|unas)\s+)?(?:(?:tipo|clase|especie)\s+de\s+)?(?<class>[^?,]+?)\s*\?[\s?!.]*$'''
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:(?:y|oye|pues),?\s+)?(?:es\s+(?:cierto|verdad)|seguro)\s+que\s+(?:(?:el|la|los|las|un|una|unos|unas)\s+)?(?<subject>[^\s?,]+(?:\s+(?:de\s+)?[^\s?,]+){0,2}?)\s+(?:es|era|son|eran)\s+(?:(?:un|una|unos|unas)\s+)?(?:(?:tipo|clase|especie)\s+de\s+)?(?<class>[^?,]+?)\s*\?[\s?!.]*$'''
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:(?:el|la|los|las|un|una|unos|unas)\s+)?(?<subject>[^\s?,]+(?:\s+(?:de\s+)?[^\s?,]+){0,2}?)\s+(?:es|son)\s+(?:(?:un|una|unos|unas)\s+)?(?:(?:tipo|clase|especie)\s+de\s+)?(?<class>[^?,]+?)\s*,\s*[¿\s]*(?:verdad|no|cierto|a\s+que\s+si)\s*\?[\s?!.]*$'''
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:(?:y|oye|pues|entonces|a\s+ver),?\s+)?(?:(?:sabes|sabrias\s+decirme|me\s+(?:puedes|podrias)\s+decir|me\s+dices|tienes\s+idea\s+de)\s+si\s+|me\s+preguntaba\s+si\s+|me\s+pregunto\s+si\s+)?(?:era|eran)\s+(?:(?:el|la|los|las|un|una|unos|unas)\s+)?(?<subject>[^\s?,]+(?:\s+(?:de\s+)?[^\s?,]+){0,2}?)\s+(?:(?:un|una|unos|unas)\s+)?(?:(?:tipo|clase|especie)\s+de\s+)?(?<class>[^?,]+?)\s*\?[\s?!.]*$'''
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:(?:y|oye|pues|entonces|a\s+ver),?\s+)?(?:(?:sabes|sabrias\s+decirme|me\s+(?:puedes|podrias)\s+decir|me\s+dices|tienes\s+idea\s+de)\s+si\s+|me\s+preguntaba\s+si\s+|me\s+pregunto\s+si\s+)?(?:el|la|un|una)\s+(?<subject>[^\s?,]+(?:\s+(?:de\s+)?[^\s?,]+){0,2}?)\s+(?:es|era)\s+(?:un|una)\s+(?<class>[^?,]+?)[\s?.!]*$'''
+
+  # v0.9: the same in English: "does X count as a Y", "is X considered a Y",
+  # "is it true that…", a tag question, "was X a Y", and "do you know if /
+  # I wonder whether X is a Y".
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:(?:so|and|ok|okay|hey),?\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|any\s+idea)\s+(?:if|whether)\s+|i\s+(?:was\s+)?wonder(?:ing)?\s+(?:if|whether)\s+|tell\s+me\s+(?:if|whether)\s+)?(?:does|do|would|did)\s+(?:(?:a|an|the)\s+)?(?<subject>[^?,]+?)\s+count\s+as\s+(?:an?\s+)?(?:(?:kind|type|sort|form)\s+of\s+)?(?<class>[^?,]+?)[\s?.!]*$'''
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:(?:so|and|ok|okay|hey),?\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|any\s+idea)\s+(?:if|whether)\s+|i\s+(?:was\s+)?wonder(?:ing)?\s+(?:if|whether)\s+|tell\s+me\s+(?:if|whether)\s+)?(?:is|are|was|were|would)\s+(?:(?:a|an|the)\s+)?(?<subject>[^?,]+?)\s+(?:be\s+)?(?:considered|classed\s+as|classified\s+as|counted\s+as|regarded\s+as)\s+(?:(?:a|an)\s+)?(?:(?:kind|type|sort|form)\s+of\s+)?(?<class>[^?,]+?)[\s?.!]*$'''
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:(?:so|and),?\s+)?is\s+it\s+(?:true|right|correct)\s+that\s+(?:(?:a|an|the)\s+)?(?<subject>[^?,]+?)\s+(?:is|was)\s+(?:a|an)\s+(?:(?:kind|type|sort|form)\s+of\s+)?(?<class>[^?,]+?)[\s?.!]*$'''
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:(?:a|an|the)\s+)?(?<subject>[^?,]+?)\s+(?:is|was)\s+(?:a|an)\s+(?:(?:kind|type|sort|form)\s+of\s+)?(?<class>[^?,]+?)\s*,\s*(?:right|isn\x27t\s+it|wasn\x27t\s+it|correct|no|yes)\s*\?[\s?.!]*$'''
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:(?:so|and|ok|okay|hey),?\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|any\s+idea)\s+(?:if|whether)\s+|i\s+(?:was\s+)?wonder(?:ing)?\s+(?:if|whether)\s+|tell\s+me\s+(?:if|whether)\s+)?(?:was|were)\s+(?:(?:a|an|the)\s+)?(?<subject>[^?,]+?)\s+(?:a|an)\s+(?:(?:kind|type|sort|form)\s+of\s+)?(?<class>[^?,]+?)[\s?.!]*$'''
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:(?:so|and|ok|okay|hey),?\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|any\s+idea)\s+(?:if|whether)\s+|i\s+(?:was\s+)?wonder(?:ing)?\s+(?:if|whether)\s+|tell\s+me\s+(?:if|whether)\s+)(?:(?:a|an|the)\s+)?(?<subject>[^?,]+?)\s+(?:is|was)\s+(?:a|an)\s+(?:(?:kind|type|sort|form)\s+of\s+)?(?<class>[^?,]+?)[\s?.!]*$'''
 
 [[intent]]
 id = "relations.kinds"
@@ -206,7 +267,9 @@ command = { es = "/partes", en = "/parts", slot = "whole" }
     "¿qué partes tiene un piano?", "partes de una puerta", "¿cuáles son las partes de un castillo?",
     "partes de un tren", "¿qué partes tiene un insecto?", "las partes de una hoja", "partes del sistema solar",
     "¿de qué se compone una iglesia?", "dime las partes de un cuchillo", "¿qué partes tiene la cabeza?",
-    "componentes de una lavadora", "¿qué componentes tiene una impresora?", "los componentes de una radio"]
+    "componentes de una lavadora", "¿qué componentes tiene una impresora?", "los componentes de una radio",
+    "¿qué partes forman una bicicleta?", "¿qué piezas componen un motor?", "¿en qué partes se divide el cerebro?", "¿de qué consta un ordenador?", "¿de qué está compuesto un violín?", "nombra las partes de una flor", "enumérame las piezas de un reloj", "¿cuáles son las partes principales de un barco?", "¿cómo se compone una célula?", "¿qué componentes lleva un móvil?",
+    "¿la bicicleta tiene pedales?", "¿el coche lleva volante?", "¿un reloj tiene agujas?", "¿tiene el piano teclas?", "¿la flor tiene pétalos?", "¿los peces tienen pulmones?"]
   en = ["what parts does a bicycle have", "what pieces make up an engine", "what's inside a watch", "what is a flower composed of", "what components make up a car", "which parts does the heart have", "how is a tree made up", "parts of a violin", "parts of a lute", "what parts does a violin have?", "what are the parts of a truck?", "parts of a tulip",
     "tell me the parts of a tree", "what are the parts of a scooter?", "what is an eye made up of?",
     "what parts does the human body have?", "parts of a computer", "what parts does a house have?",
@@ -217,7 +280,9 @@ command = { es = "/partes", en = "/parts", slot = "whole" }
     "parts of a door", "what are the parts of a castle?", "parts of a train", "what parts does an insect have?",
     "the parts of a leaf", "parts of the solar system", "what's a church made up of?", "tell me the parts of a knife",
     "what parts does the head have?", "components of a washing machine", "what components does a printer have?",
-    "the components of a radio"]
+    "the components of a radio",
+    "what does a bicycle consist of", "what is a computer composed of", "which parts make up a guitar", "what makes up a flower", "what are a car's parts", "name the parts of a cell", "list the main parts of an engine", "what are the different parts of a ship", "what pieces does a chess set have", "what components go into a phone",
+    "does a bicycle have pedals?", "does a car have a steering wheel?", "has a clock got hands?", "does the piano have keys?", "do fish have lungs?", "does a flower have petals?"]
 
   [[intent.slot]]
   name = "whole"
@@ -227,6 +292,11 @@ command = { es = "/partes", en = "/parts", slot = "whole" }
 
   [[intent.slot]]
   name = "sense"
+  type = "term"
+
+  # The yes/no form («¿la guitarra tiene cuerdas?»): the part asked about.
+  [[intent.slot]]
+  name = "part"
   type = "term"
 
   [[intent.pattern]]
@@ -252,6 +322,91 @@ command = { es = "/partes", en = "/parts", slot = "whole" }
   [[intent.pattern]]
   lang = "en"
   regex = '^(?:(?:so|and|ok|okay),?\s+)?what(?:\s+is|\s+are|\x27s|s)\s+(?<whole>[^?]+?)\s+made\s+up\s+of[\s?.!]*$'
+
+  # v0.9: more of the spec's phrasings (knowledge.md, relations.parts): what
+  # forms or makes up a thing, what it divides into, what it consists of, and
+  # «nombra / enumera las partes de…». Not «¿de qué está hecho?», a material.
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:(?:y|oye|pues|vale|a\s+ver),?\s+)?(?:(?:me\s+)?(?:dices|puedes\s+decir|podrias\s+decir)\s+|dime\s+|sabes\s+|quiero\s+saber\s+)?(?:que|cuales\s+son\s+las)\s+(?:partes|piezas|componentes|elementos)\s+(?:que\s+)?(?:forman|componen|integran|conforman|lleva|llevan|tienen)\s+(?<whole>[^?]+?)[\s?.!]*$'''
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:(?:y|oye|pues|vale|a\s+ver),?\s+)?(?:(?:me\s+)?(?:dices|puedes\s+decir|podrias\s+decir)\s+|dime\s+|sabes\s+|quiero\s+saber\s+)?en\s+(?:que|cuantas)\s+(?:partes|piezas)\s+se\s+(?:divide|compone|descompone)\s+(?<whole>[^?]+?)[\s?.!]*$'''
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:(?:y|oye|pues|vale|a\s+ver),?\s+)?(?:(?:me\s+)?(?:dices|puedes\s+decir|podrias\s+decir)\s+|dime\s+|sabes\s+|quiero\s+saber\s+)?(?:de\s+que|con\s+que)\s+(?:(?:partes|piezas|componentes|elementos)\s+)?(?:esta|estan)\s+(?:formad[oa]s?|compuest[oa]s?|montad[oa]s?)\s+(?<whole>[^?]+?)[\s?.!]*$'''
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:(?:y|oye|pues|vale|a\s+ver),?\s+)?(?:(?:me\s+)?(?:dices|puedes\s+decir|podrias\s+decir)\s+|dime\s+|sabes\s+|quiero\s+saber\s+)?de\s+que\s+consta\s+(?<whole>[^?]+?)[\s?.!]*$'''
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:(?:y|oye|pues|vale),?\s+)?(?:nombra(?:me)?|enumera(?:me)?|menciona(?:me)?|lista(?:me)?|ensename)\s+(?:las\s+|los\s+)?(?:partes|piezas|componentes|elementos)\s+(?:de|del)\s+(?<whole>[^?]+?)[\s?.!]*$'''
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:(?:y|oye|pues|vale|a\s+ver),?\s+)?(?:(?:me\s+)?(?:dices|puedes\s+decir|podrias\s+decir)\s+|dime\s+|sabes\s+|quiero\s+saber\s+)?(?:que|cuales)\s+son\s+(?:las\s+|los\s+)?(?:partes|piezas|componentes|elementos)\s+(?:principales\s+|basic[oa]s\s+)?(?:de|del)\s+(?<whole>[^?]+?)[\s?.!]*$'''
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:(?:y|oye|pues|vale|a\s+ver),?\s+)?(?:(?:me\s+)?(?:dices|puedes\s+decir|podrias\s+decir)\s+|dime\s+|sabes\s+|quiero\s+saber\s+)?como\s+se\s+(?:compone|divide|estructura)\s+(?<whole>[^?]+?)[\s?.!]*$'''
+
+  # v0.9: the same in English: "consist of", "composed of", what makes it up,
+  # "X's parts", "name the parts of". Not "what is X made of", a material.
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:(?:so|and|ok|okay|hey),?\s+)?(?:(?:can|could)\s+you\s+tell\s+me\s+|tell\s+me\s+|do\s+you\s+know\s+|i\s+want\s+to\s+know\s+)?what\s+(?:does|do)\s+(?<whole>[^?]+?)\s+(?:consist|consists)\s+of[\s?.!]*$'''
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:(?:so|and|ok|okay|hey),?\s+)?(?:(?:can|could)\s+you\s+tell\s+me\s+|tell\s+me\s+|do\s+you\s+know\s+|i\s+want\s+to\s+know\s+)?what(?:\s+is|\s+are|\x27s|s)\s+(?<whole>[^?]+?)\s+(?:composed|comprised|built\s+up)\s+of[\s?.!]*$'''
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:(?:so|and|ok|okay|hey),?\s+)?(?:(?:can|could)\s+you\s+tell\s+me\s+|tell\s+me\s+|do\s+you\s+know\s+|i\s+want\s+to\s+know\s+)?(?:what|which)\s+(?:parts|pieces|components|elements|sections)\s+(?:make\s+up|form|go\s+into|are\s+in|does\s+it\s+take\s+to\s+make)\s+(?<whole>[^?]+?)[\s?.!]*$'''
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:(?:so|and|ok|okay|hey),?\s+)?(?:(?:can|could)\s+you\s+tell\s+me\s+|tell\s+me\s+|do\s+you\s+know\s+|i\s+want\s+to\s+know\s+)?what\s+makes\s+up\s+(?<whole>[^?]+?)[\s?.!]*$'''
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:(?:so|and|ok|okay|hey),?\s+)?(?:(?:can|could)\s+you\s+tell\s+me\s+|tell\s+me\s+|do\s+you\s+know\s+|i\s+want\s+to\s+know\s+)?what\s+are\s+(?<whole>[^?]+?)(?:\x27s|s\x27)\s+(?:parts|pieces|components|elements|sections)[\s?.!]*$'''
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:(?:so|and|ok|okay),?\s+)?(?:(?:can|could)\s+you\s+)?(?:name|list|give\s+me|show\s+me)\s+(?:the|all\s+the|some)\s+(?:(?:main|different|basic)\s+)?(?:parts|pieces|components|elements|sections)\s+of\s+(?<whole>[^?]+?)[\s?.!]*$'''
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:(?:so|and|ok|okay|hey),?\s+)?(?:(?:can|could)\s+you\s+tell\s+me\s+|tell\s+me\s+|do\s+you\s+know\s+|i\s+want\s+to\s+know\s+)?what\s+are\s+the\s+(?:main|different|basic|key)\s+(?:parts|pieces|components|elements|sections)\s+of\s+(?<whole>[^?]+?)[\s?.!]*$'''
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:(?:so|and|ok|okay|hey),?\s+)?(?:(?:can|could)\s+you\s+tell\s+me\s+|tell\s+me\s+|do\s+you\s+know\s+|i\s+want\s+to\s+know\s+)?(?:what|which)\s+(?:parts|pieces|components|elements|sections)\s+(?:is|are)\s+(?<whole>[^?]+?)\s+(?:made\s+up\s+of|composed\s+of|divided\s+into)[\s?.!]*$'''
+
+  # v0.9: the yes/no form of the spec (knowledge.md, relations.parts): «¿la
+  # guitarra tiene cuerdas?», «¿lleva el violín mástil?», "does a violin have
+  # strings?", "has a guitar got a neck?". The whole needs an article, so a
+  # name («¿Madrid tiene metro?») is not taken for a word.
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:(?:y|oye|pues|entonces),?\s+)?(?:(?:sabes|me\s+dices)\s+si\s+)?(?:el|la|los|las|un|una|unos|unas)\s+(?<whole>[^\s?,]+(?:\s+(?:de\s+)?[^\s?,]+)?)\s+(?:tiene|tienen|lleva|llevan)\s+(?:(?:un|una|unos|unas|el|la|los|las)\s+)?(?<part>[^?,]+?)\s*\?[\s?!.]*$'''
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:(?:y|oye|pues|entonces),?\s+)?(?:tiene|tienen|lleva|llevan)\s+(?:el|la|los|las|un|una|unos|unas)\s+(?<whole>[^\s?,]+)\s+(?:(?:un|una|unos|unas|el|la|los|las)\s+)?(?<part>[^?,]+?)\s*\?[\s?!.]*$'''
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:(?:so|and|ok|okay),?\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me)\s+(?:if|whether)\s+)?(?:does|do)\s+(?:a|an|the)\s+(?<whole>[^?,]+?)\s+have\s+(?:(?:a|an|any|the)\s+)?(?<part>[^?,]+?)[\s?.!]*$'''
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:(?:so|and|ok|okay),?\s+)?(?:has|have)\s+(?:a|an|the)\s+(?<whole>[^?,]+?)\s+got\s+(?:(?:a|an|any)\s+)?(?<part>[^?,]+?)[\s?.!]*$'''
 
 [[intent]]
 id = "relations.synonyms"
@@ -429,6 +584,23 @@ en = ["Like any {class}, \"{word}\" has: {inherited}."]
 [reply.parts_none]
 es = ["No conozco las partes de «{word}»."]
 en = ["I don't know the parts of \"{word}\"."]
+
+# The yes/no form: «¿la guitarra tiene cuerdas?».
+[reply.has_part_yes]
+es = ["Sí: «{whole}» tiene {part}."]
+en = ["Yes: \"{whole}\" has {part}."]
+
+[reply.has_part_inherited]
+es = ["Sí: por ser «{class}», «{whole}» tiene {part}."]
+en = ["Yes: like any {class}, \"{whole}\" has {part}."]
+
+[reply.has_part_no]
+es = ["No: «{whole}» no tiene {part}."]
+en = ["No: \"{whole}\" has no {part}."]
+
+[reply.has_part_unknown]
+es = ["Nada de lo que sé dice que «{whole}» tenga {part}."]
+en = ["Nothing I know says \"{whole}\" has {part}."]
 
 [reply.ask_class_kinds]
 es = ["¿Tipos de qué?"]

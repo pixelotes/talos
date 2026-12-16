@@ -397,7 +397,8 @@ courtesy = false
     "en qué unidades me hablas", "qué tienes guardado sobre mí", "qué te acuerdas de mí",
     "a ver, qué sabes de mí", "cómo me llamo, te acuerdas?", "dónde vivo, lo sabes?",
     "qué recuerdas de lo que te dije", "cómo me llamo yo?", "me conoces?", "q sabes de mi", "como me yamo",
-    "donde vivo yo"]
+    "donde vivo yo",
+    "no me acuerdo de qué nombre te di, ¿cómo me llamo según tú?", "oye, ¿tienes guardado dónde vivo o no?", "me preguntaba qué unidades tengo puestas"]
   en = ["where did I tell you I live", "which units do I use", "what's my name", "what is my name?", "what do you know about me?", "where do I live?",
     "which units do I use", "do you remember my name?", "what do you remember about me",
     "where am I, according to you?", "remind me, what's my name again", "who am I?",
@@ -419,7 +420,8 @@ courtesy = false
     "what do you know about me so far", "remind me where i live", "what city did i give you",
     "which units did i choose", "what have you saved about me", "do you know who i am?",
     "what do you have on file for me", "what's the name you have for me", "whats my name", "wheres my city",
-    "what do u know about me", "tell me my city", "what do you know about me, then?"]
+    "what do u know about me", "tell me my city", "what do you know about me, then?",
+    "I can't remember what name I gave you, what do you call me?", "hey, have you got where I live saved or not?", "I was wondering which units I've set"]
 
   [[intent.slot]]
   name = "key"

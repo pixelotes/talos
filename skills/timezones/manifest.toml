@@ -62,7 +62,8 @@ command = { es = "/horaen", en = "/timein", slot = "place" }
     "qué hora es allí", "y allí qué hora es", "qué hora es en Quito ahorita",
     "si en Madrid son las 9, qué hora es en Tokio",
     "qué hora tienen ahora en Seúl", "la hora en Lima, porfa", "hora actual en Berlín",
-    "cómo van de hora en Buenos Aires", "qué hora será ahora en Tokio"]
+    "cómo van de hora en Buenos Aires", "qué hora será ahora en Tokio",
+    "mi hermano está en Lima y no sé si llamarle ya, ¿qué hora es allí?", "perdona, ¿me dices qué hora es ahora mismo en Pekín?", "quería saber qué hora es en Buenos Aires antes de escribir a mi madre"]
   en = ["can you tell me the time in Rome", "look up the time in Bangkok", "what's the clock saying in Oslo", "what time is it in Tokyo", "what's the time in New York", "time in London",
     "what time is it in New York right now", "do you know what time it is in Sydney",
     "tell me the time in Los Angeles please", "what time is it in Mexico City",
@@ -100,7 +101,8 @@ command = { es = "/horaen", en = "/timein", slot = "place" }
     "what's the time like in Bangkok", "could you check what time it is in Nairobi",
     "what time is it currently in Athens", "tell me what time it is in Lima", "i need the time in Jakarta",
     "is it late in Sydney right now", "what time will it be in Sydney now", "what time is it in Hawaii",
-    "wat time is it in Rome", "time in nyc"]
+    "wat time is it in Rome", "time in nyc",
+    "my brother is in Lima and I don't want to wake him, what time is it there now?", "sorry to bother you, could you tell me what time it is in Beijing right now?", "before I text my mum, what's the time in Buenos Aires?"]
 
   [[intent.slot]]
   name = "place"
@@ -330,7 +332,8 @@ courtesy = false
     "hay diferencia horaria entre Portugal y España?", "y con Pekín cuántas horas son?",
     "la diferencia de hora con Buenos Aires", "llevan la misma hora Berlín y París?",
     "cuánta diferencia hay entre Madrid y Lima", "están en el mismo huso horario Lisboa y Londres?",
-    "cuántas horas de ventaja lleva Tokio sobre Madrid", "en Nueva York es más tarde o más temprano que en Madrid?"]
+    "cuántas horas de ventaja lleva Tokio sobre Madrid", "en Nueva York es más tarde o más temprano que en Madrid?",
+    "tengo que llamar a mi prima que vive en Sídney, ¿cuántas horas de diferencia hay con Madrid?", "oye, una duda, ¿qué diferencia horaria hay entre Londres y Nueva York?", "me voy de viaje a Tokio y quería saber cuántas horas de diferencia hay con España", "¿sabes cuántas horas nos llevamos con México?"]
   en = ["what's the time difference with Japan", "how many hours apart are Madrid and Lima", "how many hours ahead of Chile are we", "what's the time gap to New York", "how many hours behind are they in Colombia", "what's the time difference between Madrid and Tokyo", "how many hours ahead is Tokyo of London",
     "how far behind is Los Angeles from Madrid", "time difference between London and Delhi", "is Delhi ahead of Dubai",
     "are Lima and Bogota on the same time", "Mexico City vs Chicago, what's the difference",
@@ -367,7 +370,8 @@ courtesy = false
     "how many hours between Paris and Dubai", "is Sydney ahead of us",
     "is it the same time in Lisbon as in London", "how much later is it in Moscow",
     "how much earlier is it in Chicago", "what's the time difference to Singapore",
-    "how many hours apart are we from Seoul"]
+    "how many hours apart are we from Seoul",
+    "I need to call my cousin in Sydney, how many hours ahead of Madrid are they?", "quick question, what's the time difference between London and New York?", "I'm flying to Tokyo next week, how far ahead of Spain is it?", "do you know how many hours behind us Mexico City is?"]
 
   [[intent.slot]]
   name = "from"
@@ -619,6 +623,50 @@ courtesy = false
   lang = "en"
   regex = '''^is\s+it\s+the\s+same\s+time\s+in\s+(?<from>(?:[^\d]+?|(?:utc|gmt) ?[+-]\d{1,2}(?::?\d\d)?))\s+(?:as|and)\s+(?:in\s+)?(?<to>(?:[^\d]+?|(?:utc|gmt) ?[+-]\d{1,2}(?::?\d\d)?))[\s?.!]*$'''
   slots = { form = "same" }
+
+  # v0.9: more of the spec's forms (who is ahead or behind, yes/no): «¿en
+  # Tokio es más tarde o más temprano?», «¿cuántas horas de adelanto tiene
+  # X?», a time-zone difference; "is Tokyo ahead or behind?", "how many hours
+  # later is it in X", "does X have the same time as Y".
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:(?:y|oye|a\s+ver),?\s+)?(?:(?:sabes|me\s+dices|dime)\s+)?(?:cuantas\s+horas|cuanto)\s+de\s+(?:adelanto|retraso|diferencia)\s+(?:tiene|lleva|hay\s+con|tenemos\s+con)\s+(?<to>(?:[^\d]+?|(?:utc|gmt) ?[+-]\d{1,2}(?::?\d\d)?))(?:\s+(?:con|respecto\s+a|sobre)\s+(?<from>(?:[^\d]+?|(?:utc|gmt) ?[+-]\d{1,2}(?::?\d\d)?)))?[\s?.!]*$'''
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:(?:y|oye|a\s+ver),?\s+)?(?:(?:sabes|me\s+dices|dime)\s+)?(?:si\s+)?en\s+(?<to>(?:[^\d]+?|(?:utc|gmt) ?[+-]\d{1,2}(?::?\d\d)?))\s+(?:es|son|van|esta|estan)\s+(?:mas\s+tarde|mas\s+temprano|por\s+delante|por\s+detras|adelantad[oa]s?|atrasad[oa]s?)(?:\s+o\s+(?:mas\s+tarde|mas\s+temprano|por\s+delante|por\s+detras|adelantad[oa]s?|atrasad[oa]s?))?(?:\s+que\s+(?:aqui|nosotros))?[\s?.!]*$'''
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:(?:y|oye|a\s+ver),?\s+)?(?:(?:sabes|me\s+dices|dime)\s+)?cuantas\s+horas\s+(?:mas\s+tarde|mas\s+temprano|de\s+mas|de\s+menos)\s+(?:es|son|hay|van)\s+en\s+(?<to>(?:[^\d]+?|(?:utc|gmt) ?[+-]\d{1,2}(?::?\d\d)?))(?:\s+que\s+en\s+(?<from>(?:[^\d]+?|(?:utc|gmt) ?[+-]\d{1,2}(?::?\d\d)?)))?[\s?.!]*$'''
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:(?:y|oye|a\s+ver),?\s+)?(?:(?:sabes|me\s+dices|dime)\s+)?(?:que|cual\s+es\s+la)\s+diferencia\s+de\s+(?:huso\s+horario|husos\s+horarios|zona\s+horaria|zonas\s+horarias)\s+(?:hay\s+)?entre\s+(?<from>.+)\s+(?:y|e)\s+(?<to>(?:[^\d]+?|(?:utc|gmt) ?[+-]\d{1,2}(?::?\d\d)?))[\s?.!]*$'''
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:(?:y|oye|a\s+ver),?\s+)?(?:(?:sabes|me\s+dices|dime)\s+)?(?:que|cual\s+es\s+la)\s+diferencia\s+de\s+(?:huso\s+horario|zona\s+horaria)\s+(?:hay\s+|tenemos\s+)?con\s+(?<to>(?:[^\d]+?|(?:utc|gmt) ?[+-]\d{1,2}(?::?\d\d)?))[\s?.!]*$'''
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:(?:and|so|ok),?\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|tell\s+me)\s+)?(?:is\s+(?:it\s+)?)?(?:in\s+)?(?<to>(?:[^\d]+?|(?:utc|gmt) ?[+-]\d{1,2}(?::?\d\d)?))\s+(?:ahead|behind)\s+or\s+(?:ahead|behind)(?:\s+(?:of\s+)?(?<from>(?:[^\d]+?|(?:utc|gmt) ?[+-]\d{1,2}(?::?\d\d)?)))?[\s?.!]*$'''
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:(?:and|so|ok),?\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|tell\s+me)\s+)?how\s+many\s+hours\s+(?:later|earlier|ahead|behind)\s+is\s+it\s+in\s+(?<to>(?:[^\d]+?|(?:utc|gmt) ?[+-]\d{1,2}(?::?\d\d)?))(?:\s+than\s+(?:in\s+)?(?<from>(?:[^\d]+?|(?:utc|gmt) ?[+-]\d{1,2}(?::?\d\d)?)))?[\s?.!]*$'''
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:(?:and|so|ok),?\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|tell\s+me)\s+)?(?:what\x27s|whats|what\s+is)\s+the\s+time\s*zone\s+difference\s+between\s+(?<from>.+)\s+and\s+(?<to>(?:[^\d]+?|(?:utc|gmt) ?[+-]\d{1,2}(?::?\d\d)?))[\s?.!]*$'''
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:(?:and|so|ok),?\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|tell\s+me)\s+)?(?:what\x27s|whats|what\s+is)\s+the\s+time\s*zone\s+difference\s+with\s+(?<to>(?:[^\d]+?|(?:utc|gmt) ?[+-]\d{1,2}(?::?\d\d)?))[\s?.!]*$'''
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:(?:and|so|ok),?\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|tell\s+me)\s+)?does\s+(?<from>(?:[^\d]+?|(?:utc|gmt) ?[+-]\d{1,2}(?::?\d\d)?))\s+have\s+the\s+same\s+time\s+as\s+(?<to>(?:[^\d]+?|(?:utc|gmt) ?[+-]\d{1,2}(?::?\d\d)?))[\s?.!]*$'''
 
 [reply.time]
 es = ["En {place} {clock}{note}."]

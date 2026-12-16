@@ -56,7 +56,8 @@ command = { es = "/refran", en = "/fortune" }
     "dame una frase para hoy", "la frase del día", "el refrán del día", "un proverbio chino",
     "un proverbio, anda", "dime algo sabio, anda", "recítame un refrán", "venga, un refrán",
     "a ver, un dicho", "me cuentas un proverbio?", "tienes algún refrán para mí?", "dame un dixo",
-    "una frase de sabiduría", "algún refrán que me sirva", "me sueltas un dicho?"]
+    "una frase de sabiduría", "algún refrán que me sirva", "me sueltas un dicho?",
+    "estoy un poco de bajón, ¿me dices algo bonito de los que sabes, un refrán o algo?", "a ver, sorpréndeme con algún dicho de los tuyos", "antes de irme a dormir, dime un refrán, anda"]
   en = ["tell me an old proverb", "a phrase for today", "give me a famous quote", "read me my fortune", "tell me a fortune", "give me a proverb", "fortune cookie", "say something wise", "give me a saying", "tell me my fortune", "fortune", "another one",
     "tell me a proverb", "give me a fortune", "open a fortune cookie", "what does my fortune cookie say",
     "share some wisdom", "say something deep", "a saying please", "give me an old saying",
@@ -81,7 +82,8 @@ command = { es = "/refran", en = "/fortune" }
     "i'd like a fortune cookie", "a thought for the day",
     "saying of the day", "a chinese proverb", "hit me with a proverb", "lay a proverb on me",
     "got any wise words?", "can i have a fortune?", "read me my fortune", "proverb please",
-    "tell me sumthing wise", "a proverb to start the day", "share some old wisdom", "teach me a proverb"]
+    "tell me sumthing wise", "a proverb to start the day", "share some old wisdom", "teach me a proverb",
+    "I'm feeling a bit down, could you share one of your sayings?", "go on, surprise me with a proverb", "before I go to bed, tell me a saying, please"]
 
   [[intent.pattern]]
   lang = "es"

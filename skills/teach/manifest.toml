@@ -237,7 +237,8 @@ courtesy = false
     "qué expresiones mías conoces", "tienes apuntada alguna frase mía", "cuántos atajos te he enseñado", "qué te he enseñado hasta ahora",
     "ver mis frases", "qué hay en mi lista de frases", "qué datos te he enseñado yo",
     "muéstrame todo lo que te he enseñado", "enséñame todo lo que has aprendido de mí",
-    "qué cosas recuerdas que te enseñé", "qué es todo lo que te he enseñado"]
+    "qué cosas recuerdas que te enseñé", "qué es todo lo que te he enseñado",
+    "¿qué has aprendido de mí hasta ahora?", "¿qué te enseñé ayer?", "¿qué cosas has aprendido conmigo?", "¿te he enseñado algo?", "¿me puedes decir lo que te he enseñado?", "¿qué recuerdas de lo que te enseñé?", "¿qué te he enseñado sobre las guitarras?", "repasa todo lo que has aprendido de mí", "¿tienes guardada alguna frase mía?", "¿qué te he ido enseñando?", "¿qué aprendiste de mí esta semana?"]
   en = ["what have I taught you", "what have you learned from me", "list what I've taught you", "what phrases have I taught you",
     "what did I teach you", "show me the phrases I taught you", "what are my phrases", "list my phrases",
     "tell me what I've taught you", "what have you learnt from me", "which phrases do you know from me",
@@ -253,7 +254,8 @@ courtesy = false
     "what do my phrases mean", "list your learned phrases", "what have I shown you", "what's in my phrase list",
     "what phrases have you learned", "remind me of my phrases", "what did i teach u",
     "show me everything you learned from me", "what do you remember that I taught you",
-    "what things do you remember from me", "list all the things I taught you"]
+    "what things do you remember from me", "list all the things I taught you",
+    "what have you learned from me so far", "what did I teach you yesterday", "did I teach you anything this week", "can you list everything I've taught you", "remind me of what I taught you", "what did I teach you about guitars", "do you have any phrases from me", "anything I taught you lately?"]
 
   [[intent.slot]]
   name = "kind"
@@ -350,6 +352,38 @@ courtesy = false
   regex = '^\s*(?:what|which)\s+(?:are\s+)?(?:my\s+)?(?:shortcuts|phrases|custom\s+phrases)\s+(?:do\s+i\s+have|have\s+you\s+(?:learned|learnt|saved|got)|do\s+you\s+know)[\s?.!]*$'
   slots = { kind = "phrases" }
 
+  # v0.9: more of the spec's phrasings (knowledge.md, teach.list), with
+  # lead-ins, times and a topic; never about "me", which is preferences.get's.
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^\s*(?:(?:so|and|ok|okay|hey),?\s+)?(?:(?:can|could|would)\s+you\s+(?:please\s+)?(?:tell\s+me|remind\s+me(?:\s+of)?|list|show\s+me|go\s+over)\s+|tell\s+me\s+|remind\s+me\s+(?:of\s+)?|show\s+me\s+|list\s+|i\x27d\s+like\s+to\s+(?:know|see)\s+|i\s+want\s+to\s+(?:know|see)\s+)?(?:what|what\s+things|what\s+stuff|which\s+things|everything|all(?:\s+that)?)\s+(?:i(?:\x27ve|\s+have)?\s+taught\s+you|i\s+taught\s+you|have\s+i\s+taught\s+you|did\s+i\s+teach\s+you|you(?:\x27ve|\s+have)?\s+learn(?:ed|t)\s+from\s+me|have\s+you\s+learn(?:ed|t)\s+from\s+me|did\s+you\s+learn\s+from\s+me|you\s+picked\s+up\s+from\s+me|have\s+you\s+picked\s+up\s+from\s+me)(?:\s+(?:so\s+far|today|yesterday|this\s+week|lately|recently|until\s+now|up\s+to\s+now))?(?:\s+about\s+(?:the\s+)?(?<topic>(?:[^m\s]|m[^e\s]|me\S)[^?.!]*?))?[\s?.!]*$'''
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^\s*(?:so,?\s+)?(?:have|did)\s+i\s+(?:ever\s+)?(?:taught|teach)\s+you\s+anything(?:\s+(?:so\s+far|today|yesterday|this\s+week|lately|recently|until\s+now|up\s+to\s+now))?(?:\s+yet)?[\s?.!]*$'''
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^\s*(?:so,?\s+)?(?:do\s+you\s+have|have\s+you\s+got|are\s+there)\s+any\s+(?:phrases|shortcuts|things)\s+(?:from\s+me|(?:that\s+)?i\s+taught\s+you|saved\s+from\s+me)[\s?.!]*$'''
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^\s*(?:so,?\s+)?what\s+do\s+you\s+(?:know|remember)\s+(?:that|from\s+what)\s+i(?:\x27ve|\s+have)?\s+(?:taught|told)\s+you[\s?.!]*$'''
+
+  # v0.9: the same in Spanish, with lead-ins, times and a topic; never about
+  # «mí», which is preferences.get's.
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:(?:y|oye|a\s+ver|vale|bueno),?\s+)?(?:(?:me\s+)?(?:puedes|podrias)\s+(?:decir(?:me)?|recordar(?:me)?|ensenar(?:me)?|mostrar(?:me)?|repasar)\s+|(?:me\s+)?(?:dices|recuerdas|ensenas|muestras|repasas)\s+|quiero\s+saber\s+|me\s+gustaria\s+saber\s+|dime\s+|cuentame\s+|repasa\s+|recuerdame\s+)?(?:que|que\s+cosas|cuales|cuantas\s+cosas|todo\s+lo\s+que|lo\s+que)\s+(?:has\s+aprendido|aprendiste|te\s+he\s+ensenado|te\s+ensene|te\s+he\s+ido\s+ensenando)(?:\s+(?:de\s+mi|conmigo|yo))?(?:\s+(?:hasta\s+ahora|hoy|ayer|esta\s+semana|ultimamente|estos\s+dias|ya))?(?:\s+(?:sobre|de|del|acerca\s+de)\s+(?<topic>(?:[^m\"\s]|m[^i]|mi[^s\s]|mis\S)[^?.!]*?))?[\s?.!]*$'''
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:(?:y|oye|a\s+ver|vale|bueno),?\s+)?(?:(?:me\s+)?(?:puedes|podrias)\s+(?:decir(?:me)?|recordar(?:me)?|ensenar(?:me)?|mostrar(?:me)?|repasar)\s+|(?:me\s+)?(?:dices|recuerdas|ensenas|muestras|repasas)\s+|quiero\s+saber\s+|me\s+gustaria\s+saber\s+|dime\s+|cuentame\s+|repasa\s+|recuerdame\s+)?(?:que|lo\s+que)\s+(?:recuerdas|sabes)\s+de\s+lo\s+que\s+te\s+(?:he\s+)?ensen(?:e|ado)[\s?.!]*$'''
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:(?:y|oye|a\s+ver),?\s+)?(?:te\s+(?:he\s+ensenado|ensene)\s+(?:algo|alguna\s+cosa|alguna\s+frase)|(?:has|tienes)\s+(?:aprendido|guardado)\s+(?:algo|alguna\s+frase|algun\s+atajo)\s+(?:de\s+mi|mio|mia|conmigo))(?:\s+(?:hasta\s+ahora|hoy|ayer|esta\s+semana|ultimamente|estos\s+dias|ya))?[\s?.!]*$'''
+
 # ---------------------------------------------------------------- forget
 
 [[intent]]
@@ -384,7 +418,8 @@ courtesy = false
     "olvida lo que te conté de que Madrid está en la costa", "borra el dato que te dije antes",
     "ya no es cierto que el cielo sea rojo, bórralo", "anula el atajo «hora»",
     "descarta la frase «dado»", "quita lo que te enseñé de «tira»",
-    "deja de recordar la frase «suerte»", "borra esa expresión que te di"]
+    "deja de recordar la frase «suerte»", "borra esa expresión que te di",
+    "olvida lo que te dije sobre la zanfona", "borra lo del theremin", "olvida lo de las ballenas", "quiero que olvides que los murciélagos son aves", "¿puedes olvidar que el tomate es una verdura?", "¿podrías borrar lo que te conté de mi bici?", "ya no creas que las arañas son insectos", "deja de pensar que el arroz es una verdura", "te equivocas, bórralo", "eso es incorrecto, olvídalo", "no, eso está mal, quítalo", "olvida lo último que aprendiste de mí", "borra todo lo que has aprendido de mí", "elimina lo que te enseñé sobre los volcanes", "retira lo que te dije acerca del oboe", "necesito que olvides lo del limón", "olvídate de lo que te conté sobre Marte"]
   en = [
     "delete my shortcuts", "remove the shortcut I taught you","forget \"flip it\"", "forget the phrase \"tira\"", "delete the phrase \"tokyo?\"", "forget everything I taught you",
     "forget all my phrases", "delete all the phrases I taught you", "remove the phrase \"hit me\"", "forget about \"wisdom\"",
@@ -405,7 +440,8 @@ courtesy = false
     "remove what I taught you about my car", "that is no longer true, delete it",
     "stop remembering the phrase \"dice\"", "scratch the shortcut \"time\"",
     "forget what I told you about guitars", "drop what I taught you about \"coin\"",
-    "I want you to unlearn \"hit me\"", "remove that phrase I taught you"]
+    "I want you to unlearn \"hit me\"", "remove that phrase I taught you",
+    "forget what I told you about the theremin", "forget everything I said about whales", "unlearn that bats are birds", "please unlearn what I taught you about tomatoes", "can you forget that penguins can fly", "I want you to forget that the sun is cold", "could you delete what I told you about my bike", "forget the fact that spiders are insects", "erase the fact that rice is a vegetable", "that was wrong, delete it", "you're wrong about that, forget it", "no, that's incorrect, remove it", "undo the last thing I taught you", "remove the latest thing you learned from me", "forget what I just taught you", "forget everything you've learned from me", "reset everything I taught you", "wipe everything you learned from me", "stop believing that tomatoes are vegetables", "take back what I said about sharks", "disregard what I told you about volcanoes", "you can forget what I told you about the oboe", "scratch what I taught you about lemons", "delete that fact about owls", "drop everything I told you about Mars", "forget about the zither", "forget all about the harmonium"]
 
   [[intent.slot]]
   name = "target"
@@ -529,6 +565,70 @@ courtesy = false
   lang = "en"
   regex = '^\s*(?:please\s+)?(?:forget|undo|delete)\s+(?:the\s+)?last\s+(?:thing|phrase)\s+i\s+taught\s+you(?:\s+please)?[\s.!]*$'
   slots = { target = "last" }
+
+  # v0.9: more of the spec's phrasings (knowledge.md, teach.forget): a topic
+  # («borra lo del theremin»), what was told about it, wrapped requests
+  # («¿puedes olvidar que…?», «quiero que olvides…»), the last thing and
+  # everything learnt, and «te equivocas, bórralo».
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:(?:oye|vale|bueno|mira|venga),?\s+)?(?:por\s+favor,?\s+)?(?:(?:olvida|olvidate\s+de|borra|elimina|quita|retira)|(?:(?:me\s+)?(?:puedes|podrias)\s+(?:olvidar|olvidarte\s+de|borrar|eliminar|quitar)|quiero\s+que\s+(?:olvides|te\s+olvides\s+de|borres|quites)|necesito\s+que\s+(?:olvides|borres|quites)))\s+lo\s+(?:de|del|de\s+la|de\s+los|de\s+las|sobre)\s+(?<target>(?:[^m\"\s]|m[^i]|mi[^s\s]|mis\S)[^?.!]*?)(?:,?\s+(?:porfa|por\s+favor))?[\s.!]*$'''
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:(?:oye|vale|bueno|mira|venga),?\s+)?(?:por\s+favor,?\s+)?(?:(?:olvida|olvidate\s+de|borra|elimina|quita|retira)|(?:(?:me\s+)?(?:puedes|podrias)\s+(?:olvidar|olvidarte\s+de|borrar|eliminar|quitar)|quiero\s+que\s+(?:olvides|te\s+olvides\s+de|borres|quites)|necesito\s+que\s+(?:olvides|borres|quites)))\s+(?:todo\s+)?lo\s+que\s+te\s+(?:dije|conte|ensene|explique|he\s+dicho|he\s+contado|he\s+ensenado)\s+(?:de|del|sobre|acerca\s+de|de\s+la|de\s+los|de\s+las)\s+(?<target>(?:[^m\"\s]|m[^i]|mi[^s\s]|mis\S)[^?.!]*?)(?:,?\s+(?:porfa|por\s+favor))?[\s.!]*$'''
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:(?:oye|vale|bueno|mira|venga),?\s+)?(?:por\s+favor,?\s+)?(?:(?:me\s+)?(?:puedes|podrias)\s+(?:olvidar|olvidarte\s+de|borrar|eliminar|quitar)|quiero\s+que\s+(?:olvides|te\s+olvides\s+de|borres|quites)|necesito\s+que\s+(?:olvides|borres|quites))\s+(?:de\s+)?que\s+(?<target>.+?)(?:,?\s+(?:porfa|por\s+favor))?[\s.!?]*$'''
+  slots = { shape = "fact" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:(?:oye|vale|bueno|mira|venga),?\s+)?(?:por\s+favor,?\s+)?(?:ya\s+no\s+(?:creas|pienses)|deja\s+de\s+(?:creer|pensar)|no\s+creas\s+mas)\s+que\s+(?<target>.+?)[\s.!]*$'''
+  slots = { shape = "fact" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:(?:oye|vale|bueno|mira|venga),?\s+)?(?:por\s+favor,?\s+)?(?:(?:olvida|olvidate\s+de|borra|elimina|quita|retira)|(?:(?:me\s+)?(?:puedes|podrias)\s+(?:olvidar|olvidarte\s+de|borrar|eliminar|quitar)|quiero\s+que\s+(?:olvides|te\s+olvides\s+de|borres|quites)|necesito\s+que\s+(?:olvides|borres|quites))|deshaz|deshacer)\s+(?:lo\s+ultimo|la\s+ultima\s+(?:frase|cosa)|el\s+ultimo\s+(?:dato|atajo))\s+que\s+(?:te\s+(?:he\s+)?(?:dije|dicho|conte|contado|ensene|ensenado)|(?:has\s+)?aprendi(?:ste|do)(?:\s+de\s+mi|\s+conmigo)?)(?:,?\s+(?:porfa|por\s+favor))?[\s.!]*$'''
+  slots = { target = "last" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:(?:oye|vale|bueno|mira|venga),?\s+)?(?:por\s+favor,?\s+)?(?:(?:olvida|olvidate\s+de|borra|elimina|quita|retira)|(?:(?:me\s+)?(?:puedes|podrias)\s+(?:olvidar|olvidarte\s+de|borrar|eliminar|quitar)|quiero\s+que\s+(?:olvides|te\s+olvides\s+de|borres|quites)|necesito\s+que\s+(?:olvides|borres|quites)))\s+(?:todo\s+lo\s+que\s+(?:has\s+aprendido|aprendiste)\s+(?:de\s+mi|conmigo)|todo\s+lo\s+aprendido|todas\s+las\s+cosas\s+que\s+te\s+(?:he\s+ensenado|ensene))(?:,?\s+(?:porfa|por\s+favor))?[\s.!]*$'''
+  slots = { target = "all" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:no,?\s+)?(?:(?:eso|esto|lo\s+que\s+(?:has\s+dicho|dices|me\s+has\s+dicho))\s+(?:no\s+es\s+(?:verdad|cierto|asi|correcto)|es\s+(?:mentira|falso|incorrecto|erroneo)|esta\s+mal)|te\s+equivocas|te\s+has\s+equivocado)\s*[,.;]?\s*(?:olvidalo|olvida\s+eso|borralo|quitalo|eliminalo|borra\s+eso|quita\s+eso)[\s.!]*$'''
+  slots = { target = "that" }
+
+  # v0.9: the same in English: "unlearn that…", wrapped requests ("can you
+  # forget that…", "I want you to…"), what was told about a topic, the last
+  # thing and everything learnt, "you're wrong, delete it".
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^\s*(?:(?:ok|okay|so|hey|actually|no),?\s+)?(?:please\s+)?(?:(?:can|could|would)\s+you\s+(?:please\s+)?|i\s+(?:want|need)\s+you\s+to\s+|i\x27d\s+like\s+you\s+to\s+|you\s+(?:can|should)\s+)?(?:forget|unlearn|stop\s+believing|no\s+longer\s+believe)\s+that\s+(?<target>.+?)(?:,?\s+please)?[\s.!]*$'''
+  slots = { shape = "fact" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^\s*(?:(?:ok|okay|so|hey|actually|no),?\s+)?(?:please\s+)?(?:(?:can|could|would)\s+you\s+(?:please\s+)?|i\s+(?:want|need)\s+you\s+to\s+|i\x27d\s+like\s+you\s+to\s+|you\s+(?:can|should)\s+)?(?:take\s+back|forget(?:\s+about)?|remove|delete|drop|scratch|erase|unlearn|disregard)\s+(?:what|everything|all)\s+(?:that\s+)?i\s+(?:told|taught|said\s+to|mentioned\s+to)\s+you\s+(?:about|regarding|on|concerning)\s+(?<target>(?:[^m\s]|m[^e\s]|me\S)[^?.!]*?)(?:,?\s+please)?[\s.!]*$'''
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^\s*(?:(?:ok|okay|so|hey|actually|no),?\s+)?(?:please\s+)?(?:(?:can|could|would)\s+you\s+(?:please\s+)?|i\s+(?:want|need)\s+you\s+to\s+|i\x27d\s+like\s+you\s+to\s+|you\s+(?:can|should)\s+)?(?:forget|undo|delete|remove|erase|scratch|take\s+back|drop|unlearn)\s+(?:(?:the\s+)?(?:last|latest|most\s+recent)\s+(?:thing|phrase|fact|shortcut)\s+(?:(?:that\s+)?i\s+(?:taught|told|gave)\s+you|you\s+learn(?:ed|t)(?:\s+from\s+me)?)|what\s+i\s+just\s+(?:taught|told)\s+you)(?:,?\s+please)?[\s.!]*$'''
+  slots = { target = "last" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^\s*(?:(?:ok|okay|so|hey|actually|no),?\s+)?(?:please\s+)?(?:(?:can|could|would)\s+you\s+(?:please\s+)?|i\s+(?:want|need)\s+you\s+to\s+|i\x27d\s+like\s+you\s+to\s+|you\s+(?:can|should)\s+)?(?:forget|delete|remove|clear|wipe|erase|reset|unlearn)\s+(?:everything|all)\s+(?:that\s+)?(?:you(?:\x27ve|\s+have)?\s+learn(?:ed|t)\s+from\s+me|i(?:\x27ve|\s+have)?\s+(?:ever\s+)?taught\s+you)(?:,?\s+please)?[\s.!]*$'''
+  slots = { target = "all" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^\s*(?:no,?\s+)?(?:that\x27s|that\s+is|that\s+was|this\s+is|it\x27s|you\x27re|you\s+are|you\s+got\s+(?:that|it))\s+(?:wrong|not\s+true|false|not\s+right|incorrect|not\s+correct|a\s+lie|mistaken)\s*[,.;]?\s*(?:so\s+)?(?:please\s+)?(?:forget\s+(?:it|that)|delete\s+(?:it|that)|remove\s+(?:it|that)|unlearn\s+(?:it|that)|scratch\s+that|take\s+it\s+back|drop\s+it)(?:\s+please)?[\s.!]*$'''
+  slots = { target = "that" }
 
 # ---------------------------------------------------------------- replies
 

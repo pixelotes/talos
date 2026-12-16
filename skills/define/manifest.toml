@@ -86,7 +86,8 @@ command = { es = "/definir", en = "/define", slot = "word" }
     "give me the Spanish one then", "the English definition, please", "what's a neck",
     "what is the meaning of tablet", "what do you call a shoal", "explain the word stringed instrument",
     "I don't know the word \"ephemeral\", could you explain it?", "I don't understand the word \"ubiquitous\"",
-    "meaning of \"serendipity\"", "what is \"melancholy\""]
+    "meaning of \"serendipity\"", "what is \"melancholy\"",
+    "what is meant by entropy", "what does the term photosynthesis mean", "I don't know what quorum means", "can you explain what a fjord is", "tell me what serendipity means", "what exactly is a sonnet", "do you know what a lynx is", "explain the word ephemeral"]
 
   [[intent.slot]]
   name = "word"

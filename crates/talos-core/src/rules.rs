@@ -127,6 +127,22 @@ const WRAPPER_LEADINS: &[&str] = &[
     "necesito saber",
     "me gustaria saber",
     "tengo curiosidad por saber",
+    "me preguntaba",
+    "me pregunto",
+    "quisiera saber",
+    "querria saber",
+    "me interesa saber",
+    "me dirias",
+    "me podrias explicar",
+    "me puedes explicar",
+    "te importaria decirme",
+    "por casualidad sabes",
+    "sabes por casualidad",
+    "tienes idea de",
+    "una pregunta rapida",
+    "una duda",
+    "tengo una duda",
+    "dime una cosa",
     // English
     "can you tell me",
     "could you tell me",
@@ -137,6 +153,20 @@ const WRAPPER_LEADINS: &[&str] = &[
     "i'd like to know",
     "i would like to know",
     "any idea",
+    "i was wondering",
+    "i wonder",
+    "just wondering",
+    "would you mind telling me",
+    "do you happen to know",
+    "would you happen to know",
+    "i'd love to know",
+    "i'm curious",
+    "i am curious",
+    "quick question",
+    "please tell me",
+    "tell me something",
+    "can you explain",
+    "could you explain",
 ];
 
 /// Polite tails that may close a request.
@@ -372,34 +402,7 @@ impl Rules {
     /// the rules on the inner span, keeping exact byte offsets for captures.
     #[must_use]
     pub fn without_wrapper(&self, lang: Lang, text: &str) -> Option<(String, Vec<Candidate>)> {
-        let mut inner = text;
-        let mut changed = false;
-        // Strip up to two leading fillers ("oye perdona, …").
-        for _ in 0..2 {
-            if let Some(rest) = strip_prefix_phrase(inner, WRAPPER_FILLERS) {
-                inner = rest;
-                changed = true;
-            } else {
-                break;
-            }
-        }
-        // Strip one request lead-in ("me podrías decir …").
-        if let Some(rest) = strip_prefix_phrase(inner, WRAPPER_LEADINS) {
-            inner = rest;
-            changed = true;
-        }
-        // Strip up to two trailing politeness phrases ("… por favor, talos").
-        for _ in 0..2 {
-            if let Some(rest) = strip_suffix_phrase(inner, WRAPPER_TAILS) {
-                inner = rest;
-                changed = true;
-            } else {
-                break;
-            }
-        }
-        if !changed || inner.is_empty() {
-            return None;
-        }
+        let inner = strip_wrapper(text)?;
         // Compute exact byte offset of `inner` within `text`.
         let base = inner.as_ptr() as usize - text.as_ptr() as usize;
         let found: Vec<Candidate> = self
@@ -413,7 +416,46 @@ impl Rules {
             Some((inner.to_owned(), found))
         }
     }
+}
 
+/// The request inside a message's conversational wrapper: without up to two
+/// leading fillers ("oye perdona, …"), one request lead-in ("me podrías
+/// decir…", "I was wondering…") and up to two polite tails ("… por favor");
+/// `None` when there is no wrapper. For the rules and the classifier alike.
+#[must_use]
+pub fn strip_wrapper(text: &str) -> Option<&str> {
+    let mut inner = text;
+    let mut changed = false;
+    // Strip up to two leading fillers ("oye perdona, …").
+    for _ in 0..2 {
+        if let Some(rest) = strip_prefix_phrase(inner, WRAPPER_FILLERS) {
+            inner = rest;
+            changed = true;
+        } else {
+            break;
+        }
+    }
+    // Strip one request lead-in ("me podrías decir …").
+    if let Some(rest) = strip_prefix_phrase(inner, WRAPPER_LEADINS) {
+        inner = rest;
+        changed = true;
+    }
+    // Strip up to two trailing politeness phrases ("… por favor, talos").
+    for _ in 0..2 {
+        if let Some(rest) = strip_suffix_phrase(inner, WRAPPER_TAILS) {
+            inner = rest;
+            changed = true;
+        } else {
+            break;
+        }
+    }
+    if !changed || inner.is_empty() {
+        return None;
+    }
+    Some(inner)
+}
+
+impl Rules {
     /// Every rule in `lang` that matches `text` as (intent, priority,
     /// pattern), best first; for `talos skills check`.
     #[must_use]

@@ -144,7 +144,8 @@ command = { es = "/fecha", en = "/date", slot = "day" }
     "me gustaría saber la fecha de hoy", "no sé ni a qué día estamos", "a que dia estamos hoy",
     "que fecha es hoy", "q dia es hoy", "necesito la fecha de hoy para un papel", "me dices la fecha, porfa",
     "he perdido la cuenta, ¿qué fecha es?", "tengo que poner la fecha, ¿cuál es?", "qué fecha tenemos hoy?",
-    "me recuerdas a qué fecha estamos", "a cuanto estamos"]
+    "me recuerdas a qué fecha estamos", "a cuanto estamos",
+    "he perdido la noción del tiempo, ¿a qué día estamos hoy?", "tengo que firmar un papel y no sé qué fecha poner, ¿qué día es hoy?"]
   en = ["what's the date", "what is today's date", "date", "what's tomorrow's date", "what was the date yesterday", "what year is it", "today's date in ISO format",
     "what date is it", "what's today's date", "today's date", "what's the date today", "tell me the date",
     "can you tell me today's date", "what day of the month is it", "what's the date tomorrow",
@@ -166,7 +167,8 @@ command = { es = "/fecha", en = "/date", slot = "day" }
     "what date is it today", "wat's the date", "i need today's date for a form",
     "could you tell me the date please", "i've lost track, what's the date?",
     "i have to write the date, what is it?", "what's the date today?", "remind me what the date is",
-    "date today?"]
+    "date today?",
+    "I've lost track of time, what's today's date?", "I need to sign a form and don't know what date to write, what's the date today?"]
 
   [[intent.slot]]
   name = "day"

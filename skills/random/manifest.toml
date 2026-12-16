@@ -57,7 +57,8 @@ command = { es = "/dado", en = "/roll", slot = "notation" }
     "hazme una tirada de dados", "tira un d20", "me tiras un dado?", "a ver, tira un dado",
     "venga, lanza los dados", "tira un dado de veinte caras", "tira un dado de 6", "lanza un dado de diez",
     "tira un par de dados", "me lanzas un dado?", "tira 3 dados", "un d20", "tirada de 2d6", "tira 1d100",
-    "echa un d12", "tira los dados, anda", "dado de seis", "tira el dado otra vez"]
+    "echa un d12", "tira los dados, anda", "dado de seis", "tira el dado otra vez",
+    "estamos jugando al parchís y no encontramos el dado, ¿lo tiras tú?", "me hace falta un dado de veinte caras para la partida de rol, tíralo"]
   en = ["roll a six-sided die", "throw the dice", "roll a die and see what comes up", "give me a dice roll", "roll a die", "roll 2d6", "roll two dice", "d20", "throw 3d8+2", "roll 4 six-sided dice", "roll the dice", "roll a six-sided die",
     "roll a d20", "throw a d6", "roll 2 dice", "toss the dice", "roll three dice", "roll a die for me",
     "2d10", "1d100", "4d6", "d12", "d8+1", "roll 2d6+3", "roll a ten-sided die", "a twelve-sided die please",
@@ -77,7 +78,8 @@ command = { es = "/dado", en = "/roll", slot = "notation" }
     "could you roll two dice for me", "roll 2 six-sided dice", "roll a twelve-sided die", "let's roll a die",
     "roll a couple of dice", "toss two dice", "d6 please", "roll d100", "roll a die for me please",
     "throw the dice", "i need a dice roll", "roll a d8", "can you throw a die", "roll one die",
-    "roll a dice for me", "roll 4d6", "one d20 please"]
+    "roll a dice for me", "roll 4d6", "one d20 please",
+    "we're playing a board game and lost the die, could you roll one for us?", "I need a twenty-sided die for my role-playing game, roll it"]
 
   # A guess (no rule matched) finds them next to these words:
   # "oye, lanza tres dados", "échame uno de veinte caras".
@@ -313,7 +315,8 @@ command = { es = "/elige", en = "/pick", slot = "options" }
     "sortéame entre estos tres: A, B y C", "elige entre ir al gimnasio o salir a correr",
     "de estas opciones elige una: Madrid, Roma, París", "elige uno al azar: mañana o tarde",
     "quién empieza, yo o mi hermano? elige tú", "escoge entre té y café", "elije entre playa y montaña",
-    "decide entre las dos: la camisa o el jersey"]
+    "decide entre las dos: la camisa o el jersey",
+    "no me decido entre pizza y sushi para cenar, elige tú por mí", "estamos dudando entre ir al cine o al teatro, ¿qué escoges?", "que decida el azar: playa, montaña o ciudad"]
   en = ["pick one: red, green, blue", "choose between tea and coffee", "decide for me: stay in or go out", "pick a name from Ana, Luis and Marta", "help me choose: pizza or sushi", "flip a coin to choose between tea and coffee",
     "pick between red and blue", "choose: tea or coffee", "you decide: beach or mountains",
     "pick one: dog, cat or fish", "help me decide between reading and watching a movie",
@@ -349,7 +352,8 @@ command = { es = "/elige", en = "/pick", slot = "options" }
     "who goes first, me or my brother? you choose", "chose between beach and mountains",
     "decide between the shirt and the jumper", "pick a winner: Tom, Ann or Sue",
     "help me choose: book or film", "flip between pizza and sushi for me", "select one at random: a, b or c",
-    "make the call: left or right"]
+    "make the call: left or right",
+    "I can't decide between pizza and sushi tonight, you pick", "we're torn between the cinema and the theatre, which one should we go for?", "let chance decide: beach, mountains or city"]
 
   [[intent.slot]]
   name = "options"

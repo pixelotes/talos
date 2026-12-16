@@ -144,3 +144,37 @@ features, not in where the line is drawn.
 Floors, held by `crates/talos/tests/eval.rs` on every test run: built-skill
 accuracy ≥ 87 % (es) and ≥ 86 % (en); held-out ≥ 85 % and ≥ 83 %; false
 accepts ≤ 4 and ≤ 3.
+
+## v0.9, slice 6: recognition (2026-12-16)
+
+Written without sight of the batteries (only the counts `talos eval` prints:
+by intent, cause and tag). Means of seeds 1–5 over 543 rows per language:
+
+| | Spanish | English | Target (plan v0.9) |
+|---|---|---|---|
+| Before slice 6 | 93.9 % (509.8) | 92.1 % (500.0) | |
+| After slice 6 | **94.25 %** (511.8) | **92.78 %** (503.8) | es ≥ 93 %, en ≥ 93.5 % (aim 95 %) |
+| False accepts (113 rows), every seed | 2 | 2 (was 3 on one seed) | ≤ 3 |
+| New 0.9 intents (lists, rankings, ordinals) | 100 % | 100 % | ≥ 90 % |
+
+What moved it: rules for more of the spec's phrasings of `teach.forget`,
+`teach.list`, `relations.is_a` and `relations.parts` (and its yes/no form,
+«¿la guitarra tiene cuerdas?», now answered); about 170 examples written
+from the specs, long and indirect ones among them; the classifier trying
+the request inside a lead-in when the whole message is not accepted
+(MODEL.md §4); and 19 phrases taken out of the out-of-scope corpus because
+a built skill now answers them (a capital, an author, a population, who
+made Talos).
+
+What did not: more lead-ins for the wrapper list, and the remaining
+time-difference forms (both right by the spec, neither changed a row).
+Threshold and margin, re-checked by 5-fold cross-validation on the training
+corpus: 0.50 or 0.45 gain under a point of intents and cost more in
+out-of-scope accepted (15 % → 17–19 %), so 0.55 / 0.25 stays.
+
+**English stays 0.7 points (about 4 rows) short of 93.5 %.** The misses
+left are mostly the classifier ranking out-of-scope first (9–11 a
+language) and the right intent below the threshold; one seed to the next
+moves a language by up to 3 rows. Without reading the rows, what remains is
+classifier noise and phrasings no spec names: this is the ceiling of this
+approach for now.
