@@ -294,3 +294,17 @@ or a ranking.
 - **One intent per property.** Sixteen small intents would weaken the
   classifier (few examples each, many near neighbours); grouping by question
   family keeps classes distinct and the property in a rule's fixed slot.
+
+## Amendment: indexes for rankings (v0.9, 2026-12-16)
+
+A superlative over places ("the largest island", «la ciudad más poblada
+de España») read every claim of its figure: the pack had no index by
+predicate, so 90–120 ms a question and up to 28 MB of memory on a laptop,
+over the plan's 50 ms. Packs are now built with two more indexes,
+`claim_predicate (predicate, subject)` and `claim_figure (predicate,
+CAST(literal AS REAL), subject)` over live claims (KNOWLEDGE.md §2): a
+ranking reads the top of its figure a few hundred rows at a time, and in
+a country or a division only the things the reverse index says it holds
+are checked. Measured: every ranking 2–18 ms, peak memory 15–17 MB. The
+pack grows from 127 to 146.5 MB, within the 150 MB budget; the owner
+chose rebuilding it. A pack built before still answers, by a scan.

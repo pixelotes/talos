@@ -1897,6 +1897,7 @@ mod imp {
                 need,
                 lack,
                 figure: figure.map(Figure::predicate),
+                popular: true,
             })
         }
     }
@@ -1995,6 +1996,7 @@ mod imp {
                     need: &need,
                     lack,
                     figure: figure.map(Figure::predicate),
+                    popular: true,
                 })?
             }
         })
@@ -2067,6 +2069,104 @@ mod imp {
             Ok(true)
         }
     }
+
+/// The `nth` thing of a kind in a scope by a figure, most (or least)
+    /// first. Countries are few, and a country or a division holds its
+    /// places in the reverse index: those are read whole and sorted. A
+    /// continent or the world is walked from the top of the figure down,
+    /// a few hundred at a time, checking each thing's kind and place: the
+    /// packs hold no index by predicate, and reading every place of a
+    /// continent costs more than a few checks.
+    fn ranked_nth(
+        k: &Knowledge,
+        kind: Kind,
+        scope: &Scope,
+        figure: Figure,
+        least: bool,
+        nth: usize,
+    ) -> Result<Option<talos_core::knowledge::Member>, Error> {
+        let order = |(a, va): &(ConceptId, f64), (b, vb): &(ConceptId, f64)| {
+            let by = if least { va.total_cmp(vb) } else { vb.total_cmp(va) };
+            by.then_with(|| a.as_str().cmp(b.as_str()))
+        };
+        let inside = Inside::new(k, scope)?;
+        let mut seen = 0;
+        let mut check = |thing: ConceptId, value: f64| -> Result<Option<talos_core::knowledge::Member>, Error> {
+            if !inside.holds(k, kind, &thing)? {
+                return Ok(None);
+            }
+            let member = talos_core::knowledge::Member { concept: thing, rank: 0, figure: Some(value.to_string()) };
+            if kind != Kind::City || dense(k, &member)? {
+                seen += 1;
+                if seen == nth {
+                    return Ok(Some(member));
+                }
+            }
+            Ok(None)
+        };
+        // Countries are few: read them all, sort, check from the top.
+        if kind == Kind::Country {
+            let mut ranked: Vec<(ConceptId, f64)> = gather(k, kind, scope, Some(figure))?
+                .into_iter()
+                .filter_map(|m| Some((m.concept, m.figure?.parse::<f64>().ok()?)))
+                .filter(|(_, v)| *v > 0.0)
+                .collect();
+            ranked.sort_by(order);
+            for (thing, value) in ranked {
+                if let Some(best) = check(thing, value)? {
+                    return Ok(Some(best));
+                }
+            }
+            return Ok(None);
+        }
+        // A country or a division holds its places in the reverse index:
+        // one read gives them all, to pass over everything else unchecked.
+        let held: Option<std::collections::HashSet<String>> = match scope {
+            Scope::Country(c) | Scope::Division(c) => Some(
+                k.entities_within(&talos_core::knowledge::Within {
+                    containers: std::slice::from_ref(c),
+                    link: if matches!(scope, Scope::Division(_)) { "located_in" } else { "country" },
+                    need: &[],
+                    lack: &[],
+                    figure: None,
+                    popular: false,
+                })?
+                .into_iter()
+                .map(|m| m.concept.as_str().to_owned())
+                .collect(),
+            ),
+            _ => None,
+        };
+        // From the top of the figure down, a few hundred at a time.
+        let mut done = 0;
+        let mut limit = RANK_BATCH;
+        let mut checked = std::collections::HashSet::new();
+        loop {
+            let ranked = k.entities_by_figure(figure.predicate(), least, limit)?;
+            let whole = ranked.len() < limit;
+            for (thing, value) in ranked.into_iter().skip(done) {
+                done += 1;
+                if held.as_ref().is_some_and(|h| !h.contains(thing.as_str())) {
+                    continue;
+                }
+                // A thing with two values: only its first in this order.
+                if !checked.insert(thing.as_str().to_owned()) {
+                    continue;
+                }
+                if let Some(best) = check(thing, value)? {
+                    return Ok(Some(best));
+                }
+            }
+            if whole {
+                return Ok(None);
+            }
+            limit = limit.saturating_mul(8);
+        }
+    }
+
+    /// How many things a ranking reads at a time, from the top of its figure (eight times as many each time
+    /// after).
+    const RANK_BATCH: usize = 400;
 
     /// How many a list names before «y N más».
     const LISTED_PLACES: usize = 10;
@@ -2189,38 +2289,7 @@ mod imp {
             None => piece(cx, SKILL, lang, "r_world", &[]),
             Some(name) => piece(cx, SKILL, lang, "r_in", &[("place", name)]),
         };
-        // From the figure down (or up), the first thing that is of the
-        // kind and inside the scope: a few checks instead of reading every
-        // place of a continent.
-        // Countries are few: read them all.
-        let mut ranked: Vec<(ConceptId, f64)> = if kind == Kind::Country {
-            gather(k, kind, &scope, Some(figure))?
-                .into_iter()
-                .filter_map(|m| Some((m.concept, m.figure?.parse::<f64>().ok()?)))
-                .collect()
-        } else {
-            k.entities_by_figure(figure.predicate())?
-        };
-        ranked.retain(|(_, v)| *v > 0.0);
-        ranked.sort_by(|(a, va), (b, vb)| {
-            let by = if least { va.total_cmp(vb) } else { vb.total_cmp(va) };
-            by.then_with(|| a.as_str().cmp(b.as_str()))
-        });
-        let inside = Inside::new(k, &scope)?;
-        let mut best = None;
-        let mut seen = 0;
-        for (thing, value) in ranked {
-            if inside.holds(k, kind, &thing)? {
-                let member = talos_core::knowledge::Member { concept: thing, rank: 0, figure: Some(value.to_string()) };
-                if kind != Kind::City || dense(k, &member)? {
-                    seen += 1;
-                    if seen == nth {
-                        best = Some(member);
-                        break;
-                    }
-                }
-            }
-        }
+        let best = ranked_nth(k, kind, &scope, figure, least, nth)?;
         let Some(best) = best else {
             return Ok(SkillResult::Unable(Message::new("rank_none").var("what", what).var("scope", scoped)));
         };

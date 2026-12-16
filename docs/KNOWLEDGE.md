@@ -108,6 +108,10 @@ CREATE TABLE claim (
 );
 CREATE INDEX claim_forward ON claim(subject, predicate);
 CREATE INDEX claim_reverse ON claim(object, predicate);
+-- packs only (v0.9): the things with a predicate, and with its number in order
+CREATE INDEX claim_predicate ON claim(predicate, subject);
+CREATE INDEX claim_figure ON claim(predicate, CAST(literal AS REAL), subject)
+  WHERE literal IS NOT NULL AND negated = 0 AND retracted_at IS NULL;
 
 CREATE VIRTUAL TABLE gloss_fts USING fts5(lemma, gloss, content='');
 
