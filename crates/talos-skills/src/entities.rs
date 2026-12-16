@@ -107,6 +107,8 @@ const REPLIES: &[&str] = &[
     "age_dead",
     "age_work",
     "age_work_new",
+    "since_death",
+    "since_death_new",
     "p_years",
     "p_years_one",
     "p_years_about",
@@ -814,6 +816,8 @@ mod imp {
         Age,
         /// Computed (v0.9): the population over the area, per km².
         Density,
+        /// Computed: the years since a person died.
+        Since,
     }
 
     /// One property the skill answers.
@@ -867,6 +871,7 @@ mod imp {
         prop("nationality", "entities.life", "nationality", Shape::Items, false),
         prop("occupation", "entities.life", "occupation", Shape::Items, false),
         prop("age", "entities.life", "born_on", Shape::Age, false),
+        prop("since_death", "entities.life", "died_on", Shape::Since, false),
         prop("currency", "entities.country", "currency", Shape::Items, false),
         prop("official_language", "entities.country", "official_language", Shape::Items, false),
         prop("symbol", "entities.element", "symbol", Shape::Text, false),
@@ -2537,6 +2542,7 @@ mod imp {
             }
             Shape::Age => &["born_on", "died_on", "published"],
             Shape::Density => &["population", "area"],
+            Shape::Since => &["died_on"],
             _ => std::slice::from_ref(&property.predicate),
         };
         let mut values = Vec::new();
@@ -2776,7 +2782,7 @@ mod imp {
     ) -> Result<Option<SkillResult>, Error> {
         let mut answered: Option<(ConceptId, String)> = None;
         let mut computed: Option<(&'static str, Vec<(&'static str, String)>)> = None;
-        let (value, many) = if matches!(property.shape, Shape::Age | Shape::Density) {
+        let (value, many) = if matches!(property.shape, Shape::Age | Shape::Density | Shape::Since) {
             let Some((id, value, vars)) = derived(cx, k, lang, thing, property.shape)? else {
                 return Ok(None);
             };
@@ -3116,6 +3122,20 @@ mod imp {
             ymd: (i64::from(now.year()), i64::from(now.month()), i64::from(now.day())),
             exact: true,
         };
+        if shape == Shape::Since {
+            let Some(died) = first("died_on")? else {
+                return Ok(None);
+            };
+            let (Some(from), Some(text)) = (Day::read(&died), when(cx, &died, lang)) else {
+                return Ok(None);
+            };
+            let (n, exact) = from.years_to(today);
+            return Ok(Some(match n {
+                ..0 => return Ok(None),
+                0 => ("since_death_new", text.trim_end_matches('.').to_owned(), Vec::new()),
+                _ => ("since_death", text, vec![("years", years(cx, lang, n, exact))]),
+            }));
+        }
         if let Some(born) = first("born_on")? {
             let (Some(from), Some(born_text)) = (Day::read(&born), when(cx, &born, lang)) else {
                 return Ok(None);
@@ -3696,7 +3716,7 @@ mod imp {
             }),
             Shape::Elevation => number().map(|m| grouped(m, 0, lang)),
             Shape::Date => date(cx, raw, lang),
-            Shape::Items | Shape::Age | Shape::Density => None,
+            Shape::Items | Shape::Age | Shape::Density | Shape::Since => None,
         }
     }
 

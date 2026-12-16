@@ -1082,6 +1082,32 @@ courtesy = false
   regex = '''^(?:and\s+)?(?:what\s+about\s+|how\s+about\s+)?(?:(?:what\s+is\s+|what\x27s\s+|whats\s+)?(?:his|her|its|their)\s+age|how\s+long\s+ago\s+did\s+it\s+come\s+out)[\s?.!]*$'''
   slots = { property = "age" }
 
+  # Years since a death: «¿cuántos años hace que murió Frida Kahlo?».
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:hace\s+cuanto(?:\s+tiempo)?|hace\s+cuantos\s+anos|cuantos\s+anos\s+hace|cuanto\s+(?:tiempo\s+)?hace)\s+(?:de\s+)?(?:que\s+)?(?:murio|fallecio)\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "since_death" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?how\s+(?:long|many\s+years)\s+ago\s+did\s+(?<subject>.+?)\s+die[\s?.!]*$'''
+  slots = { property = "since_death" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?how\s+long\s+has\s+(?<subject>.+?)\s+been\s+dead[\s?.!]*$'''
+  slots = { property = "since_death" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:hace\s+cuanto(?:\s+tiempo)?|hace\s+cuantos\s+anos|cuantos\s+anos\s+hace|cuanto\s+(?:tiempo\s+)?hace)\s+(?:de\s+)?(?:que\s+)?(?:murio|fallecio)[\s?.!]*$'''
+  slots = { property = "since_death" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:how\s+(?:long|many\s+years)\s+ago\s+did\s+(?:he|she|they)\s+die|how\s+long\s+(?:has\s+(?:he|she)|have\s+they)\s+been\s+dead)[\s?.!]*$'''
+  slots = { property = "since_death" }
+
 [[intent]]
 id = "entities.country"
 priority = 45
@@ -2509,6 +2535,14 @@ en = ["{Subject} came out {value}, {years} ago."]
 [reply.age_work_new]
 es = ["{Subject} salió {value}."]
 en = ["{Subject} came out {value}."]
+
+[reply.since_death]
+es = ["{Subject} murió {value}, hace {years}."]
+en = ["{Subject} died {value}, {years} ago."]
+
+[reply.since_death_new]
+es = ["{Subject} murió {value}."]
+en = ["{Subject} died {value}."]
 
 [reply.p_years]
 es = ["{n} años"]

@@ -283,6 +283,11 @@ and the turn's date (the injected clock: deterministic):
   hace que se publicó X?»; "how long ago did X come out?", "how many years
   ago was X published / released?". The years since it came out; «salió»
   / "came out" fits both films and books.
+- **Years since a death** (`property = since_death`, after 0.9.0): «¿cuántos
+  años hace que murió X?», «¿hace cuánto murió X?», «¿y hace cuánto
+  murió?»; "how long ago did X die?", "how long has X been dead?". «X murió
+  el 13 de julio de 1954, hace 72 años.» With no death recorded: «No tengo
+  ese dato».
 - **Exact when the dates are**: a full date gives whole years, counted to
   the day. A year alone (stored as 1 January) gives «unos N años» /
   "about N". A work from this year: «salió en 2027» / "came out in 2027",

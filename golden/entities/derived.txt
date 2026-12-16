@@ -14,6 +14,16 @@ Given: hint = es
      T: Frida Kahlo murió el 13 de julio de 1954, con 47 años.
                                                   → answered · entities.life · subject=Frida Kahlo
 
+# Years since a death.
+[es] U: ¿cuántos años hace que murió Frida Kahlo?
+     T: Frida Kahlo murió el 13 de julio de 1954, hace 72 años.
+                                                  → answered · entities.life · subject=Frida Kahlo
+[es] U: ¿cuántos años hace que murió Mary-Kate Olsen?
+     T: No tengo ese dato de «Mary-Kate Olsen».   → unhandled · entities.life · subject=Mary-Kate Olsen
+[es] U: ¿y hace cuánto murió?
+     T: Frida Kahlo murió el 13 de julio de 1954, hace 72 años.
+                                                  → answered · entities.life · subject=Frida Kahlo
+
 # No death recorded: the age today, and the reply says so.
 [es] U: ¿qué edad tiene Mary-Kate Olsen?
      T: Mary-Kate Olsen tiene 40 años: nació el 13 de junio de 1986 y Wikidata no registra su muerte.
@@ -80,6 +90,12 @@ Given: hint = en
      T: I don't know that.                        → unhandled · unknown-fact
 [en] U: when was Frida Kahlo born?
      T: Frida Kahlo was born on 6 July 1907.      → answered · entities.life · subject=Frida Kahlo
+[en] U: how many years ago did Frida Kahlo die?
+     T: Frida Kahlo died on 13 July 1954, 72 years ago.
+                                                  → answered · entities.life · subject=Frida Kahlo
+[en] U: how long ago did she die?
+     T: Frida Kahlo died on 13 July 1954, 72 years ago.
+                                                  → answered · entities.life · subject=Frida Kahlo
 [en] U: how old was she when she died?
      T: Frida Kahlo died on 13 July 1954, at the age of 47.
                                                   → answered · entities.life · subject=Frida Kahlo
