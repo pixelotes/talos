@@ -623,6 +623,68 @@ id = "wd:Q892"
 kind = "entity"
 es = [{ lemma = "J. R. R. Tolkien", pos = "name", rank = 1000000 }]
 
+# Lists and superlatives (v0.9): a continent with four countries, rivers,
+# islands, cities and divisions of Spain.
+[[concept]]
+id = "wd:Q46"
+kind = "entity"
+es = [{ lemma = "Europa", pos = "name", rank = 10 }]
+en = [{ lemma = "Europe", pos = "name", rank = 10 }]
+
+[[concept]]
+id = "wd:Q97"
+kind = "entity"
+es = [{ lemma = "océano Atlántico", pos = "name", rank = 60 }]
+en = [{ lemma = "Atlantic Ocean", pos = "name", rank = 60 }]
+
+[[concept]]
+id = "wd:Q14290"
+kind = "entity"
+es = [{ lemma = "río Tajo", pos = "name", rank = 140 }, { lemma = "Tajo", pos = "alias", rank = 140 }]
+en = [{ lemma = "Tagus", pos = "name", rank = 140 }]
+
+[[concept]]
+id = "wd:Q14309"
+kind = "entity"
+es = [{ lemma = "río Duero", pos = "name", rank = 160 }, { lemma = "Duero", pos = "alias", rank = 160 }]
+en = [{ lemma = "Douro", pos = "name", rank = 160 }]
+
+[[concept]]
+id = "wd:Q8828"
+kind = "entity"
+es = [{ lemma = "Mallorca", pos = "name", rank = 200 }]
+en = [{ lemma = "Majorca", pos = "name", rank = 200 }]
+
+[[concept]]
+id = "wd:Q40846"
+kind = "entity"
+es = [{ lemma = "Tenerife", pos = "name", rank = 250 }]
+en = [{ lemma = "Tenerife", pos = "name", rank = 250 }]
+
+[[concept]]
+id = "wd:Q1492"
+kind = "entity"
+es = [{ lemma = "Barcelona", pos = "name", rank = 100 }]
+en = [{ lemma = "Barcelona", pos = "name", rank = 100 }]
+
+[[concept]]
+id = "wd:Q597"
+kind = "entity"
+es = [{ lemma = "Lisboa", pos = "name", rank = 150 }]
+en = [{ lemma = "Lisbon", pos = "name", rank = 150 }]
+
+[[concept]]
+id = "wd:Q5756"
+kind = "entity"
+es = [{ lemma = "Comunidad de Madrid", pos = "name", rank = 300 }]
+en = [{ lemma = "Community of Madrid", pos = "name", rank = 300 }]
+
+[[concept]]
+id = "wd:Q5705"
+kind = "entity"
+es = [{ lemma = "Cataluña", pos = "name", rank = 120 }]
+en = [{ lemma = "Catalonia", pos = "name", rank = 120 }]
+
 [relations]
 claims = [
   { id = 1, s = "wd:Q13417189", p = "instance_of", o = "wd:Q11424" },
@@ -756,4 +818,50 @@ claims = [
   { id = 258, s = "wd:Q1003", p = "country", o = "wd:Q96" },
   { id = 259, s = "wd:Q96", p = "continent", o = "wd:Q49" },
   { id = 260, s = "wd:Q892", p = "died_on", literal = "1973-09-02T00:00:00Z" },
+  { id = 261, s = "wd:Q29", p = "continent", o = "wd:Q46" },
+  { id = 262, s = "wd:Q142", p = "continent", o = "wd:Q46" },
+  { id = 263, s = "wd:Q45", p = "continent", o = "wd:Q46" },
+  { id = 264, s = "wd:Q38", p = "continent", o = "wd:Q46" },
+  { id = 265, s = "wd:Q142", p = "population", literal = "68373433" },
+  { id = 266, s = "wd:Q45", p = "population", literal = "10467366" },
+  { id = 267, s = "wd:Q38", p = "population", literal = "58989749" },
+  { id = 268, s = "wd:Q29", p = "area", literal = "505990000000" },
+  { id = 269, s = "wd:Q45", p = "area", literal = "92212000000" },
+  { id = 270, s = "wd:Q38", p = "area", literal = "302073000000" },
+  { id = 271, s = "wd:Q14290", p = "country", o = "wd:Q29" },
+  { id = 272, s = "wd:Q14290", p = "country", o = "wd:Q45" },
+  { id = 273, s = "wd:Q14290", p = "length", literal = "1007000" },
+  { id = 274, s = "wd:Q14290", p = "mouth", o = "wd:Q97" },
+  { id = 275, s = "wd:Q14309", p = "country", o = "wd:Q29" },
+  { id = 276, s = "wd:Q14309", p = "country", o = "wd:Q45" },
+  { id = 277, s = "wd:Q14309", p = "length", literal = "897000" },
+  { id = 278, s = "wd:Q14309", p = "mouth", o = "wd:Q97" },
+  { id = 279, s = "wd:Q8828", p = "country", o = "wd:Q29" },
+  { id = 280, s = "wd:Q8828", p = "body_of_water", o = "wd:Q4918" },
+  { id = 281, s = "wd:Q8828", p = "area", literal = "3640000000" },
+  { id = 282, s = "wd:Q8828", p = "population", literal = "923608" },
+  { id = 283, s = "wd:Q40846", p = "country", o = "wd:Q29" },
+  { id = 284, s = "wd:Q40846", p = "body_of_water", o = "wd:Q97" },
+  { id = 285, s = "wd:Q40846", p = "area", literal = "2034000000" },
+  { id = 286, s = "wd:Q40846", p = "population", literal = "955063" },
+  { id = 287, s = "wd:Q40846", p = "elevation", literal = "3715" },
+  { id = 288, s = "wd:Q2807", p = "located_in", o = "wd:Q5756" },
+  { id = 289, s = "wd:Q1492", p = "country", o = "wd:Q29" },
+  { id = 290, s = "wd:Q1492", p = "located_in", o = "wd:Q5705" },
+  { id = 291, s = "wd:Q1492", p = "population", literal = "1702814" },
+  { id = 292, s = "wd:Q1492", p = "area", literal = "101900000" },
+  { id = 293, s = "wd:Q1492", p = "elevation", literal = "12" },
+  { id = 294, s = "wd:Q597", p = "country", o = "wd:Q45" },
+  { id = 295, s = "wd:Q597", p = "located_in", o = "wd:Q45" },
+  { id = 296, s = "wd:Q597", p = "population", literal = "545923" },
+  { id = 297, s = "wd:Q597", p = "area", literal = "100050000" },
+  { id = 298, s = "wd:Q597", p = "elevation", literal = "2" },
+  { id = 299, s = "wd:Q5756", p = "located_in", o = "wd:Q29" },
+  { id = 300, s = "wd:Q5756", p = "capital", o = "wd:Q2807" },
+  { id = 301, s = "wd:Q5756", p = "population", literal = "7058041" },
+  { id = 302, s = "wd:Q5756", p = "area", literal = "8028000000" },
+  { id = 303, s = "wd:Q5705", p = "located_in", o = "wd:Q29" },
+  { id = 304, s = "wd:Q5705", p = "capital", o = "wd:Q1492" },
+  { id = 305, s = "wd:Q5705", p = "population", literal = "8012231" },
+  { id = 306, s = "wd:Q5705", p = "area", literal = "32108000000" },
 ]

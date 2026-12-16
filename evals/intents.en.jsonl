@@ -565,3 +565,27 @@
 {"id": "en-0569", "text": "what currency does the country of Björk use?", "lang": "en", "intent": "entities.country", "slots": {"subject": "the country of Björk", "property": "currency"}}
 {"id": "en-0570", "text": "where did the author of Hamlet die?", "lang": "en", "intent": "entities.life", "slots": {"subject": "the author of Hamlet", "property": "died_in"}}
 {"id": "en-0571", "text": "what's the elevation of the birthplace of Mozart?", "lang": "en", "intent": "entities.figure", "slots": {"subject": "the birthplace of Mozart", "property": "elevation"}}
+{"id": "en-0572", "text": "what countries are in Africa?", "lang": "en", "intent": "entities.list", "slots": {"kind": "country", "place": "Africa"}}
+{"id": "en-0573", "text": "list the countries of South America", "lang": "en", "intent": "entities.list", "slots": {"kind": "country", "place": "South America"}}
+{"id": "en-0574", "text": "how many countries are there in Asia?", "lang": "en", "intent": "entities.list", "slots": {"kind": "country", "place": "Asia", "count": "yes"}}
+{"id": "en-0575", "text": "how many countries does Europe have?", "lang": "en", "intent": "entities.list", "slots": {"kind": "country", "place": "Europe", "count": "yes"}}
+{"id": "en-0576", "text": "rivers of Spain", "lang": "en", "intent": "entities.list", "slots": {"kind": "river", "place": "Spain"}}
+{"id": "en-0577", "text": "which rivers flow through Poland?", "lang": "en", "intent": "entities.list", "slots": {"kind": "river", "place": "Poland"}}
+{"id": "en-0578", "text": "what islands belong to Japan?", "lang": "en", "intent": "entities.list", "slots": {"kind": "island", "place": "Japan"}}
+{"id": "en-0579", "text": "which cities are in Canada?", "lang": "en", "intent": "entities.list", "slots": {"kind": "city", "place": "Canada"}}
+{"id": "en-0580", "text": "the main cities of Argentina", "lang": "en", "intent": "entities.list", "slots": {"kind": "city", "place": "Argentina"}}
+{"id": "en-0581", "text": "the states of Australia", "lang": "en", "intent": "entities.list", "slots": {"kind": "division", "place": "Australia"}}
+{"id": "en-0582", "text": "what are the provinces of Canada?", "lang": "en", "intent": "entities.list", "slots": {"kind": "division", "place": "Canada"}}
+{"id": "en-0583", "text": "name the regions of Italy", "lang": "en", "intent": "entities.list", "slots": {"kind": "division", "place": "Italy"}}
+{"id": "en-0584", "text": "what is the most populous country in Africa?", "lang": "en", "intent": "entities.rank", "slots": {"kind": "country", "place": "Africa", "property": "population", "order": "most"}}
+{"id": "en-0585", "text": "the smallest country in the world", "lang": "en", "intent": "entities.rank", "slots": {"kind": "country", "property": "area", "order": "least"}}
+{"id": "en-0586", "text": "which is the largest country in South America?", "lang": "en", "intent": "entities.rank", "slots": {"kind": "country", "place": "South America", "property": "area", "order": "most"}}
+{"id": "en-0587", "text": "what's the longest river in Germany?", "lang": "en", "intent": "entities.rank", "slots": {"kind": "river", "place": "Germany", "property": "length", "order": "most"}}
+{"id": "en-0588", "text": "the longest river in the world", "lang": "en", "intent": "entities.rank", "slots": {"kind": "river", "property": "length", "order": "most"}}
+{"id": "en-0589", "text": "which city has the most people in Japan?", "lang": "en", "intent": "entities.rank", "slots": {"kind": "city", "place": "Japan", "property": "population", "order": "most"}}
+{"id": "en-0590", "text": "the biggest city in Brazil", "lang": "en", "intent": "entities.rank", "slots": {"kind": "city", "place": "Brazil", "property": "population", "order": "most"}}
+{"id": "en-0591", "text": "what's the largest island of Greece?", "lang": "en", "intent": "entities.rank", "slots": {"kind": "island", "place": "Greece", "property": "area", "order": "most"}}
+{"id": "en-0592", "text": "the least populated country in Europe", "lang": "en", "intent": "entities.rank", "slots": {"kind": "country", "place": "Europe", "property": "population", "order": "least"}}
+{"id": "en-0593", "text": "what's the biggest island in the world?", "lang": "en", "intent": "entities.rank", "slots": {"kind": "island", "property": "area", "order": "most"}}
+{"id": "en-0594", "text": "which country has the most people in Asia?", "lang": "en", "intent": "entities.rank", "slots": {"kind": "country", "place": "Asia", "property": "population", "order": "most"}}
+{"id": "en-0595", "text": "tell me the shortest river in France", "lang": "en", "intent": "entities.rank", "slots": {"kind": "river", "place": "France", "property": "length", "order": "least"}}

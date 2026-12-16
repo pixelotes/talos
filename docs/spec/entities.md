@@ -14,7 +14,8 @@ question is its own intent: `entities.work` and its inverse
 `entities.works`, `entities.place`,
 `entities.figure`, `entities.life`, `entities.country`, `entities.element`,
 and from v0.8 `entities.inverse` (the countries that use a currency, the
-element of a symbol…) and `entities.compare` (one figure of two things).
+element of a symbol…) and `entities.compare` (one figure of two things),
+and from v0.9 `entities.list` and `entities.rank` (lists and superlatives).
 
 ## Behaviour shared by the skill
 
@@ -450,9 +451,61 @@ it followed:
   `entities.figure`, `entities.life`, `entities.country`,
   `entities.element`) and the person of `entities.works` («¿qué otras
   películas dirigió el director de Alien?»).
-- **Follow-ups**: every thing of the chain counts as named, the last
-  reached first («¿y cuántos habitantes tiene?» after «la capital de
-  Francia» is about París).
+- **Follow-ups**: the thing reached counts as named, not the ones the
+  chain passed through («¿y su superficie?» after «la capital de Francia»
+  is about París, never «¿París o Francia?»).
+
+## Lists and superlatives (v0.9)
+
+Two intents read the stored places backwards, from a container to what
+it holds:
+
+```text
+[es] U: ¿cuántos países hay en África?
+     T: África tiene 54 países, según Wikidata.
+[es] U: países de Sudamérica
+     T: Sudamérica tiene 12 países: Brasil, Argentina, … y 2 más.
+[es] U: ríos de Francia
+     T: Algunos ríos de Francia: el Sena, el Loira, … .
+[es] U: ¿cuál es el país más poblado de África?
+     T: El país más poblado de África es Nigeria, con … habitantes, según Wikidata (2026).
+[en] U: what's the longest river in the world?
+     T: The longest river in the world is the Nile, at 6,650 km, according to Wikidata.
+```
+
+- **Kinds.** The pack stores no class for its things (no `instance_of`),
+  so a kind is read from the facts a thing has:
+  - country: a continent and a currency;
+  - river: a length and a mouth;
+  - island: a body of water and an area, and no length;
+  - city: a population, an area, an elevation and a place it is in, at
+    least 300 people per km², no capital, continent, currency, length or
+    body of water, and not named as a metropolitan area, a region, a
+    district or a county; this reading is loose: an island with a town
+    council or a borough can pass for a city in a list;
+  - division (province, state, region, community, department): what is
+    directly inside a place.
+- **Containers.** A continent (countries; rivers, islands and cities
+  through their countries, each counted once), a country, a division (its
+  divisions only), or the world (superlatives only).
+- **`entities.list`**: the most popular first (cities: the most
+  populous), at most ten. Countries of
+  a continent are held in full, so they are counted («y 2 más», «¿cuántos
+  países…?»); anything else is «algunos» / "some", never counted.
+- **`entities.rank`**: the most or least of a figure: population
+  («poblado», «con más habitantes», "populous"), area («extenso»;
+  «grande» and «pequeño» for countries and islands), length («largo»,
+  «corto»; «grande» for rivers). «La ciudad más grande» is the most
+  populous. There is no least populous city (it would be a hamlet). The
+  reply gives the figure and the snapshot. Ties go to the id. The ranking
+  starts from the figure and checks kind and scope thing by thing, so a
+  question costs one scan of that figure (about 50 ms on a laptop).
+- **Not answered**: elevation (the pack holds no mountains), counts of
+  anything but the countries of a continent (elements and municipalities
+  are not held as a closed set), divisions of a division by name
+  («municipios de Granada»).
+- **Follow-ups**: the thing an answer names counts as named («¿y cuántos
+  habitantes tiene?» after a superlative).
 
 ## Without Wikipedia (v0.9)
 

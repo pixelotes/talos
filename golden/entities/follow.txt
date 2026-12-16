@@ -51,7 +51,8 @@ Given: hint = es
      T: España tiene 48.619.695 habitantes, según Wikidata (2026).
                                                   → answered · entities.figure · subject=España
 [es] U: ¿y de Francia?
-     T: No tengo ese dato de «Francia».           → unhandled · entities.place · subject=Francia
+     T: Francia tiene 68.373.433 habitantes, según Wikidata (2026).
+                                                  → answered · entities.place · subject=Francia
 
 # Pronouns: a person, then a work; a property the thing does not have is
 # said, and nothing else is looked for.

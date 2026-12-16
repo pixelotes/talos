@@ -329,6 +329,134 @@ impl Knowledge {
         })
     }
 
+    /// Every thing with a number for `predicate` (its first value, as
+    /// stored order goes), for a superlative to rank (v0.9): one scan of
+    /// that predicate's claims, about 30 ms for a figure every place has.
+    ///
+    /// # Errors
+    ///
+    /// When a pack cannot be read.
+    pub fn entities_by_figure(&self, predicate: &str) -> Result<Vec<(ConceptId, f64)>, Error> {
+        self.with(|conn| {
+            let mut seen: std::collections::HashSet<String> = std::collections::HashSet::new();
+            let mut out: Vec<(ConceptId, f64)> = Vec::new();
+            for db in &self.entities {
+                let mut statement = conn
+                    .prepare_cached(&format!(
+                        "SELECT c.subject, c.literal FROM {s}.claim c \
+                         WHERE c.predicate = (SELECT id FROM {s}.predicate WHERE name = ?1) \
+                         AND c.literal IS NOT NULL AND c.negated = 0 AND c.retracted_at IS NULL ORDER BY c.id",
+                        s = db.schema
+                    ))
+                    .map_err(|e| sql_error(&e))?;
+                let rows = statement
+                    .query_map(params![predicate], |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?)))
+                    .map_err(|e| sql_error(&e))?;
+                for row in rows {
+                    let (subject, literal) = row.map_err(|e| sql_error(&e))?;
+                    if let Ok(value) = literal.parse::<f64>()
+                        && seen.insert(subject.clone())
+                    {
+                        out.push((ConceptId(subject), value));
+                    }
+                }
+            }
+            Ok(out)
+        })
+    }
+
+    /// The things inside a container that pass a reading of their kind
+    /// (v0.9, lists and superlatives), each with its popularity rank and
+    /// the first value of a figure, most popular first; see [`Within`].
+    /// One query per pack, so a country's thousands of places cost one
+    /// pass over the reverse index.
+    ///
+    /// # Errors
+    ///
+    /// When a pack cannot be read.
+    pub fn entities_within(&self, within: &Within<'_>) -> Result<Vec<Member>, Error> {
+        self.with(|conn| {
+            let mut found: std::collections::BTreeMap<String, Member> = std::collections::BTreeMap::new();
+            for db in &self.entities {
+                let s = &db.schema;
+                let pred = |n: usize| format!("(SELECT id FROM {s}.predicate WHERE name = ?{n})");
+                let live = "x.negated = 0 AND x.retracted_at IS NULL";
+                let mut values: Vec<String> = Vec::new();
+                let mut push = |v: &str| {
+                    values.push(v.to_owned());
+                    values.len()
+                };
+                let link = push(within.link);
+                let mut places = String::new();
+                for c in within.containers {
+                    let n = push(c.as_str());
+                    if !places.is_empty() {
+                        places.push_str(", ");
+                    }
+                    places.push('?');
+                    places.push_str(&n.to_string());
+                }
+                let base = if within.containers.is_empty() {
+                    format!(
+                        "SELECT DISTINCT x.subject AS id FROM {s}.claim x WHERE x.predicate = {} AND {live}",
+                        pred(link)
+                    )
+                } else {
+                    format!(
+                        "SELECT DISTINCT x.subject AS id FROM {s}.claim x WHERE x.object IN ({places}) \
+                         AND x.predicate = {} AND {live}",
+                        pred(link)
+                    )
+                };
+                let mut filters: Vec<String> = Vec::new();
+                for (names, negated) in [(within.need, false), (within.lack, true)] {
+                    for name in names {
+                        let n = push(name);
+                        filters.push(format!(
+                            "{}EXISTS (SELECT 1 FROM {s}.claim x WHERE x.subject = m.id AND x.predicate = {} AND {live})",
+                            if negated { "NOT " } else { "" },
+                            pred(n)
+                        ));
+                    }
+                }
+                let figure = match within.figure {
+                    Some(name) => {
+                        let n = push(name);
+                        format!(
+                            "(SELECT x.literal FROM {s}.claim x WHERE x.subject = m.id AND x.predicate = {} \
+                             AND {live} AND x.literal IS NOT NULL ORDER BY x.id LIMIT 1)",
+                            pred(n)
+                        )
+                    }
+                    None => "NULL".to_owned(),
+                };
+                let sql = format!(
+                    "SELECT m.id, (SELECT MIN(e.rank) FROM {s}.sense e WHERE e.concept_id = m.id), {figure} \
+                     FROM ({base}) m{}{}",
+                    if filters.is_empty() { "" } else { " WHERE " },
+                    filters.join(" AND ")
+                );
+                let mut statement = conn.prepare_cached(&sql).map_err(|e| sql_error(&e))?;
+                let rows = statement
+                    .query_map(rusqlite::params_from_iter(values.iter()), |row| {
+                        Ok(Member {
+                            concept: ConceptId(row.get(0)?),
+                            rank: row.get::<_, Option<i64>>(1)?.unwrap_or(i64::MAX),
+                            figure: row.get(2)?,
+                        })
+                    })
+                    .map_err(|e| sql_error(&e))?;
+                for row in rows {
+                    let member = row.map_err(|e| sql_error(&e))?;
+                    found.entry(member.concept.as_str().to_owned()).or_insert(member);
+                }
+            }
+            let mut out: Vec<Member> = found.into_values().collect();
+            out.sort_by(|a, b| a.rank.cmp(&b.rank).then_with(|| a.concept.as_str().cmp(b.concept.as_str())));
+            Ok(out)
+        })
+    }
+
     /// The literal values of `concept`'s claims with `predicate` (a year),
     /// in claim order.
     ///
@@ -572,4 +700,32 @@ claims = [
         assert_eq!(d.within(&a, "abcdef", 2), None, "too long to be near");
         assert_eq!(d.within(&a, "abc", 0), Some(0));
     }
+}
+
+/// What [`Knowledge::entities_within`] reads: the things that `link` ties
+/// to one of `containers` (or every thing that has `link`, with none),
+/// that have every predicate of `need` and none of `lack`.
+#[derive(Debug, Clone, Copy)]
+pub struct Within<'a> {
+    /// The places looked inside; none for the world.
+    pub containers: &'a [ConceptId],
+    /// The predicate from a member to the container.
+    pub link: &'a str,
+    /// Predicates every member has.
+    pub need: &'a [&'a str],
+    /// Predicates no member has.
+    pub lack: &'a [&'a str],
+    /// The predicate whose first literal is each member's figure.
+    pub figure: Option<&'a str>,
+}
+
+/// One thing of [`Knowledge::entities_within`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Member {
+    /// The thing.
+    pub concept: ConceptId,
+    /// Its place in the pack's popularity order (lower is more popular).
+    pub rank: i64,
+    /// The figure asked for, as stored.
+    pub figure: Option<String>,
 }

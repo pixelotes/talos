@@ -23,6 +23,7 @@ mod senses;
 mod store;
 mod userdb;
 
+pub use entities::{Member, Within};
 pub use inflect::{key, plural};
 pub use pack::{Checked, Counts, PackInfo, Refusal, Source};
 pub use query::{

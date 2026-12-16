@@ -1,0 +1,74 @@
+# Lists and superlatives (v0.9, docs/spec/entities.md): what a continent,
+# a country or a division holds, read backwards from the stored places.
+# From the fixture knowledge/test-entities.toml.
+# Given: now defaults to 2027-03-14 18:42 Europe/Madrid.
+
+Given: pack = knowledge/test-entities.toml
+Given: hint = es
+
+# Countries of a continent are held in full: counted.
+[es] U: ¿cuántos países hay en Europa?
+     T: Europa tiene 4 países, según Wikidata.    → answered · entities.list · place=Europa
+[es] U: países de Europa
+     T: Europa tiene 4 países: Italia, Portugal, Francia y España.
+                                                  → answered · entities.list · place=Europa
+
+# Anything else is «algunos», and not counted.
+[es] U: ríos de España
+     T: Algunos ríos de España: río Ebro, río Tajo y río Duero.
+                                                  → answered · entities.list · place=España
+[es] U: ¿cuántos ríos tiene España?
+     T: No sé cuántos ríos tiene «España»: no los tengo todos.
+                                                  → unhandled · entities.list · place=España
+[es] U: ¿qué islas tiene España?
+     T: Algunas islas de España: Mallorca y Tenerife.
+                                                  → answered · entities.list · place=España
+[es] U: ciudades de España
+     T: Algunas ciudades de España: Madrid y Barcelona.
+                                                  → answered · entities.list · place=España
+[es] U: comunidades autónomas de España
+     T: Algunas divisiones de España: Cataluña y Comunidad de Madrid.
+                                                  → answered · entities.list · place=España
+[es] U: ríos de Narnia
+     T: No tengo ese dato de «Narnia».            → unhandled · entities.list · place=Narnia
+
+# Superlatives: a figure, a direction and a scope.
+[es] U: ¿cuál es el país más poblado de Europa?
+     T: El país más poblado de Europa es Francia, con 68.373.433 habitantes, según Wikidata (2026).
+                                                  → answered · entities.rank · place=Europa
+[es] U: el país más pequeño de Europa
+     T: El país más pequeño de Europa es Portugal, con 92.212 km², según Wikidata.
+                                                  → answered · entities.rank · place=Europa
+[es] U: ¿y cuántos habitantes tiene?
+     T: Portugal tiene 10.467.366 habitantes, según Wikidata (2026).
+                                                  → answered · entities.figure · subject=Portugal
+[es] U: ¿cuál es el río más largo de España?
+     T: El río más largo de España es río Tajo, con 1007 km, según Wikidata.
+                                                  → answered · entities.rank · place=España
+[es] U: el río más largo del mundo
+     T: El río más largo del mundo es Nilo, con 6650 km, según Wikidata.
+                                                  → answered · entities.rank
+[es] U: ¿cuál es la ciudad más grande de Europa?
+     T: La ciudad más poblada de Europa es Madrid, con 3.332.035 habitantes, según Wikidata (2026).
+                                                  → answered · entities.rank · place=Europa
+[es] U: la isla más grande de España
+     T: La isla más grande de España es Mallorca, con 3640 km², según Wikidata.
+                                                  → answered · entities.rank · place=España
+
+Given: hint = en
+
+[en] U: how many countries are there in Europe?
+     T: Europe has 4 countries, according to Wikidata.
+                                                  → answered · entities.list · place=Europe
+[en] U: which islands does Spain have?
+     T: Some islands of Spain: Majorca and Tenerife.
+                                                  → answered · entities.list · place=Spain
+[en] U: what's the longest river in Spain?
+     T: The longest river in Spain is Tagus, at 1007 km, according to Wikidata.
+                                                  → answered · entities.rank · place=Spain
+[en] U: the biggest city in Europe
+     T: The most populous city in Europe is Madrid, with a population of 3,332,035, according to Wikidata (2026).
+                                                  → answered · entities.rank · place=Europe
+[en] U: which country has the most people in Europe?
+     T: The most populous country in Europe is France, with a population of 68,373,433, according to Wikidata (2026).
+                                                  → answered · entities.rank · place=Europe
