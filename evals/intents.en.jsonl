@@ -589,3 +589,5 @@
 {"id": "en-0593", "text": "what's the biggest island in the world?", "lang": "en", "intent": "entities.rank", "slots": {"kind": "island", "property": "area", "order": "most"}}
 {"id": "en-0594", "text": "which country has the most people in Asia?", "lang": "en", "intent": "entities.rank", "slots": {"kind": "country", "place": "Asia", "property": "population", "order": "most"}}
 {"id": "en-0595", "text": "tell me the shortest river in France", "lang": "en", "intent": "entities.rank", "slots": {"kind": "river", "place": "France", "property": "length", "order": "least"}}
+{"id": "en-0596", "text": "what is the second largest country in the world?", "lang": "en", "intent": "entities.rank", "slots": {"kind": "country", "property": "area", "order": "most", "nth": "second"}}
+{"id": "en-0597", "text": "which is the third longest river in Europe?", "lang": "en", "intent": "entities.rank", "slots": {"kind": "river", "place": "Europe", "property": "length", "order": "most", "nth": "third"}}

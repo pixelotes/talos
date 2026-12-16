@@ -156,6 +156,7 @@ const REPLIES: &[&str] = &[
     "rf_area",
     "rf_length",
     "k_country",
+    "k_country_one",
     "k_river",
     "k_island",
     "k_city",
@@ -171,6 +172,24 @@ const REPLIES: &[&str] = &[
     "r_island_population_least",
     "r_river_length_most",
     "r_river_length_least",
+    "nth_m_2",
+    "nth_m_3",
+    "nth_m_4",
+    "nth_m_5",
+    "nth_m_6",
+    "nth_m_7",
+    "nth_m_8",
+    "nth_m_9",
+    "nth_m_10",
+    "nth_f_2",
+    "nth_f_3",
+    "nth_f_4",
+    "nth_f_5",
+    "nth_f_6",
+    "nth_f_7",
+    "nth_f_8",
+    "nth_f_9",
+    "nth_f_10",
 ];
 
 impl Skill for Entities {
@@ -342,26 +361,104 @@ fn list(cx: &mut Context<'_>, call: &Call<'_>) -> SkillResult {
         return SkillResult::Decline;
     }
     let count = text(call.slots, "count").is_some();
-    imp::answer_list(cx, call.lang, kind, &place, count)
+    imp::answer_list(cx, call.lang, kind, &place, count, "place")
         .unwrap_or_else(|e| SkillResult::Fail(talos_core::SkillError(e.to_string())))
 }
 
-/// «el país más poblado de África», "the longest river in the world".
+/// «el país más poblado de África», «el segundo río más largo de Europa»,
+/// "the longest river in the world".
 #[cfg(feature = "knowledge")]
 fn rank(cx: &mut Context<'_>, call: &Call<'_>) -> SkillResult {
     use crate::dict::text;
 
+    if text(call.slots, "follow").is_some() {
+        return rank_step(cx, call);
+    }
     let (Some(kind), Some(figure)) = (
         text(call.slots, "kind").and_then(imp::Kind::parse),
         text(call.slots, "property").and_then(imp::Figure::parse),
     ) else {
         return SkillResult::Decline;
     };
-    let least = text(call.slots, "order") == Some("least");
     let place = named(call.slots, "place").map(crate::dict::unquote);
-    let place = place.filter(|p| !imp::is_world(p));
-    imp::answer_rank(cx, call.lang, kind, figure, least, place.as_deref())
+    let ranking = imp::Ranking {
+        kind,
+        figure,
+        least: text(call.slots, "order") == Some("least"),
+        nth: text(call.slots, "nth").and_then(imp::ordinal).unwrap_or(1),
+        place: place.filter(|p| !imp::is_world(p)),
+    };
+    imp::answer_rank(cx, call.lang, &ranking, "place")
         .unwrap_or_else(|e| SkillResult::Fail(talos_core::SkillError(e.to_string())))
+}
+
+/// «¿y el segundo?», «¿y el menos poblado?», "and the smallest?": the last
+/// ranking, a step down it or by another figure (docs/spec/entities.md,
+/// follow-ups over lists and rankings). Not entities' without one.
+#[cfg(feature = "knowledge")]
+fn rank_step(cx: &mut Context<'_>, call: &Call<'_>) -> SkillResult {
+    use crate::dict::text;
+
+    let Some(mut ranking) = imp::last_ranking(cx) else {
+        return SkillResult::Decline;
+    };
+    ranking.nth = match text(call.slots, "nth") {
+        Some(word) if imp::is_next(word) => ranking.nth + 1,
+        Some(word) => imp::ordinal(word).unwrap_or(1),
+        None => 1,
+    };
+    if let Some(order) = text(call.slots, "order") {
+        ranking.least = order == "least";
+    }
+    if let Some(property) = text(call.slots, "property") {
+        let figure = match property {
+            "size" => imp::Figure::size_of(ranking.kind),
+            other => imp::Figure::parse(other),
+        };
+        let Some(figure) = figure else {
+            return SkillResult::Decline;
+        };
+        ranking.figure = figure;
+    }
+    if let Some(place) = named(call.slots, "place").map(crate::dict::unquote) {
+        ranking.place = Some(place).filter(|p| !imp::is_world(p));
+    }
+    // «¿y el más largo?» after countries: no figure the pack ranks them by.
+    if !ranking.figure.ranks(ranking.kind, ranking.least) || ranking.nth > imp::DEEPEST {
+        return SkillResult::Decline;
+    }
+    imp::answer_rank(cx, call.lang, &ranking, "place")
+        .unwrap_or_else(|e| SkillResult::Fail(talos_core::SkillError(e.to_string())))
+}
+
+/// «¿y en Asia?», «¿y de Europa?», "what about in Africa?": the last list
+/// or ranking about another place, from the first in it. `None` when the
+/// last answer was neither.
+#[cfg(feature = "knowledge")]
+fn swap_place(cx: &mut Context<'_>, call: &Call<'_>) -> Option<SkillResult> {
+    use crate::dict::text;
+
+    let place = text(call.slots, "subject").map(crate::dict::unquote)?;
+    let world = imp::is_world(&place);
+    if let Some(mut ranking) = imp::last_ranking(cx) {
+        if !world && !imp::held(cx, &place) {
+            return Some(SkillResult::Decline);
+        }
+        ranking.nth = 1;
+        ranking.place = (!world).then_some(place);
+        return Some(
+            imp::answer_rank(cx, call.lang, &ranking, "subject")
+                .unwrap_or_else(|e| SkillResult::Fail(talos_core::SkillError(e.to_string()))),
+        );
+    }
+    let listing = imp::last_listing(cx)?;
+    if world || !imp::held(cx, &place) {
+        return Some(SkillResult::Decline);
+    }
+    Some(
+        imp::answer_list(cx, call.lang, listing.kind, &place, listing.count, "subject")
+            .unwrap_or_else(|e| SkillResult::Fail(talos_core::SkillError(e.to_string()))),
+    )
 }
 
 #[cfg(feature = "knowledge")]
@@ -529,10 +626,17 @@ fn fact(cx: &mut Context<'_>, call: &Call<'_>) -> SkillResult {
 fn follow_swap(cx: &mut Context<'_>, call: &Call<'_>) -> Option<SkillResult> {
     use crate::dict::text;
 
-    text(call.slots, "follow")?;
+    let follow = text(call.slots, "follow")?;
     // The answer to the "which one?" a swap asked: not a swap any more.
     if text(call.slots, "subject").is_some_and(|s| imp::chosen(s, "").is_some()) {
         return None;
+    }
+    if let Some(result) = swap_place(cx, call) {
+        return Some(result);
+    }
+    // «¿y en Londres?» swaps only a list's or a ranking's place.
+    if follow == "scope" {
+        return Some(SkillResult::Decline);
     }
     // The thing the last question asked about: a thing only named (the
     // capital answered, a thing a Wikipedia question named) has no
@@ -546,6 +650,10 @@ fn follow_swap(cx: &mut Context<'_>, call: &Call<'_>) -> Option<SkillResult> {
     else {
         return Some(SkillResult::Decline);
     };
+    // A list's or a ranking's question is no fact to ask again.
+    if matches!(last.intent.as_str(), "entities.list" | "entities.rank") {
+        return Some(SkillResult::Decline);
+    }
     let previous = cx.conversation().last_intent().map(talos_core::IntentId::as_str);
     let named = text(call.slots, "subject").map(crate::dict::unquote);
     let Some(named) = named.filter(|name| imp::held(cx, name)) else {
@@ -1608,6 +1716,123 @@ mod imp {
                 Self::Length => Shape::Length,
             }
         }
+
+        /// The figure «el más grande» of a kind means: area for a country
+        /// or an island, population for a city, length for a river.
+        pub(super) fn size_of(kind: Kind) -> Option<Self> {
+            match kind {
+                Kind::Country | Kind::Island => Some(Self::Area),
+                Kind::City => Some(Self::Population),
+                Kind::River => Some(Self::Length),
+                Kind::Division => None,
+            }
+        }
+
+        /// Whether things of a kind are ranked by this figure, this way: not
+        /// the least populous city (hamlets of one), nor a country by length.
+        pub(super) fn ranks(self, kind: Kind, least: bool) -> bool {
+            match (kind, self) {
+                (Kind::Country | Kind::Island, Self::Population | Self::Area) | (Kind::River, Self::Length) => true,
+                (Kind::City, Self::Population) => !least,
+                _ => false,
+            }
+        }
+    }
+
+    /// How far down a ranking a follow-up may step («¿y el décimo?»).
+    pub(super) const DEEPEST: usize = 10;
+
+    /// The place in a ranking an ordinal says: «segunda», "third".
+    pub(super) fn ordinal(word: &str) -> Option<usize> {
+        let key = talos_core::knowledge::key(word);
+        let stems: [(&str, usize); 18] = [
+            ("segund", 2), ("tercer", 3), ("cuart", 4), ("quint", 5), ("sext", 6),
+            ("septim", 7), ("octav", 8), ("noven", 9), ("decim", 10),
+            ("second", 2), ("third", 3), ("fourth", 4), ("fifth", 5), ("sixth", 6),
+            ("seventh", 7), ("eighth", 8), ("ninth", 9), ("tenth", 10),
+        ];
+        stems.iter().find(|(stem, _)| key.starts_with(stem)).map(|(_, n)| *n)
+    }
+
+    /// «el siguiente», "the next one": one further down.
+    pub(super) fn is_next(word: &str) -> bool {
+        matches!(talos_core::knowledge::key(word).as_str(), "siguiente" | "next")
+    }
+
+    /// A ranking asked: kept, for follow-ups, in the remembered winner's
+    /// `property` («¿y el segundo?», «¿y en Asia?»).
+    #[derive(Debug, Clone)]
+    pub(super) struct Ranking {
+        pub(super) kind: Kind,
+        pub(super) figure: Figure,
+        pub(super) least: bool,
+        /// 1 for the first.
+        pub(super) nth: usize,
+        /// `None` for the world.
+        pub(super) place: Option<String>,
+    }
+
+    impl Ranking {
+        fn key(&self) -> String {
+            let order = if self.least { "least" } else { "most" };
+            let place = self.place.as_deref().unwrap_or_default();
+            format!("rank:{}:{}:{order}:{}:{place}", self.kind.id(), self.figure.predicate(), self.nth)
+        }
+
+        fn parse(key: &str) -> Option<Self> {
+            let mut parts = key.splitn(6, ':');
+            if parts.next()? != "rank" {
+                return None;
+            }
+            let kind = Kind::parse(parts.next()?)?;
+            let figure = Figure::parse(parts.next()?)?;
+            let least = parts.next()? == "least";
+            let nth = parts.next()?.parse().ok()?;
+            let place = Some(parts.next()?.to_owned()).filter(|p| !p.is_empty());
+            Some(Self { kind, figure, least, nth, place })
+        }
+    }
+
+    /// A list asked, kept as a [`Ranking`] is.
+    pub(super) struct Listing {
+        pub(super) kind: Kind,
+        pub(super) count: bool,
+    }
+
+    impl Listing {
+        fn key(kind: Kind, count: bool, place: &str) -> String {
+            format!("list:{}:{}:{place}", kind.id(), u8::from(count))
+        }
+
+        fn parse(key: &str) -> Option<Self> {
+            let mut parts = key.splitn(4, ':');
+            if parts.next()? != "list" {
+                return None;
+            }
+            let kind = Kind::parse(parts.next()?)?;
+            let count = parts.next()? == "1";
+            Some(Self { kind, count })
+        }
+    }
+
+    /// The question of the last turn, when it was a list, a ranking or a
+    /// follow-up of one, and its answer named a thing.
+    fn last_question(cx: &Context<'_>) -> Option<String> {
+        let previous = cx.conversation().last_intent()?.as_str();
+        if !matches!(previous, "entities.list" | "entities.rank" | "entities.place") {
+            return None;
+        }
+        cx.conversation().last_entity()?.property.clone()
+    }
+
+    /// The last ranking, if the last turn answered one.
+    pub(super) fn last_ranking(cx: &Context<'_>) -> Option<Ranking> {
+        Ranking::parse(&last_question(cx)?)
+    }
+
+    /// The last list, if the last turn answered one.
+    pub(super) fn last_listing(cx: &Context<'_>) -> Option<Listing> {
+        Listing::parse(&last_question(cx)?)
     }
 
     /// Where a list or a superlative looks.
@@ -1846,12 +2071,14 @@ mod imp {
     /// How many a list names before «y N más».
     const LISTED_PLACES: usize = 10;
 
-    pub(super) fn answer_list(cx: &mut Context<'_>, lang: Lang, kind: Kind, place: &str, count: bool) -> Result<SkillResult, Error> {
+    /// The things of a kind in a place, or how many; the place resolved is
+    /// reported in `slot`, as [`answer_rank`] does.
+    pub(super) fn answer_list(cx: &mut Context<'_>, lang: Lang, kind: Kind, place: &str, count: bool, slot: &str) -> Result<SkillResult, Error> {
         let Some(k) = store(cx) else {
             return Ok(SkillResult::Unable(Message::new("no_pack")));
         };
         let Some(scope) = scope(k, place)? else {
-            cx.report("place", Value::Text(place.to_owned()));
+            cx.report(slot, Value::Text(place.to_owned()));
             return Ok(SkillResult::Unable(Message::new("unknown_fact").var("subject", place.to_owned())));
         };
         let container = match &scope {
@@ -1859,7 +2086,7 @@ mod imp {
             Scope::World => unreachable!("a list always has a place"),
         };
         let where_ = k.entity_name(&container, lang)?.unwrap_or_else(|| place.to_owned());
-        cx.report("place", Value::Text(where_.clone()));
+        cx.report(slot, Value::Text(where_.clone()));
         let kinds = piece(cx, SKILL, lang, &format!("k_{}", kind.id()), &[]);
         // Cities by population: a town's popularity in the pack says little
         // about its size.
@@ -1874,11 +2101,20 @@ mod imp {
         }
         let full = kind == Kind::Country && matches!(scope, Scope::Continent(_));
         let total = members.len().to_string();
+        // «Oceanía tiene 1 país»: only countries are counted.
+        let counted = if members.len() == 1 { piece(cx, SKILL, lang, "k_country_one", &[]) } else { kinds.clone() };
         if count {
             if !full {
                 return Ok(SkillResult::Unable(Message::new("list_uncounted").var("kinds", kinds).var("place", where_)));
             }
-            return Ok(SkillResult::Answer(Message::new("list_count").var("place", where_).var("n", total).var("kinds", kinds)));
+            // «¿y en Asia?» after a count: the place, with the question.
+            cx.remember_entity(talos_core::Entity {
+                concept: container.as_str().to_owned(),
+                name: where_.clone(),
+                intent: "entities.list".to_owned(),
+                property: Some(Listing::key(kind, count, &where_)),
+            });
+            return Ok(SkillResult::Answer(Message::new("list_count").var("place", where_).var("n", total).var("kinds", counted)));
         }
         let mut shown: Vec<ConceptId> = Vec::new();
         for m in &members {
@@ -1895,7 +2131,7 @@ mod imp {
                 concept: first.as_str().to_owned(),
                 name: k.entity_name(first, lang)?.unwrap_or_default(),
                 intent: "entities.list".to_owned(),
-                property: None,
+                property: Some(Listing::key(kind, count, &where_)),
             });
         }
         let message = if !full {
@@ -1906,12 +2142,16 @@ mod imp {
             let rest = (members.len() - LISTED_PLACES).to_string();
             Message::new("list_more").var("place", where_).var("n", total).var("kinds", kinds).var("items", names.join(", ")).var("rest", rest)
         } else {
-            Message::new("list_full").var("place", where_).var("n", total).var("kinds", kinds).var("items", items)
+            Message::new("list_full").var("place", where_).var("n", total).var("kinds", counted).var("items", items)
         };
         Ok(SkillResult::Answer(message))
     }
 
-    pub(super) fn answer_rank(cx: &mut Context<'_>, lang: Lang, kind: Kind, figure: Figure, least: bool, place: Option<&str>) -> Result<SkillResult, Error> {
+    /// The thing at a ranking's place; the place resolved is reported in
+    /// `slot` (`place`, or a swap's `subject`).
+    pub(super) fn answer_rank(cx: &mut Context<'_>, lang: Lang, ranking: &Ranking, slot: &str) -> Result<SkillResult, Error> {
+        let Ranking { kind, figure, least, nth, .. } = *ranking;
+        let place = ranking.place.as_deref();
         let Some(k) = store(cx) else {
             return Ok(SkillResult::Unable(Message::new("no_pack")));
         };
@@ -1919,7 +2159,7 @@ mod imp {
             None => (Scope::World, None),
             Some(place) => {
                 let Some(scope) = scope(k, place)? else {
-                    cx.report("place", Value::Text(place.to_owned()));
+                    cx.report(slot, Value::Text(place.to_owned()));
                     return Ok(SkillResult::Unable(Message::new("unknown_fact").var("subject", place.to_owned())));
                 };
                 let container = match &scope {
@@ -1927,11 +2167,24 @@ mod imp {
                     Scope::World => unreachable!("a place is no world"),
                 };
                 let name = k.entity_name(&container, lang)?.unwrap_or_else(|| place.to_owned());
-                cx.report("place", Value::Text(name.clone()));
+                cx.report(slot, Value::Text(name.clone()));
                 (scope, Some(name))
             }
         };
-        let what = piece(cx, SKILL, lang, &format!("r_{}_{}_{}", kind.id(), figure.predicate(), if least { "least" } else { "most" }), &[]);
+        // «el segundo país…», «la tercera ciudad…».
+        let ordinal = if nth > 1 {
+            let gender = if matches!(kind, Kind::Island | Kind::City) { "f" } else { "m" };
+            format!("{} ", piece(cx, SKILL, lang, &format!("nth_{gender}_{nth}"), &[]))
+        } else {
+            String::new()
+        };
+        let what = piece(
+            cx,
+            SKILL,
+            lang,
+            &format!("r_{}_{}_{}", kind.id(), figure.predicate(), if least { "least" } else { "most" }),
+            &[("nth", &ordinal)],
+        );
         let scoped = match &where_ {
             None => piece(cx, SKILL, lang, "r_world", &[]),
             Some(name) => piece(cx, SKILL, lang, "r_in", &[("place", name)]),
@@ -1955,12 +2208,16 @@ mod imp {
         });
         let inside = Inside::new(k, &scope)?;
         let mut best = None;
+        let mut seen = 0;
         for (thing, value) in ranked {
             if inside.holds(k, kind, &thing)? {
                 let member = talos_core::knowledge::Member { concept: thing, rank: 0, figure: Some(value.to_string()) };
                 if kind != Kind::City || dense(k, &member)? {
-                    best = Some(member);
-                    break;
+                    seen += 1;
+                    if seen == nth {
+                        best = Some(member);
+                        break;
+                    }
                 }
             }
         }
@@ -1976,7 +2233,7 @@ mod imp {
             concept: best.concept.as_str().to_owned(),
             name: name.clone(),
             intent: "entities.rank".to_owned(),
-            property: None,
+            property: Some(Ranking { place: where_.clone(), ..ranking.clone() }.key()),
         });
         Ok(SkillResult::Answer(
             Message::new("rank").var("what", capitalise(&what)).var("scope", scoped).var("name", name).var("figure", figure_text),

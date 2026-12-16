@@ -109,6 +109,75 @@ Given: hint = es
      T: Eso no lo he pillado.                     → unhandled · catch-all
 
 # English.
+# v0.9: after a list or a ranking, another place («¿y en …?», «¿y de
+# …?»), a step down it («¿y el segundo?»), another figure («¿y el menos
+# poblado?»); «¿y su moneda?» is about the thing answered.
+[es] U: ¿cuál es el país más poblado de Europa?
+     T: El país más poblado de Europa es Francia, con 68.373.433 habitantes, según Wikidata (2026).
+                                                  → answered · entities.rank · place=Europa
+[es] U: ¿y el segundo?
+     T: El segundo país más poblado de Europa es Italia, con 58.989.749 habitantes, según Wikidata (2026).
+                                                  → answered · entities.rank · place=Europa
+[es] U: ¿y el siguiente?
+     T: El tercer país más poblado de Europa es España, con 48.619.695 habitantes, según Wikidata (2026).
+                                                  → answered · entities.rank · place=Europa
+[es] U: ¿y el menos poblado?
+     T: El país menos poblado de Europa es Portugal, con 10.467.366 habitantes, según Wikidata (2026).
+                                                  → answered · entities.rank · place=Europa
+[es] U: ¿y el más grande?
+     T: El país más extenso de Europa es Francia, con 643.801 km², según Wikidata.
+                                                  → answered · entities.rank · place=Europa
+[es] U: ¿y su moneda?
+     T: La moneda de Francia es el euro.          → answered · entities.country · subject=Francia
+[es] U: el río más largo de España
+     T: El río más largo de España es río Tajo, con 1007 km, según Wikidata.
+                                                  → answered · entities.rank · place=España
+[es] U: ¿y el más corto?
+     T: El río más corto de España es río Duero, con 897 km, según Wikidata.
+                                                  → answered · entities.rank · place=España
+[es] U: ¿y en el mundo?
+     T: El río más corto del mundo es río Duero, con 897 km, según Wikidata.
+                                                  → answered · entities.place · subject=el mundo
+[es] U: ¿y el más largo?
+     T: El río más largo del mundo es Nilo, con 6650 km, según Wikidata.
+                                                  → answered · entities.rank
+[es] U: ¿cuántos países hay en Europa?
+     T: Europa tiene 4 países, según Wikidata.    → answered · entities.list · place=Europa
+[es] U: ¿y en Oceanía?
+     T: Oceanía tiene 1 país, según Wikidata.     → answered · entities.place · subject=Oceanía
+[es] U: ciudades de España
+     T: Algunas ciudades de España: Madrid y Barcelona.
+                                                  → answered · entities.list · place=España
+[es] U: ¿y de Portugal?
+     T: Algunas ciudades de Portugal: Lisboa.     → answered · entities.place · subject=Portugal
+[es] U: ¿y de Narnia?
+     T: No sé qué responder a eso.                → unhandled · catch-all
+
+# Only after a list or a ranking: «¿y en Madrid?» after a fact is not
+# entities' (here `timezones` takes it), nor «¿y el segundo?» after
+# anything else.
+[es] U: ¿cuántos habitantes tiene Lyon?
+     T: Lyon (Francia) tiene 519.127 habitantes, según Wikidata (2026).
+                                                  → answered · entities.figure · subject=Lyon
+[es] U: ¿y en Madrid?
+     T: ¿Con qué lugar?                           → asks · timezones.difference · to
+[es] U: ¿cuál es la capital de España?
+     T: La capital de España es Madrid.           → answered · entities.place · subject=España
+[es] U: ¿y el segundo?
+     T: No te he entendido.                       → unhandled · catch-all
+
+# After a description, an age.
+[es] U: ¿quién fue Frida Kahlo?
+     T: Frida Kahlo (Coyoacán, 6 de julio de 1907 – Coyoacán, 13 de julio de 1954). Ocupación: pintor. Nacionalidad: México. Según Wikidata.
+                                                  → answered · wikipedia.about · subject=Frida Kahlo · fallback entities
+[es] U: ¿y dónde murió?
+     T: Frida Kahlo murió en Coyoacán.            → answered · entities.life · subject=Frida Kahlo
+[es] U: ¿cuántos años tenía Frida Kahlo cuando murió?
+     T: Frida Kahlo murió el 13 de julio de 1954, con 47 años.
+                                                  → answered · entities.life · subject=Frida Kahlo
+[es] U: ¿y dónde nació?
+     T: Frida Kahlo nació en Coyoacán.            → answered · entities.life · subject=Frida Kahlo
+
 Given: hint = en
 
 [en] U: what's the capital of Australia?
@@ -167,3 +236,23 @@ Given: hint = en
      T: I can't make things up.                   → unhandled · generative
 [en] U: and its atomic number?
      T: About which place, person or thing?       → asks · entities.element · subject
+
+[en] U: what's the largest country in Europe?
+     T: The largest country in Europe is France, at 643,801 km², according to Wikidata.
+                                                  → answered · entities.rank · place=Europe
+[en] U: and the second?
+     T: The second largest country in Europe is Spain, at 505,990 km², according to Wikidata.
+                                                  → answered · entities.rank · place=Europe
+[en] U: and the least populous?
+     T: The least populous country in Europe is Portugal, with a population of 10,467,366, according to Wikidata (2026).
+                                                  → answered · entities.rank · place=Europe
+[en] U: what about in the world?
+     T: The least populous country in the world is Portugal, with a population of 10,467,366, according to Wikidata (2026).
+                                                  → answered · entities.place · subject=the world
+[en] U: what's its currency?
+     T: The currency of Portugal is euro.         → answered · entities.country · subject=Portugal
+[en] U: which countries are in Europe?
+     T: Europe has 4 countries: Italy, Portugal, France and Spain.
+                                                  → answered · entities.list · place=Europe
+[en] U: what about in Oceania?
+     T: Oceania has 1 country: Australia.         → answered · entities.place · subject=Oceania

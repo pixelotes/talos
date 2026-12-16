@@ -77,7 +77,7 @@ batteries all use them. Adding or renaming one is a change to this file first.
 | `entities.inverse` | the countries of a currency or official language, the rivers into a sea or river, the element of a symbol or atomic number |
 | `entities.compare` | one figure of two things: population, area, elevation, length, who was born first |
 | `entities.list` | the countries of a continent, the rivers, islands, cities or divisions of a place (v0.9) |
-| `entities.rank` | the most or least populous, largest or longest country, city, island or river of a place or the world (v0.9) |
+| `entities.rank` | the most or least populous, largest or longest country, city, island or river of a place or the world, or the second, third… (v0.9) |
 | `lists.add` | items added to a list (the shopping list by default) |
 | `lists.remove` | items removed from a list |
 | `lists.show` | what is on a list |
