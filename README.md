@@ -248,6 +248,18 @@ municipalities (every one in Spain), people, languages, rivers, islands and
 chemical elements, named in Spanish and English
 ([ADR 0019](docs/adr/0019-entities-pack.md)).
 
+The [v0.9.0 release](https://github.com/pixelotes/talos/releases/tag/v0.9.0)
+carries a built one (`entities.talospack.zst`, 37 MB; `entities.sha256` is the
+checksum of the compressed file):
+
+```sh
+mkdir -p ~/.local/share/talos/packs
+zstd -d entities.talospack.zst -o ~/.local/share/talos/packs/entities.talospack
+cp entities.NOTICE ~/.local/share/talos/packs/
+```
+
+Or build it yourself:
+
 ```sh
 python3 -I knowledge/sources/export-entities.py DIR     # the snapshot, ~4 min
 cargo run --release -p talos-pack -- entities DIR       # → target/packs/entities.talospack
