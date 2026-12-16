@@ -589,3 +589,5 @@
 {"id": "es-0593", "text": "¿qué país tiene más habitantes del mundo?", "lang": "es", "intent": "entities.rank", "slots": {"kind": "country", "property": "population", "order": "most"}}
 {"id": "es-0594", "text": "¿cuál es la isla más grande del mundo?", "lang": "es", "intent": "entities.rank", "slots": {"kind": "island", "property": "area", "order": "most"}}
 {"id": "es-0595", "text": "dime el país más extenso de Asia", "lang": "es", "intent": "entities.rank", "slots": {"kind": "country", "place": "Asia", "property": "area", "order": "most"}}
+{"id": "es-0596", "text": "¿cuál es el segundo país más poblado del mundo?", "lang": "es", "intent": "entities.rank", "slots": {"kind": "country", "property": "population", "order": "most", "nth": "segundo"}}
+{"id": "es-0597", "text": "dime la tercera ciudad más poblada de Francia", "lang": "es", "intent": "entities.rank", "slots": {"kind": "city", "place": "Francia", "property": "population", "order": "most", "nth": "tercera"}}

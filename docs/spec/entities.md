@@ -496,7 +496,11 @@ it holds:
   («poblado», «con más habitantes», "populous"), area («extenso»;
   «grande» and «pequeño» for countries and islands), length («largo»,
   «corto»; «grande» for rivers). «La ciudad más grande» is the most
-  populous. There is no least populous city (it would be a hamlet). The
+  populous. There is no least populous city (it would be a hamlet). An
+  ordinal asks further down: «el segundo país más poblado del mundo»,
+  «la tercera ciudad más poblada de Francia», "the second largest
+  country" (second to fifth in a question; up to the tenth by follow-ups).
+  The
   reply gives the figure and the snapshot. Ties go to the id. The ranking
   starts from the figure and checks kind and scope thing by thing, so a
   question costs one scan of that figure (about 50 ms on a laptop).
@@ -505,7 +509,49 @@ it holds:
   are not held as a closed set), divisions of a division by name
   («municipios de Granada»).
 - **Follow-ups**: the thing an answer names counts as named («¿y cuántos
-  habitantes tiene?» after a superlative).
+  habitantes tiene?» after a superlative; the first listed after a list,
+  the place after a count). The rest below.
+
+### Follow-ups over lists and rankings (v0.9)
+
+Only when the last turn answered a list or a ranking (or one of these
+follow-ups), and only for `RECENT_TURNS` turns, as any follow-up:
+
+- **Another place**: «¿y en Asia?», «¿y de Europa?», «¿y en el mundo?»
+  (rankings), "what about in Europe?", "how about Italy?". The same
+  question, from the first, about the place named, when the pack holds it.
+  «¿y en …?» and "and in …" are a swap only here: after the time they
+  stay `timezones`', after a translation `translate`'s, after a fact
+  nobody's. The rule is `entities.place`'s swap rule, so the outcome
+  carries that intent, the place reported as `subject`.
+- **A step down the ranking**: «¿y el segundo?», «¿y la tercera?», «¿y el
+  siguiente?», "and the second?", "what about the next one?".
+- **Another figure or direction**: «¿y el menos poblado?», «¿y el más
+  grande?», «¿y el más corto?», «¿y el segundo más extenso?», "and the
+  smallest?", "and the least populous?"; from the first unless an ordinal
+  says otherwise. «Grande» / "largest" is the kind's own size (area for a
+  country or an island, population for a city, length for a river). A
+  figure the kind is not ranked by («¿y el más largo?» after countries)
+  is not entities'.
+- «¿y su capital?», «¿y cuántos habitantes tiene?» are about the thing
+  answered, as after any answer.
+
+The question is kept with the thing remembered, in memory only.
+
+```text
+[es] U: ¿cuál es el país más poblado de África?
+     T: El país más poblado de África es Nigeria, con … habitantes, según Wikidata (2026).
+[es] U: ¿y en Asia?
+     T: El país más poblado de Asia es …
+[es] U: ¿y el segundo?
+     T: El segundo país más poblado de Asia es India, con … habitantes, según Wikidata (2026).
+[es] U: ¿y el menos poblado?
+     T: El país menos poblado de Asia es …
+[en] U: which countries are in Oceania?
+     T: Oceania has 12 countries: Australia, New Zealand, … and 2 more.
+[en] U: and in Africa?
+     T: Africa has 54 countries: …
+```
 
 ## Without Wikipedia (v0.9)
 

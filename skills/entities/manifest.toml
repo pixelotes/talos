@@ -194,7 +194,6 @@ courtesy = false
   regex = '''^(?:and\s+)?(?:what\s+about\s+|how\s+about\s+)?(?:who\s+(?:is|was)\s+)?its\s+author[\s?.!]*$'''
   slots = { property = "author" }
 
-
 # The inverse of `entities.work`: the works of a person, the most popular
 # first (docs/spec/entities.md).
 [[intent]]
@@ -370,7 +369,6 @@ courtesy = false
   regex = '''^[¿¡\s]*(?:y\s+)?(?:que\s+)?(?:otros\s+)?(?:libros|novelas)\s+(?:ha\s+escrito|escribio|tiene)[\s?.!]*$'''
   slots = { property = "author" }
 
-
 [[intent]]
 id = "entities.place"
 priority = 45
@@ -393,7 +391,6 @@ courtesy = false
   [[intent.slot]]
   name = "confirm"
   type = "confirm"
-
 
   [[intent.pattern]]
   lang = "es"
@@ -514,6 +511,20 @@ courtesy = false
   type = "term"
   internal = true
 
+  # «¿y en Asia?», "what about in Europe?": another place, only for the
+  # last list or ranking (docs/spec/entities.md, follow-ups over lists);
+  # below `timezones` and `translate`, whose «¿y en Tokio?» and «¿y en
+  # inglés?» come first.
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*y\s+(?:en|en\s+el|en\s+la|en\s+los|en\s+las)\s+(?<subject>[^?.!,]+?)[\s?.!]*$'''
+  slots = { follow = "scope" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and|(?:what|how)\s+about)\s+(?:in|within)\s+(?<subject>[^?.!,]+?)[\s?.!]*$'''
+  slots = { follow = "scope" }
+
   [[intent.pattern]]
   lang = "es"
   regex = '''^[¿¡\s]*y\s+(?:(?:el|la|los|las)\s+de|de|del|sobre)\s+(?<subject>[^?.!,]+?)[\s?.!]*$'''
@@ -546,7 +557,6 @@ courtesy = false
   [[intent.slot]]
   name = "confirm"
   type = "confirm"
-
 
   [[intent.pattern]]
   lang = "es"
@@ -824,7 +834,6 @@ courtesy = false
   name = "confirm"
   type = "confirm"
 
-
   [[intent.pattern]]
   lang = "es"
   regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:cuando|en\s+que\s+(?:ano|fecha))\s+nacio\s+(?<subject>.+?)[\s?.!]*$'''
@@ -1096,7 +1105,6 @@ courtesy = false
   name = "confirm"
   type = "confirm"
 
-
   [[intent.pattern]]
   lang = "es"
   regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:que|cual\s+es\s+la)\s+moneda\s+(?:se\s+usa\s+en|usan\s+en|hay\s+en|tiene|usa|utiliza|(?:de|del|de\s+la|de\s+los|de\s+las)\s+)(?<subject>.+?)[\s?.!]*$'''
@@ -1198,7 +1206,6 @@ courtesy = false
   regex = '''^(?:and\s+)?(?:what\s+about\s+|how\s+about\s+)?what\s+languages?\s+(?:do\s+they\s+speak|is\s+spoken|are\s+spoken)\s+there[\s?.!]*$'''
   slots = { property = "official_language" }
 
-
 [[intent]]
 id = "entities.element"
 priority = 45
@@ -1221,7 +1228,6 @@ courtesy = false
   [[intent.slot]]
   name = "confirm"
   type = "confirm"
-
 
   [[intent.pattern]]
   lang = "es"
@@ -1278,7 +1284,6 @@ courtesy = false
   lang = "en"
   regex = '''^(?:and\s+)?(?:what\s+about\s+|how\s+about\s+)?(?:(?:what|which)(?:\s+is|\x27s|s|\s+was)\s+|tell\s+me\s+)?its\s+atomic\s+number[\s?.!]*$'''
   slots = { property = "atomic_number" }
-
 
 [[intent]]
 id = "entities.inverse"
@@ -1478,7 +1483,6 @@ courtesy = false
   lang = "en"
   regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:the\s+)?element\s+with\s+(?:the\s+)?atomic\s+number\s+(?<object>\d{1,3})[\s?.!]*$'''
   slots = { property = "atomic_number" }
-
 
 [[intent]]
 id = "entities.compare"
@@ -1929,9 +1933,19 @@ courtesy = false
   type = "term"
   internal = true
 
+  [[intent.slot]]
+  name = "nth"
+  type = "term"
+  internal = true
+
+  [[intent.slot]]
+  name = "follow"
+  type = "term"
+  internal = true
+
   [[intent.pattern]]
   lang = "es"
-  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:(?:cual|que)\s+(?:es|era|seria)\s+)?(?:el\s+)?pais\s+(?:mas\s+poblado|con\s+mas\s+(?:habitantes|poblacion|gente)|(?:que\s+)?(?:tiene|cuenta\s+con)\s+mas\s+(?:habitantes|poblacion|gente))(?:\s+(?:(?:del|en\s+el|de\s+todo\s+el)\s+(?:mundo|planeta)|de\s+la\s+tierra)|\s+(?:de|del|de\s+la|de\s+los|de\s+las|en|en\s+el|en\s+la|en\s+los|en\s+las)\s+(?<place>.+?))?[\s?.!]*$'''
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:(?:cual|que)\s+(?:es|era|seria)\s+)?(?:el\s+)?(?:(?<nth>segund[oa]|tercer[oa]?|cuart[oa]|quint[oa])\s+)?pais\s+(?:mas\s+poblado|con\s+mas\s+(?:habitantes|poblacion|gente)|(?:que\s+)?(?:tiene|cuenta\s+con)\s+mas\s+(?:habitantes|poblacion|gente))(?:\s+(?:(?:del|en\s+el|de\s+todo\s+el)\s+(?:mundo|planeta)|de\s+la\s+tierra)|\s+(?:de|del|de\s+la|de\s+los|de\s+las|en|en\s+el|en\s+la|en\s+los|en\s+las)\s+(?<place>.+?))?[\s?.!]*$'''
   slots = { kind = "country", property = "population", order = "most" }
   [[intent.pattern]]
   lang = "es"
@@ -1943,11 +1957,11 @@ courtesy = false
   slots = { kind = "country", property = "population", order = "most" }
   [[intent.pattern]]
   lang = "es"
-  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:(?:cual|que)\s+(?:es|era)\s+)?(?:el\s+)?pais\s+(?:de|del|de\s+la|de\s+los|de\s+las|en|en\s+el|en\s+la|en\s+los|en\s+las)\s+(?<place>.+?)\s+(?:mas\s+poblado|con\s+mas\s+(?:habitantes|poblacion|gente)|(?:que\s+)?(?:tiene|cuenta\s+con)\s+mas\s+(?:habitantes|poblacion|gente))[\s?.!]*$'''
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:(?:cual|que)\s+(?:es|era)\s+)?(?:el\s+)?(?:(?<nth>segund[oa]|tercer[oa]?|cuart[oa]|quint[oa])\s+)?pais\s+(?:de|del|de\s+la|de\s+los|de\s+las|en|en\s+el|en\s+la|en\s+los|en\s+las)\s+(?<place>.+?)\s+(?:mas\s+poblado|con\s+mas\s+(?:habitantes|poblacion|gente)|(?:que\s+)?(?:tiene|cuenta\s+con)\s+mas\s+(?:habitantes|poblacion|gente))[\s?.!]*$'''
   slots = { kind = "country", property = "population", order = "most" }
   [[intent.pattern]]
   lang = "es"
-  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:(?:cual|que)\s+(?:es|era|seria)\s+)?(?:el\s+)?pais\s+(?:menos\s+poblado|con\s+menos\s+(?:habitantes|poblacion|gente)|(?:que\s+)?(?:tiene|cuenta\s+con)\s+menos\s+(?:habitantes|poblacion|gente))(?:\s+(?:(?:del|en\s+el|de\s+todo\s+el)\s+(?:mundo|planeta)|de\s+la\s+tierra)|\s+(?:de|del|de\s+la|de\s+los|de\s+las|en|en\s+el|en\s+la|en\s+los|en\s+las)\s+(?<place>.+?))?[\s?.!]*$'''
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:(?:cual|que)\s+(?:es|era|seria)\s+)?(?:el\s+)?(?:(?<nth>segund[oa]|tercer[oa]?|cuart[oa]|quint[oa])\s+)?pais\s+(?:menos\s+poblado|con\s+menos\s+(?:habitantes|poblacion|gente)|(?:que\s+)?(?:tiene|cuenta\s+con)\s+menos\s+(?:habitantes|poblacion|gente))(?:\s+(?:(?:del|en\s+el|de\s+todo\s+el)\s+(?:mundo|planeta)|de\s+la\s+tierra)|\s+(?:de|del|de\s+la|de\s+los|de\s+las|en|en\s+el|en\s+la|en\s+los|en\s+las)\s+(?<place>.+?))?[\s?.!]*$'''
   slots = { kind = "country", property = "population", order = "least" }
   [[intent.pattern]]
   lang = "es"
@@ -1959,11 +1973,11 @@ courtesy = false
   slots = { kind = "country", property = "population", order = "least" }
   [[intent.pattern]]
   lang = "es"
-  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:(?:cual|que)\s+(?:es|era)\s+)?(?:el\s+)?pais\s+(?:de|del|de\s+la|de\s+los|de\s+las|en|en\s+el|en\s+la|en\s+los|en\s+las)\s+(?<place>.+?)\s+(?:menos\s+poblado|con\s+menos\s+(?:habitantes|poblacion|gente)|(?:que\s+)?(?:tiene|cuenta\s+con)\s+menos\s+(?:habitantes|poblacion|gente))[\s?.!]*$'''
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:(?:cual|que)\s+(?:es|era)\s+)?(?:el\s+)?(?:(?<nth>segund[oa]|tercer[oa]?|cuart[oa]|quint[oa])\s+)?pais\s+(?:de|del|de\s+la|de\s+los|de\s+las|en|en\s+el|en\s+la|en\s+los|en\s+las)\s+(?<place>.+?)\s+(?:menos\s+poblado|con\s+menos\s+(?:habitantes|poblacion|gente)|(?:que\s+)?(?:tiene|cuenta\s+con)\s+menos\s+(?:habitantes|poblacion|gente))[\s?.!]*$'''
   slots = { kind = "country", property = "population", order = "least" }
   [[intent.pattern]]
   lang = "es"
-  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:(?:cual|que)\s+(?:es|era|seria)\s+)?(?:el\s+)?pais\s+(?:mas\s+(?:grande|extenso)|de\s+mayor\s+(?:tamano|superficie|extension)|con\s+mas\s+superficie|mas\s+grande\s+en\s+superficie)(?:\s+(?:(?:del|en\s+el|de\s+todo\s+el)\s+(?:mundo|planeta)|de\s+la\s+tierra)|\s+(?:de|del|de\s+la|de\s+los|de\s+las|en|en\s+el|en\s+la|en\s+los|en\s+las)\s+(?<place>.+?))?[\s?.!]*$'''
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:(?:cual|que)\s+(?:es|era|seria)\s+)?(?:el\s+)?(?:(?<nth>segund[oa]|tercer[oa]?|cuart[oa]|quint[oa])\s+)?pais\s+(?:mas\s+(?:grande|extenso)|de\s+mayor\s+(?:tamano|superficie|extension)|con\s+mas\s+superficie|mas\s+grande\s+en\s+superficie)(?:\s+(?:(?:del|en\s+el|de\s+todo\s+el)\s+(?:mundo|planeta)|de\s+la\s+tierra)|\s+(?:de|del|de\s+la|de\s+los|de\s+las|en|en\s+el|en\s+la|en\s+los|en\s+las)\s+(?<place>.+?))?[\s?.!]*$'''
   slots = { kind = "country", property = "area", order = "most" }
   [[intent.pattern]]
   lang = "es"
@@ -1975,11 +1989,11 @@ courtesy = false
   slots = { kind = "country", property = "area", order = "most" }
   [[intent.pattern]]
   lang = "es"
-  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:(?:cual|que)\s+(?:es|era)\s+)?(?:el\s+)?pais\s+(?:de|del|de\s+la|de\s+los|de\s+las|en|en\s+el|en\s+la|en\s+los|en\s+las)\s+(?<place>.+?)\s+(?:mas\s+(?:grande|extenso)|de\s+mayor\s+(?:tamano|superficie|extension)|con\s+mas\s+superficie|mas\s+grande\s+en\s+superficie)[\s?.!]*$'''
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:(?:cual|que)\s+(?:es|era)\s+)?(?:el\s+)?(?:(?<nth>segund[oa]|tercer[oa]?|cuart[oa]|quint[oa])\s+)?pais\s+(?:de|del|de\s+la|de\s+los|de\s+las|en|en\s+el|en\s+la|en\s+los|en\s+las)\s+(?<place>.+?)\s+(?:mas\s+(?:grande|extenso)|de\s+mayor\s+(?:tamano|superficie|extension)|con\s+mas\s+superficie|mas\s+grande\s+en\s+superficie)[\s?.!]*$'''
   slots = { kind = "country", property = "area", order = "most" }
   [[intent.pattern]]
   lang = "es"
-  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:(?:cual|que)\s+(?:es|era|seria)\s+)?(?:el\s+)?pais\s+(?:mas\s+(?:pequeno|chico)|de\s+menor\s+(?:tamano|superficie|extension)|con\s+menos\s+superficie)(?:\s+(?:(?:del|en\s+el|de\s+todo\s+el)\s+(?:mundo|planeta)|de\s+la\s+tierra)|\s+(?:de|del|de\s+la|de\s+los|de\s+las|en|en\s+el|en\s+la|en\s+los|en\s+las)\s+(?<place>.+?))?[\s?.!]*$'''
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:(?:cual|que)\s+(?:es|era|seria)\s+)?(?:el\s+)?(?:(?<nth>segund[oa]|tercer[oa]?|cuart[oa]|quint[oa])\s+)?pais\s+(?:mas\s+(?:pequeno|chico)|de\s+menor\s+(?:tamano|superficie|extension)|con\s+menos\s+superficie)(?:\s+(?:(?:del|en\s+el|de\s+todo\s+el)\s+(?:mundo|planeta)|de\s+la\s+tierra)|\s+(?:de|del|de\s+la|de\s+los|de\s+las|en|en\s+el|en\s+la|en\s+los|en\s+las)\s+(?<place>.+?))?[\s?.!]*$'''
   slots = { kind = "country", property = "area", order = "least" }
   [[intent.pattern]]
   lang = "es"
@@ -1991,11 +2005,11 @@ courtesy = false
   slots = { kind = "country", property = "area", order = "least" }
   [[intent.pattern]]
   lang = "es"
-  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:(?:cual|que)\s+(?:es|era)\s+)?(?:el\s+)?pais\s+(?:de|del|de\s+la|de\s+los|de\s+las|en|en\s+el|en\s+la|en\s+los|en\s+las)\s+(?<place>.+?)\s+(?:mas\s+(?:pequeno|chico)|de\s+menor\s+(?:tamano|superficie|extension)|con\s+menos\s+superficie)[\s?.!]*$'''
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:(?:cual|que)\s+(?:es|era)\s+)?(?:el\s+)?(?:(?<nth>segund[oa]|tercer[oa]?|cuart[oa]|quint[oa])\s+)?pais\s+(?:de|del|de\s+la|de\s+los|de\s+las|en|en\s+el|en\s+la|en\s+los|en\s+las)\s+(?<place>.+?)\s+(?:mas\s+(?:pequeno|chico)|de\s+menor\s+(?:tamano|superficie|extension)|con\s+menos\s+superficie)[\s?.!]*$'''
   slots = { kind = "country", property = "area", order = "least" }
   [[intent.pattern]]
   lang = "es"
-  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:(?:cual|que)\s+(?:es|era|seria)\s+)?(?:la\s+)?(?:ciudad|urbe)\s+(?:mas\s+(?:poblada|grande|habitada)|con\s+mas\s+(?:habitantes|poblacion|gente)|(?:que\s+)?(?:tiene|cuenta\s+con)\s+mas\s+(?:habitantes|poblacion|gente))(?:\s+(?:(?:del|en\s+el|de\s+todo\s+el)\s+(?:mundo|planeta)|de\s+la\s+tierra)|\s+(?:de|del|de\s+la|de\s+los|de\s+las|en|en\s+el|en\s+la|en\s+los|en\s+las)\s+(?<place>.+?))?[\s?.!]*$'''
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:(?:cual|que)\s+(?:es|era|seria)\s+)?(?:la\s+)?(?:(?<nth>segund[oa]|tercer[oa]?|cuart[oa]|quint[oa])\s+)?(?:ciudad|urbe)\s+(?:mas\s+(?:poblada|grande|habitada)|con\s+mas\s+(?:habitantes|poblacion|gente)|(?:que\s+)?(?:tiene|cuenta\s+con)\s+mas\s+(?:habitantes|poblacion|gente))(?:\s+(?:(?:del|en\s+el|de\s+todo\s+el)\s+(?:mundo|planeta)|de\s+la\s+tierra)|\s+(?:de|del|de\s+la|de\s+los|de\s+las|en|en\s+el|en\s+la|en\s+los|en\s+las)\s+(?<place>.+?))?[\s?.!]*$'''
   slots = { kind = "city", property = "population", order = "most" }
   [[intent.pattern]]
   lang = "es"
@@ -2007,11 +2021,11 @@ courtesy = false
   slots = { kind = "city", property = "population", order = "most" }
   [[intent.pattern]]
   lang = "es"
-  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:(?:cual|que)\s+(?:es|era)\s+)?(?:la\s+)?(?:ciudad|urbe)\s+(?:de|del|de\s+la|de\s+los|de\s+las|en|en\s+el|en\s+la|en\s+los|en\s+las)\s+(?<place>.+?)\s+(?:mas\s+(?:poblada|grande|habitada)|con\s+mas\s+(?:habitantes|poblacion|gente)|(?:que\s+)?(?:tiene|cuenta\s+con)\s+mas\s+(?:habitantes|poblacion|gente))[\s?.!]*$'''
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:(?:cual|que)\s+(?:es|era)\s+)?(?:la\s+)?(?:(?<nth>segund[oa]|tercer[oa]?|cuart[oa]|quint[oa])\s+)?(?:ciudad|urbe)\s+(?:de|del|de\s+la|de\s+los|de\s+las|en|en\s+el|en\s+la|en\s+los|en\s+las)\s+(?<place>.+?)\s+(?:mas\s+(?:poblada|grande|habitada)|con\s+mas\s+(?:habitantes|poblacion|gente)|(?:que\s+)?(?:tiene|cuenta\s+con)\s+mas\s+(?:habitantes|poblacion|gente))[\s?.!]*$'''
   slots = { kind = "city", property = "population", order = "most" }
   [[intent.pattern]]
   lang = "es"
-  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:(?:cual|que)\s+(?:es|era|seria)\s+)?(?:la\s+)?isla\s+(?:mas\s+(?:grande|extensa)|de\s+mayor\s+(?:tamano|superficie|extension))(?:\s+(?:(?:del|en\s+el|de\s+todo\s+el)\s+(?:mundo|planeta)|de\s+la\s+tierra)|\s+(?:de|del|de\s+la|de\s+los|de\s+las|en|en\s+el|en\s+la|en\s+los|en\s+las)\s+(?<place>.+?))?[\s?.!]*$'''
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:(?:cual|que)\s+(?:es|era|seria)\s+)?(?:la\s+)?(?:(?<nth>segund[oa]|tercer[oa]?|cuart[oa]|quint[oa])\s+)?isla\s+(?:mas\s+(?:grande|extensa)|de\s+mayor\s+(?:tamano|superficie|extension))(?:\s+(?:(?:del|en\s+el|de\s+todo\s+el)\s+(?:mundo|planeta)|de\s+la\s+tierra)|\s+(?:de|del|de\s+la|de\s+los|de\s+las|en|en\s+el|en\s+la|en\s+los|en\s+las)\s+(?<place>.+?))?[\s?.!]*$'''
   slots = { kind = "island", property = "area", order = "most" }
   [[intent.pattern]]
   lang = "es"
@@ -2023,11 +2037,11 @@ courtesy = false
   slots = { kind = "island", property = "area", order = "most" }
   [[intent.pattern]]
   lang = "es"
-  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:(?:cual|que)\s+(?:es|era)\s+)?(?:la\s+)?isla\s+(?:de|del|de\s+la|de\s+los|de\s+las|en|en\s+el|en\s+la|en\s+los|en\s+las)\s+(?<place>.+?)\s+(?:mas\s+(?:grande|extensa)|de\s+mayor\s+(?:tamano|superficie|extension))[\s?.!]*$'''
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:(?:cual|que)\s+(?:es|era)\s+)?(?:la\s+)?(?:(?<nth>segund[oa]|tercer[oa]?|cuart[oa]|quint[oa])\s+)?isla\s+(?:de|del|de\s+la|de\s+los|de\s+las|en|en\s+el|en\s+la|en\s+los|en\s+las)\s+(?<place>.+?)\s+(?:mas\s+(?:grande|extensa)|de\s+mayor\s+(?:tamano|superficie|extension))[\s?.!]*$'''
   slots = { kind = "island", property = "area", order = "most" }
   [[intent.pattern]]
   lang = "es"
-  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:(?:cual|que)\s+(?:es|era|seria)\s+)?(?:la\s+)?isla\s+(?:mas\s+(?:pequena|chica)|de\s+menor\s+(?:tamano|superficie|extension))(?:\s+(?:(?:del|en\s+el|de\s+todo\s+el)\s+(?:mundo|planeta)|de\s+la\s+tierra)|\s+(?:de|del|de\s+la|de\s+los|de\s+las|en|en\s+el|en\s+la|en\s+los|en\s+las)\s+(?<place>.+?))?[\s?.!]*$'''
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:(?:cual|que)\s+(?:es|era|seria)\s+)?(?:la\s+)?(?:(?<nth>segund[oa]|tercer[oa]?|cuart[oa]|quint[oa])\s+)?isla\s+(?:mas\s+(?:pequena|chica)|de\s+menor\s+(?:tamano|superficie|extension))(?:\s+(?:(?:del|en\s+el|de\s+todo\s+el)\s+(?:mundo|planeta)|de\s+la\s+tierra)|\s+(?:de|del|de\s+la|de\s+los|de\s+las|en|en\s+el|en\s+la|en\s+los|en\s+las)\s+(?<place>.+?))?[\s?.!]*$'''
   slots = { kind = "island", property = "area", order = "least" }
   [[intent.pattern]]
   lang = "es"
@@ -2039,11 +2053,11 @@ courtesy = false
   slots = { kind = "island", property = "area", order = "least" }
   [[intent.pattern]]
   lang = "es"
-  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:(?:cual|que)\s+(?:es|era)\s+)?(?:la\s+)?isla\s+(?:de|del|de\s+la|de\s+los|de\s+las|en|en\s+el|en\s+la|en\s+los|en\s+las)\s+(?<place>.+?)\s+(?:mas\s+(?:pequena|chica)|de\s+menor\s+(?:tamano|superficie|extension))[\s?.!]*$'''
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:(?:cual|que)\s+(?:es|era)\s+)?(?:la\s+)?(?:(?<nth>segund[oa]|tercer[oa]?|cuart[oa]|quint[oa])\s+)?isla\s+(?:de|del|de\s+la|de\s+los|de\s+las|en|en\s+el|en\s+la|en\s+los|en\s+las)\s+(?<place>.+?)\s+(?:mas\s+(?:pequena|chica)|de\s+menor\s+(?:tamano|superficie|extension))[\s?.!]*$'''
   slots = { kind = "island", property = "area", order = "least" }
   [[intent.pattern]]
   lang = "es"
-  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:(?:cual|que)\s+(?:es|era|seria)\s+)?(?:la\s+)?isla\s+(?:mas\s+poblada|con\s+mas\s+(?:habitantes|poblacion|gente))(?:\s+(?:(?:del|en\s+el|de\s+todo\s+el)\s+(?:mundo|planeta)|de\s+la\s+tierra)|\s+(?:de|del|de\s+la|de\s+los|de\s+las|en|en\s+el|en\s+la|en\s+los|en\s+las)\s+(?<place>.+?))?[\s?.!]*$'''
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:(?:cual|que)\s+(?:es|era|seria)\s+)?(?:la\s+)?(?:(?<nth>segund[oa]|tercer[oa]?|cuart[oa]|quint[oa])\s+)?isla\s+(?:mas\s+poblada|con\s+mas\s+(?:habitantes|poblacion|gente))(?:\s+(?:(?:del|en\s+el|de\s+todo\s+el)\s+(?:mundo|planeta)|de\s+la\s+tierra)|\s+(?:de|del|de\s+la|de\s+los|de\s+las|en|en\s+el|en\s+la|en\s+los|en\s+las)\s+(?<place>.+?))?[\s?.!]*$'''
   slots = { kind = "island", property = "population", order = "most" }
   [[intent.pattern]]
   lang = "es"
@@ -2055,11 +2069,11 @@ courtesy = false
   slots = { kind = "island", property = "population", order = "most" }
   [[intent.pattern]]
   lang = "es"
-  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:(?:cual|que)\s+(?:es|era)\s+)?(?:la\s+)?isla\s+(?:de|del|de\s+la|de\s+los|de\s+las|en|en\s+el|en\s+la|en\s+los|en\s+las)\s+(?<place>.+?)\s+(?:mas\s+poblada|con\s+mas\s+(?:habitantes|poblacion|gente))[\s?.!]*$'''
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:(?:cual|que)\s+(?:es|era)\s+)?(?:la\s+)?(?:(?<nth>segund[oa]|tercer[oa]?|cuart[oa]|quint[oa])\s+)?isla\s+(?:de|del|de\s+la|de\s+los|de\s+las|en|en\s+el|en\s+la|en\s+los|en\s+las)\s+(?<place>.+?)\s+(?:mas\s+poblada|con\s+mas\s+(?:habitantes|poblacion|gente))[\s?.!]*$'''
   slots = { kind = "island", property = "population", order = "most" }
   [[intent.pattern]]
   lang = "es"
-  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:(?:cual|que)\s+(?:es|era|seria)\s+)?(?:el\s+)?rio\s+(?:mas\s+(?:largo|grande|extenso|caudaloso)|de\s+mayor\s+longitud|con\s+mas\s+kilometros)(?:\s+(?:(?:del|en\s+el|de\s+todo\s+el)\s+(?:mundo|planeta)|de\s+la\s+tierra)|\s+(?:de|del|de\s+la|de\s+los|de\s+las|en|en\s+el|en\s+la|en\s+los|en\s+las)\s+(?<place>.+?))?[\s?.!]*$'''
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:(?:cual|que)\s+(?:es|era|seria)\s+)?(?:el\s+)?(?:(?<nth>segund[oa]|tercer[oa]?|cuart[oa]|quint[oa])\s+)?rio\s+(?:mas\s+(?:largo|grande|extenso|caudaloso)|de\s+mayor\s+longitud|con\s+mas\s+kilometros)(?:\s+(?:(?:del|en\s+el|de\s+todo\s+el)\s+(?:mundo|planeta)|de\s+la\s+tierra)|\s+(?:de|del|de\s+la|de\s+los|de\s+las|en|en\s+el|en\s+la|en\s+los|en\s+las)\s+(?<place>.+?))?[\s?.!]*$'''
   slots = { kind = "river", property = "length", order = "most" }
   [[intent.pattern]]
   lang = "es"
@@ -2071,11 +2085,11 @@ courtesy = false
   slots = { kind = "river", property = "length", order = "most" }
   [[intent.pattern]]
   lang = "es"
-  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:(?:cual|que)\s+(?:es|era)\s+)?(?:el\s+)?rio\s+(?:de|del|de\s+la|de\s+los|de\s+las|en|en\s+el|en\s+la|en\s+los|en\s+las)\s+(?<place>.+?)\s+(?:mas\s+(?:largo|grande|extenso|caudaloso)|de\s+mayor\s+longitud|con\s+mas\s+kilometros)[\s?.!]*$'''
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:(?:cual|que)\s+(?:es|era)\s+)?(?:el\s+)?(?:(?<nth>segund[oa]|tercer[oa]?|cuart[oa]|quint[oa])\s+)?rio\s+(?:de|del|de\s+la|de\s+los|de\s+las|en|en\s+el|en\s+la|en\s+los|en\s+las)\s+(?<place>.+?)\s+(?:mas\s+(?:largo|grande|extenso|caudaloso)|de\s+mayor\s+longitud|con\s+mas\s+kilometros)[\s?.!]*$'''
   slots = { kind = "river", property = "length", order = "most" }
   [[intent.pattern]]
   lang = "es"
-  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:(?:cual|que)\s+(?:es|era|seria)\s+)?(?:el\s+)?rio\s+(?:mas\s+corto|de\s+menor\s+longitud)(?:\s+(?:(?:del|en\s+el|de\s+todo\s+el)\s+(?:mundo|planeta)|de\s+la\s+tierra)|\s+(?:de|del|de\s+la|de\s+los|de\s+las|en|en\s+el|en\s+la|en\s+los|en\s+las)\s+(?<place>.+?))?[\s?.!]*$'''
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:(?:cual|que)\s+(?:es|era|seria)\s+)?(?:el\s+)?(?:(?<nth>segund[oa]|tercer[oa]?|cuart[oa]|quint[oa])\s+)?rio\s+(?:mas\s+corto|de\s+menor\s+longitud)(?:\s+(?:(?:del|en\s+el|de\s+todo\s+el)\s+(?:mundo|planeta)|de\s+la\s+tierra)|\s+(?:de|del|de\s+la|de\s+los|de\s+las|en|en\s+el|en\s+la|en\s+los|en\s+las)\s+(?<place>.+?))?[\s?.!]*$'''
   slots = { kind = "river", property = "length", order = "least" }
   [[intent.pattern]]
   lang = "es"
@@ -2087,11 +2101,11 @@ courtesy = false
   slots = { kind = "river", property = "length", order = "least" }
   [[intent.pattern]]
   lang = "es"
-  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:(?:cual|que)\s+(?:es|era)\s+)?(?:el\s+)?rio\s+(?:de|del|de\s+la|de\s+los|de\s+las|en|en\s+el|en\s+la|en\s+los|en\s+las)\s+(?<place>.+?)\s+(?:mas\s+corto|de\s+menor\s+longitud)[\s?.!]*$'''
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:(?:cual|que)\s+(?:es|era)\s+)?(?:el\s+)?(?:(?<nth>segund[oa]|tercer[oa]?|cuart[oa]|quint[oa])\s+)?rio\s+(?:de|del|de\s+la|de\s+los|de\s+las|en|en\s+el|en\s+la|en\s+los|en\s+las)\s+(?<place>.+?)\s+(?:mas\s+corto|de\s+menor\s+longitud)[\s?.!]*$'''
   slots = { kind = "river", property = "length", order = "least" }
   [[intent.pattern]]
   lang = "en"
-  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:(?:what|which)(?:\s+is|\x27s|s|\s+was)\s+)?(?:the\s+)?(?:most\s+(?:populous|populated)|biggest\s+by\s+population|largest\s+by\s+population)\s+(?:country|nation)(?:\s+(?:(?:in|on|of)\s+(?:the\s+)?(?:world|planet|earth|globe))|\s+(?:in|of|on|within)\s+(?<place>.+?))?[\s?.!]*$'''
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:(?:what|which)(?:\s+is|\x27s|s|\s+was)\s+)?(?:the\s+)?(?:(?<nth>second|third|fourth|fifth)\s+)?(?:most\s+(?:populous|populated)|biggest\s+by\s+population|largest\s+by\s+population)\s+(?:country|nation)(?:\s+(?:(?:in|on|of)\s+(?:the\s+)?(?:world|planet|earth|globe))|\s+(?:in|of|on|within)\s+(?<place>.+?))?[\s?.!]*$'''
   slots = { kind = "country", property = "population", order = "most" }
   [[intent.pattern]]
   lang = "en"
@@ -2103,7 +2117,7 @@ courtesy = false
   slots = { kind = "country", property = "population", order = "most" }
   [[intent.pattern]]
   lang = "en"
-  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:(?:what|which)(?:\s+is|\x27s|s|\s+was)\s+)?(?:the\s+)?(?:least\s+(?:populous|populated)|smallest\s+by\s+population)\s+(?:country|nation)(?:\s+(?:(?:in|on|of)\s+(?:the\s+)?(?:world|planet|earth|globe))|\s+(?:in|of|on|within)\s+(?<place>.+?))?[\s?.!]*$'''
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:(?:what|which)(?:\s+is|\x27s|s|\s+was)\s+)?(?:the\s+)?(?:(?<nth>second|third|fourth|fifth)\s+)?(?:least\s+(?:populous|populated)|smallest\s+by\s+population)\s+(?:country|nation)(?:\s+(?:(?:in|on|of)\s+(?:the\s+)?(?:world|planet|earth|globe))|\s+(?:in|of|on|within)\s+(?<place>.+?))?[\s?.!]*$'''
   slots = { kind = "country", property = "population", order = "least" }
   [[intent.pattern]]
   lang = "en"
@@ -2115,7 +2129,7 @@ courtesy = false
   slots = { kind = "country", property = "population", order = "least" }
   [[intent.pattern]]
   lang = "en"
-  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:(?:what|which)(?:\s+is|\x27s|s|\s+was)\s+)?(?:the\s+)?(?:largest|biggest|largest\s+by\s+area|biggest\s+by\s+area)\s+(?:country|nation)(?:\s+(?:(?:in|on|of)\s+(?:the\s+)?(?:world|planet|earth|globe))|\s+(?:in|of|on|within)\s+(?<place>.+?))?[\s?.!]*$'''
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:(?:what|which)(?:\s+is|\x27s|s|\s+was)\s+)?(?:the\s+)?(?:(?<nth>second|third|fourth|fifth)\s+)?(?:largest|biggest|largest\s+by\s+area|biggest\s+by\s+area)\s+(?:country|nation)(?:\s+(?:(?:in|on|of)\s+(?:the\s+)?(?:world|planet|earth|globe))|\s+(?:in|of|on|within)\s+(?<place>.+?))?[\s?.!]*$'''
   slots = { kind = "country", property = "area", order = "most" }
   [[intent.pattern]]
   lang = "en"
@@ -2127,7 +2141,7 @@ courtesy = false
   slots = { kind = "country", property = "area", order = "most" }
   [[intent.pattern]]
   lang = "en"
-  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:(?:what|which)(?:\s+is|\x27s|s|\s+was)\s+)?(?:the\s+)?(?:smallest|smallest\s+by\s+area|tiniest)\s+(?:country|nation)(?:\s+(?:(?:in|on|of)\s+(?:the\s+)?(?:world|planet|earth|globe))|\s+(?:in|of|on|within)\s+(?<place>.+?))?[\s?.!]*$'''
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:(?:what|which)(?:\s+is|\x27s|s|\s+was)\s+)?(?:the\s+)?(?:(?<nth>second|third|fourth|fifth)\s+)?(?:smallest|smallest\s+by\s+area|tiniest)\s+(?:country|nation)(?:\s+(?:(?:in|on|of)\s+(?:the\s+)?(?:world|planet|earth|globe))|\s+(?:in|of|on|within)\s+(?<place>.+?))?[\s?.!]*$'''
   slots = { kind = "country", property = "area", order = "least" }
   [[intent.pattern]]
   lang = "en"
@@ -2155,7 +2169,7 @@ courtesy = false
   slots = { kind = "country", property = "population", order = "least" }
   [[intent.pattern]]
   lang = "en"
-  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:(?:what|which)(?:\s+is|\x27s|s|\s+was)\s+)?(?:the\s+)?(?:most\s+(?:populous|populated)|largest|biggest)\s+(?:city|town)(?:\s+(?:(?:in|on|of)\s+(?:the\s+)?(?:world|planet|earth|globe))|\s+(?:in|of|on|within)\s+(?<place>.+?))?[\s?.!]*$'''
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:(?:what|which)(?:\s+is|\x27s|s|\s+was)\s+)?(?:the\s+)?(?:(?<nth>second|third|fourth|fifth)\s+)?(?:most\s+(?:populous|populated)|largest|biggest)\s+(?:city|town)(?:\s+(?:(?:in|on|of)\s+(?:the\s+)?(?:world|planet|earth|globe))|\s+(?:in|of|on|within)\s+(?<place>.+?))?[\s?.!]*$'''
   slots = { kind = "city", property = "population", order = "most" }
   [[intent.pattern]]
   lang = "en"
@@ -2175,7 +2189,7 @@ courtesy = false
   slots = { kind = "city", property = "population", order = "most" }
   [[intent.pattern]]
   lang = "en"
-  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:(?:what|which)(?:\s+is|\x27s|s|\s+was)\s+)?(?:the\s+)?(?:largest|biggest)\s+island(?:\s+(?:(?:in|on|of)\s+(?:the\s+)?(?:world|planet|earth|globe))|\s+(?:in|of|on|within)\s+(?<place>.+?))?[\s?.!]*$'''
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:(?:what|which)(?:\s+is|\x27s|s|\s+was)\s+)?(?:the\s+)?(?:(?<nth>second|third|fourth|fifth)\s+)?(?:largest|biggest)\s+island(?:\s+(?:(?:in|on|of)\s+(?:the\s+)?(?:world|planet|earth|globe))|\s+(?:in|of|on|within)\s+(?<place>.+?))?[\s?.!]*$'''
   slots = { kind = "island", property = "area", order = "most" }
   [[intent.pattern]]
   lang = "en"
@@ -2187,7 +2201,7 @@ courtesy = false
   slots = { kind = "island", property = "area", order = "most" }
   [[intent.pattern]]
   lang = "en"
-  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:(?:what|which)(?:\s+is|\x27s|s|\s+was)\s+)?(?:the\s+)?(?:smallest|tiniest)\s+island(?:\s+(?:(?:in|on|of)\s+(?:the\s+)?(?:world|planet|earth|globe))|\s+(?:in|of|on|within)\s+(?<place>.+?))?[\s?.!]*$'''
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:(?:what|which)(?:\s+is|\x27s|s|\s+was)\s+)?(?:the\s+)?(?:(?<nth>second|third|fourth|fifth)\s+)?(?:smallest|tiniest)\s+island(?:\s+(?:(?:in|on|of)\s+(?:the\s+)?(?:world|planet|earth|globe))|\s+(?:in|of|on|within)\s+(?<place>.+?))?[\s?.!]*$'''
   slots = { kind = "island", property = "area", order = "least" }
   [[intent.pattern]]
   lang = "en"
@@ -2199,7 +2213,7 @@ courtesy = false
   slots = { kind = "island", property = "area", order = "least" }
   [[intent.pattern]]
   lang = "en"
-  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:(?:what|which)(?:\s+is|\x27s|s|\s+was)\s+)?(?:the\s+)?(?:most\s+(?:populous|populated))\s+island(?:\s+(?:(?:in|on|of)\s+(?:the\s+)?(?:world|planet|earth|globe))|\s+(?:in|of|on|within)\s+(?<place>.+?))?[\s?.!]*$'''
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:(?:what|which)(?:\s+is|\x27s|s|\s+was)\s+)?(?:the\s+)?(?:(?<nth>second|third|fourth|fifth)\s+)?(?:most\s+(?:populous|populated))\s+island(?:\s+(?:(?:in|on|of)\s+(?:the\s+)?(?:world|planet|earth|globe))|\s+(?:in|of|on|within)\s+(?<place>.+?))?[\s?.!]*$'''
   slots = { kind = "island", property = "population", order = "most" }
   [[intent.pattern]]
   lang = "en"
@@ -2227,7 +2241,7 @@ courtesy = false
   slots = { kind = "island", property = "population", order = "least" }
   [[intent.pattern]]
   lang = "en"
-  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:(?:what|which)(?:\s+is|\x27s|s|\s+was)\s+)?(?:the\s+)?(?:longest|largest|biggest)\s+river(?:\s+(?:(?:in|on|of)\s+(?:the\s+)?(?:world|planet|earth|globe))|\s+(?:in|of|on|within)\s+(?<place>.+?))?[\s?.!]*$'''
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:(?:what|which)(?:\s+is|\x27s|s|\s+was)\s+)?(?:the\s+)?(?:(?<nth>second|third|fourth|fifth)\s+)?(?:longest|largest|biggest)\s+river(?:\s+(?:(?:in|on|of)\s+(?:the\s+)?(?:world|planet|earth|globe))|\s+(?:in|of|on|within)\s+(?<place>.+?))?[\s?.!]*$'''
   slots = { kind = "river", property = "length", order = "most" }
   [[intent.pattern]]
   lang = "en"
@@ -2239,7 +2253,7 @@ courtesy = false
   slots = { kind = "river", property = "length", order = "most" }
   [[intent.pattern]]
   lang = "en"
-  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:(?:what|which)(?:\s+is|\x27s|s|\s+was)\s+)?(?:the\s+)?(?:shortest)\s+river(?:\s+(?:(?:in|on|of)\s+(?:the\s+)?(?:world|planet|earth|globe))|\s+(?:in|of|on|within)\s+(?<place>.+?))?[\s?.!]*$'''
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:(?:what|which)(?:\s+is|\x27s|s|\s+was)\s+)?(?:the\s+)?(?:(?<nth>second|third|fourth|fifth)\s+)?(?:shortest)\s+river(?:\s+(?:(?:in|on|of)\s+(?:the\s+)?(?:world|planet|earth|globe))|\s+(?:in|of|on|within)\s+(?<place>.+?))?[\s?.!]*$'''
   slots = { kind = "river", property = "length", order = "least" }
   [[intent.pattern]]
   lang = "en"
@@ -2249,6 +2263,62 @@ courtesy = false
   lang = "en"
   regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:what|which)\s+river\s+(?:in|of|on|within)\s+(?<place>.+?)\s+(?:is|was)\s+(?:the\s+)?(?:shortest)[\s?.!]*$'''
   slots = { kind = "river", property = "length", order = "least" }
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*y\s+(?:(?:cual|que)\s+(?:es|seria)\s+)?(?:el|la)\s+(?<nth>segund[oa]|tercer[oa]?|cuart[oa]|quint[oa]|siguiente)[\s?.!]*$'''
+  slots = { follow = "step" }
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and|(?:what|how)\s+about)\s+(?:(?:what|which)(?:\s+is|\x27s)\s+)?the\s+(?<nth>second|third|fourth|fifth|next)(?:\s+one)?[\s?.!]*$'''
+  slots = { follow = "step" }
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*y\s+(?:(?:cual|que)\s+(?:es|seria)\s+)?(?:el|la)\s+(?:(?<nth>segund[oa]|tercer[oa]?|cuart[oa]|quint[oa])\s+)?(?:mas\s+poblad[oa]|con\s+mas\s+(?:habitantes|poblacion|gente))(?:\s+(?:(?:del|en\s+el|de\s+todo\s+el)\s+(?:mundo|planeta)|de\s+la\s+tierra)|\s+(?:de|del|de\s+la|de\s+los|de\s+las|en|en\s+el|en\s+la|en\s+los|en\s+las)\s+(?<place>.+?))?[\s?.!]*$'''
+  slots = { follow = "step", property = "population", order = "most" }
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*y\s+(?:(?:cual|que)\s+(?:es|seria)\s+)?(?:el|la)\s+(?:(?<nth>segund[oa]|tercer[oa]?|cuart[oa]|quint[oa])\s+)?(?:menos\s+poblad[oa]|con\s+menos\s+(?:habitantes|poblacion|gente))(?:\s+(?:(?:del|en\s+el|de\s+todo\s+el)\s+(?:mundo|planeta)|de\s+la\s+tierra)|\s+(?:de|del|de\s+la|de\s+los|de\s+las|en|en\s+el|en\s+la|en\s+los|en\s+las)\s+(?<place>.+?))?[\s?.!]*$'''
+  slots = { follow = "step", property = "population", order = "least" }
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*y\s+(?:(?:cual|que)\s+(?:es|seria)\s+)?(?:el|la)\s+(?:(?<nth>segund[oa]|tercer[oa]?|cuart[oa]|quint[oa])\s+)?(?:mas\s+(?:grande|extens[oa]))(?:\s+(?:(?:del|en\s+el|de\s+todo\s+el)\s+(?:mundo|planeta)|de\s+la\s+tierra)|\s+(?:de|del|de\s+la|de\s+los|de\s+las|en|en\s+el|en\s+la|en\s+los|en\s+las)\s+(?<place>.+?))?[\s?.!]*$'''
+  slots = { follow = "step", property = "size", order = "most" }
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*y\s+(?:(?:cual|que)\s+(?:es|seria)\s+)?(?:el|la)\s+(?:(?<nth>segund[oa]|tercer[oa]?|cuart[oa]|quint[oa])\s+)?(?:mas\s+(?:pequen[oa]|chic[oa])|menos\s+extens[oa])(?:\s+(?:(?:del|en\s+el|de\s+todo\s+el)\s+(?:mundo|planeta)|de\s+la\s+tierra)|\s+(?:de|del|de\s+la|de\s+los|de\s+las|en|en\s+el|en\s+la|en\s+los|en\s+las)\s+(?<place>.+?))?[\s?.!]*$'''
+  slots = { follow = "step", property = "size", order = "least" }
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*y\s+(?:(?:cual|que)\s+(?:es|seria)\s+)?(?:el|la)\s+(?:(?<nth>segund[oa]|tercer[oa]?|cuart[oa]|quint[oa])\s+)?(?:mas\s+larg[oa])(?:\s+(?:(?:del|en\s+el|de\s+todo\s+el)\s+(?:mundo|planeta)|de\s+la\s+tierra)|\s+(?:de|del|de\s+la|de\s+los|de\s+las|en|en\s+el|en\s+la|en\s+los|en\s+las)\s+(?<place>.+?))?[\s?.!]*$'''
+  slots = { follow = "step", property = "length", order = "most" }
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*y\s+(?:(?:cual|que)\s+(?:es|seria)\s+)?(?:el|la)\s+(?:(?<nth>segund[oa]|tercer[oa]?|cuart[oa]|quint[oa])\s+)?(?:mas\s+cort[oa])(?:\s+(?:(?:del|en\s+el|de\s+todo\s+el)\s+(?:mundo|planeta)|de\s+la\s+tierra)|\s+(?:de|del|de\s+la|de\s+los|de\s+las|en|en\s+el|en\s+la|en\s+los|en\s+las)\s+(?<place>.+?))?[\s?.!]*$'''
+  slots = { follow = "step", property = "length", order = "least" }
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and|(?:what|how)\s+about)\s+(?:(?:what|which)(?:\s+is|\x27s)\s+)?the\s+(?:(?<nth>second|third|fourth|fifth)\s+)?(?:most\s+(?:populous|populated))(?:\s+one)?(?:\s+(?:(?:in|on|of)\s+(?:the\s+)?(?:world|planet|earth|globe))|\s+(?:in|of|on|within)\s+(?<place>.+?))?[\s?.!]*$'''
+  slots = { follow = "step", property = "population", order = "most" }
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and|(?:what|how)\s+about)\s+(?:(?:what|which)(?:\s+is|\x27s)\s+)?the\s+(?:(?<nth>second|third|fourth|fifth)\s+)?(?:least\s+(?:populous|populated))(?:\s+one)?(?:\s+(?:(?:in|on|of)\s+(?:the\s+)?(?:world|planet|earth|globe))|\s+(?:in|of|on|within)\s+(?<place>.+?))?[\s?.!]*$'''
+  slots = { follow = "step", property = "population", order = "least" }
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and|(?:what|how)\s+about)\s+(?:(?:what|which)(?:\s+is|\x27s)\s+)?the\s+(?:(?<nth>second|third|fourth|fifth)\s+)?(?:largest|biggest)(?:\s+one)?(?:\s+(?:(?:in|on|of)\s+(?:the\s+)?(?:world|planet|earth|globe))|\s+(?:in|of|on|within)\s+(?<place>.+?))?[\s?.!]*$'''
+  slots = { follow = "step", property = "size", order = "most" }
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and|(?:what|how)\s+about)\s+(?:(?:what|which)(?:\s+is|\x27s)\s+)?the\s+(?:(?<nth>second|third|fourth|fifth)\s+)?(?:smallest|tiniest)(?:\s+one)?(?:\s+(?:(?:in|on|of)\s+(?:the\s+)?(?:world|planet|earth|globe))|\s+(?:in|of|on|within)\s+(?<place>.+?))?[\s?.!]*$'''
+  slots = { follow = "step", property = "size", order = "least" }
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and|(?:what|how)\s+about)\s+(?:(?:what|which)(?:\s+is|\x27s)\s+)?the\s+(?:(?<nth>second|third|fourth|fifth)\s+)?(?:longest)(?:\s+one)?(?:\s+(?:(?:in|on|of)\s+(?:the\s+)?(?:world|planet|earth|globe))|\s+(?:in|of|on|within)\s+(?<place>.+?))?[\s?.!]*$'''
+  slots = { follow = "step", property = "length", order = "most" }
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and|(?:what|how)\s+about)\s+(?:(?:what|which)(?:\s+is|\x27s)\s+)?the\s+(?:(?<nth>second|third|fourth|fifth)\s+)?(?:shortest)(?:\s+one)?(?:\s+(?:(?:in|on|of)\s+(?:the\s+)?(?:world|planet|earth|globe))|\s+(?:in|of|on|within)\s+(?<place>.+?))?[\s?.!]*$'''
+  slots = { follow = "step", property = "length", order = "least" }
 
 [reply.director]
 es = ["{work}{year} es una película de {people}."]
@@ -2716,7 +2786,6 @@ en = ["{A} and {b} were born on the same day: {va}."]
 es = ["No tengo ese dato de «{missing}», así que no puedo compararlos ({other}: {value})."]
 en = ["I don't have that for {missing}, so I can't compare them ({other}: {value})."]
 
-
 [reply.ask_compare]
 es = ["¿Con qué lo comparo?"]
 en = ["What should I compare it with?"]
@@ -2807,6 +2876,10 @@ en = ["at {n} km, according to Wikidata"]
 es = ["países"]
 en = ["countries"]
 
+[reply.k_country_one]
+es = ["país"]
+en = ["country"]
+
 [reply.k_river]
 es = ["ríos"]
 en = ["rivers"]
@@ -2824,45 +2897,120 @@ es = ["divisiones"]
 en = ["divisions"]
 
 [reply.r_country_population_most]
-es = ["el país más poblado"]
-en = ["the most populous country"]
+es = ["el {nth}país más poblado"]
+en = ["the {nth}most populous country"]
 
 [reply.r_country_population_least]
-es = ["el país menos poblado"]
-en = ["the least populous country"]
+es = ["el {nth}país menos poblado"]
+en = ["the {nth}least populous country"]
 
 [reply.r_country_area_most]
-es = ["el país más extenso"]
-en = ["the largest country"]
+es = ["el {nth}país más extenso"]
+en = ["the {nth}largest country"]
 
 [reply.r_country_area_least]
-es = ["el país más pequeño"]
-en = ["the smallest country"]
+es = ["el {nth}país más pequeño"]
+en = ["the {nth}smallest country"]
 
 [reply.r_city_population_most]
-es = ["la ciudad más poblada"]
-en = ["the most populous city"]
+es = ["la {nth}ciudad más poblada"]
+en = ["the {nth}most populous city"]
 
 [reply.r_island_area_most]
-es = ["la isla más grande"]
-en = ["the largest island"]
+es = ["la {nth}isla más grande"]
+en = ["the {nth}largest island"]
 
 [reply.r_island_area_least]
-es = ["la isla más pequeña"]
-en = ["the smallest island"]
+es = ["la {nth}isla más pequeña"]
+en = ["the {nth}smallest island"]
 
 [reply.r_island_population_most]
-es = ["la isla más poblada"]
-en = ["the most populous island"]
+es = ["la {nth}isla más poblada"]
+en = ["the {nth}most populous island"]
 
 [reply.r_island_population_least]
-es = ["la isla menos poblada"]
-en = ["the least populous island"]
+es = ["la {nth}isla menos poblada"]
+en = ["the {nth}least populous island"]
 
 [reply.r_river_length_most]
-es = ["el río más largo"]
-en = ["the longest river"]
+es = ["el {nth}río más largo"]
+en = ["the {nth}longest river"]
 
 [reply.r_river_length_least]
-es = ["el río más corto"]
-en = ["the shortest river"]
+es = ["el {nth}río más corto"]
+en = ["the {nth}shortest river"]
+
+# Ordinals for a ranking's place («el {nth}país más poblado»), by the
+# kind's gender in Spanish.
+
+[reply.nth_m_2]
+es = ["segundo"]
+en = ["second"]
+
+[reply.nth_m_3]
+es = ["tercer"]
+en = ["third"]
+
+[reply.nth_m_4]
+es = ["cuarto"]
+en = ["fourth"]
+
+[reply.nth_m_5]
+es = ["quinto"]
+en = ["fifth"]
+
+[reply.nth_m_6]
+es = ["sexto"]
+en = ["sixth"]
+
+[reply.nth_m_7]
+es = ["séptimo"]
+en = ["seventh"]
+
+[reply.nth_m_8]
+es = ["octavo"]
+en = ["eighth"]
+
+[reply.nth_m_9]
+es = ["noveno"]
+en = ["ninth"]
+
+[reply.nth_m_10]
+es = ["décimo"]
+en = ["tenth"]
+
+[reply.nth_f_2]
+es = ["segunda"]
+en = ["second"]
+
+[reply.nth_f_3]
+es = ["tercera"]
+en = ["third"]
+
+[reply.nth_f_4]
+es = ["cuarta"]
+en = ["fourth"]
+
+[reply.nth_f_5]
+es = ["quinta"]
+en = ["fifth"]
+
+[reply.nth_f_6]
+es = ["sexta"]
+en = ["sixth"]
+
+[reply.nth_f_7]
+es = ["séptima"]
+en = ["seventh"]
+
+[reply.nth_f_8]
+es = ["octava"]
+en = ["eighth"]
+
+[reply.nth_f_9]
+es = ["novena"]
+en = ["ninth"]
+
+[reply.nth_f_10]
+es = ["décima"]
+en = ["tenth"]

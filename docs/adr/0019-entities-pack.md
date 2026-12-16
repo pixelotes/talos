@@ -267,6 +267,13 @@ reading every place of a continent took up to a second. Only the
 countries of a continent are counted: nothing else is held as a closed
 set.
 
+Follow-ups over lists and rankings («¿y en Asia?», «¿y el segundo?»)
+keep the question asked in the remembered thing's `property`, as text,
+instead of a new field in the engine's `Entity`: the engine stores it and
+never reads it, and the conversation memory stays one shape. «¿y en …?»
+is matched below `timezones` and `translate`, and taken only after a list
+or a ranking.
+
 ## Alternatives considered
 
 - **Query Wikidata at run time** (like `wikipedia`). Always fresh, no disk;
