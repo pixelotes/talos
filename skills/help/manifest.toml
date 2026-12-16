@@ -132,7 +132,8 @@ courtesy = false
     "como funciona lo d los dados", "q puedo preguntarte de la calculadora", "explicame q hace el reloj",
     "ayudame con la calculadora", "no me aclaro con la calculadora", "no sé usar lo de las conversiones",
     "la calculadora para qué vale", "¿cómo te pregunto por una definición?", "¿cómo le pido a Talos una traducción?",
-    "¿cómo puedo enseñarte frases nuevas?", "¿cómo funciona el diccionario aquí?"]
+    "¿cómo puedo enseñarte frases nuevas?", "¿cómo funciona el diccionario aquí?",
+    "no sé muy bien cómo funciona lo de las listas, ¿me lo explicas?", "oye, ¿qué puedo hacer con las notas exactamente?", "me gustaría saber cómo se usa lo de enseñarte frases"]
   en = ["how do I use the calculator", "what can I ask about dates", "do you do percentages", "how does the dice thing work", "how do I use this",
     "how does the calculator work", "how do i use the dice", "what can i ask about the time",
     "can you convert units", "do you do unit conversions", "how do conversions work",
@@ -181,7 +182,8 @@ courtesy = false
     "help me with the calculator", "i can't figure out the calculator", "i don't know how to use conversions",
     "what's the point of the dice", "walk me through the calculator", "how do you do percentages",
     "what do I type to get a definition?", "how do I ask you to translate a word?",
-    "how can I teach you new phrases?", "how do I set my preferences?"]
+    "how can I teach you new phrases?", "how do I set my preferences?",
+    "I'm not sure how the lists thing works, can you explain it?", "so what exactly can I do with notes?", "I'd like to know how teaching you phrases works"]
 
   [[intent.slot]]
   name = "skill"

@@ -1281,8 +1281,23 @@ impl Engine {
             trace.note("classifier", || "long text: not classified".to_owned());
             return Classified::Candidates(Vec::new());
         }
-        let verdict = self.classifiers.recognise(lang, &message.folded);
+        let mut verdict = self.classifiers.recognise(lang, &message.folded);
         trace.note("classifier", || verdict.describe());
+        // «me preguntaba si…», "I was wondering…": nothing accepted, the
+        // request inside the wrapper is classified instead, as the rules
+        // try it (docs/MODEL.md).
+        if verdict.candidates().is_empty()
+            && verdict.to_confirm().is_empty()
+            && let Some(inner) = crate::rules::strip_wrapper(&message.folded)
+        {
+            let again = self.classifiers.recognise(lang, inner);
+            if !again.candidates().is_empty() {
+                trace.note("classifier", || {
+                    format!("without the wrapper, {inner:?}: {}", again.describe())
+                });
+                verdict = again;
+            }
+        }
         *confidence = verdict.confidence();
         let confirm = verdict.to_confirm();
         if !confirm.is_empty() {

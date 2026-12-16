@@ -42,7 +42,26 @@ Given: pack = knowledge/seed.toml
 
 [en] U: parts of a drum
      T: I don't know the parts of "drum".         → unhandled · relations.parts · whole=drum
+[en] U: does a violin have strings?
+     T: Yes: "violin" has string.                 → answered · relations.parts · part=string whole=violin
+[en] U: has an electric guitar got a neck?
+     T: Yes: like any guitar, "electric guitar" has neck.
+                                                  → answered · relations.parts · part=neck whole=electric guitar
 
 [es] U: /parts solar system
      T: Partes de «solar system»: Tierra, Marte y Plutón.
                                                   → answered · relations.parts · whole=solar system
+
+# v0.9: the yes/no form, own or inherited parts; «No» only from a negated
+# claim (the electric guitar's sound box).
+[es] U: ¿la guitarra tiene cuerdas?
+     T: Sí: «guitarra» tiene cuerda.              → answered · relations.parts · part=cuerda whole=guitarra
+[es] U: ¿la guitarra eléctrica tiene mástil?
+     T: Sí: por ser «guitarra», «guitarra eléctrica» tiene mástil.
+                                                  → answered · relations.parts · part=mástil whole=guitarra eléctrica
+[es] U: ¿la guitarra eléctrica tiene caja de resonancia?
+     T: No: «guitarra eléctrica» no tiene caja de resonancia.
+                                                  → answered · relations.parts · part=caja de resonancia whole=guitarra eléctrica
+[es] U: ¿el violín tiene pastilla?
+     T: Nada de lo que sé dice que «violín» tenga pastilla.
+                                                  → unhandled · relations.parts · part=pastilla whole=violín

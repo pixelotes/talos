@@ -39,6 +39,10 @@ const REPLIES: &[&str] = &[
     "parts_inherited",
     "parts_only_inherited",
     "parts_none",
+    "has_part_yes",
+    "has_part_inherited",
+    "has_part_no",
+    "has_part_unknown",
     "ask_class_kinds",
     "ask_whole",
     "synonyms",
@@ -84,7 +88,13 @@ impl Skill for Relations {
             let result = match call.intent.as_str() {
                 "relations.is_a" => imp::is_a(cx, k, call),
                 "relations.kinds" => imp::list(cx, k, call, imp::Ask::Kinds),
-                "relations.parts" => imp::list(cx, k, call, imp::Ask::Parts),
+                "relations.parts" => match (
+                    crate::dict::text(call.slots, "whole"),
+                    crate::dict::text(call.slots, "part"),
+                ) {
+                    (Some(whole), Some(part)) => imp::has_part(cx, k, call, whole, part),
+                    _ => imp::list(cx, k, call, imp::Ask::Parts),
+                },
                 "relations.synonyms" => imp::list(cx, k, call, imp::Ask::Synonyms),
                 "relations.antonyms" => imp::list(cx, k, call, imp::Ask::Antonyms),
                 _ => return SkillResult::Decline,
@@ -672,6 +682,64 @@ mod imp {
             text.push_str(&p(cx, lang, "p_unnamed", &[("n", &unnamed.to_string())]));
         }
         text
+    }
+
+    /// «¿la guitarra tiene cuerdas?», "does a violin have strings?": whether
+    /// the part is among the whole's own parts or its nearest class's
+    /// (docs/spec/knowledge.md, relations.parts, the yes/no form). «No»
+    /// only from a negated claim; otherwise nothing known says so.
+    pub(super) fn has_part(
+        cx: &mut Context<'_>,
+        k: &Knowledge,
+        call: &Call<'_>,
+        whole: &str,
+        part: &str,
+    ) -> Result<SkillResult, Error> {
+        let lang = call.lang;
+        let unknown = |cx: &mut Context<'_>, slot: &str, typed: &str| {
+            let shown = clean_word(typed).unwrap_or_else(|| typed.to_owned());
+            cx.report(slot, Value::Text(shown.clone()));
+            SkillResult::Unable(Message::new("unknown").var("word", shown))
+        };
+        let Some((_, found)) = resolve(k, whole, lang)? else {
+            return Ok(unknown(cx, "whole", whole));
+        };
+        let whole_lemma = found.senses[0].word.lemma.clone();
+        cx.report("whole", Value::Text(whole_lemma.clone()));
+        let Some((_, part_found)) = resolve(k, part, lang)? else {
+            return Ok(unknown(cx, "part", part));
+        };
+        let part_lemma = part_found.senses[0].word.lemma.clone();
+        cx.report("part", Value::Text(part_lemma.clone()));
+        let targets: Vec<&ConceptId> = part_found.senses.iter().map(|s| &s.concept).collect();
+        let at = seconds(cx);
+        cx.set_topic(whole_lemma.clone());
+        let message = |id: &'static str| Message::new(id).var("whole", whole_lemma.clone()).var("part", part_lemma.clone());
+        for sense in &found.senses {
+            let f = answer_of(k, sense, Ask::Parts, lang, at)?;
+            if f.own.iter().any(|c| targets.contains(&c)) {
+                cx.mention(sense.concept.as_str());
+                return Ok(SkillResult::Answer(message("has_part_yes")));
+            }
+            if let Some((class, parts)) = &f.inherited
+                && parts.iter().any(|c| targets.contains(&c))
+            {
+                cx.mention(sense.concept.as_str());
+                let class = name(cx, k, class, lang)?.unwrap_or_default();
+                return Ok(SkillResult::Answer(message("has_part_inherited").var("class", class)));
+            }
+        }
+        for sense in &found.senses {
+            let excluded = k
+                .links(&sense.concept, "part_of", false, Some(at))?
+                .into_iter()
+                .any(|l| l.negated && targets.contains(&&l.concept));
+            if excluded {
+                cx.mention(sense.concept.as_str());
+                return Ok(SkillResult::Answer(message("has_part_no")));
+            }
+        }
+        Ok(SkillResult::Unable(message("has_part_unknown")))
     }
 
     #[expect(clippy::too_many_lines, reason = "sense choice (2.2), then one answer per kind of list")]

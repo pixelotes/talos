@@ -42,7 +42,8 @@ courtesy = false
     "me gustaría saber quién eres", "no sé con quién estoy hablando", "kien eres", "quien eres tu",
     "como te llamas tu", "perdona, ¿cómo te llamas?", "tengo curiosidad por saber tu nombre",
     "me dices cómo te llamas", "quiero saber quién te creó", "quién eres y qué haces aquí",
-    "oye, ¿tú eres talos o qué?", "y a ti quién te ha hecho"]
+    "oye, ¿tú eres talos o qué?", "y a ti quién te ha hecho",
+    "perdona que te pregunte, pero ¿tú quién eres exactamente?", "antes de seguir, ¿con quién estoy hablando?", "oye, ¿y tú quién eres, si se puede saber?"]
   en = ["who are you", "what's your name", "what are you", "introduce yourself", "tell me about yourself", "and you are", "who made you", "who created you",
     "who r u", "who are you exactly", "and who are you", "what should i call you", "do you have a name",
     "what is your name", "what are you called", "may i ask your name", "who am i talking to", "who is this",
@@ -61,7 +62,8 @@ courtesy = false
     "i'd like to know who you are", "i'm not sure who i'm talking to", "hu are you", "who r you",
     "whats your name", "sorry, what's your name?", "i'm curious what your name is",
     "can you tell me your name", "i want to know who created you", "who are you and what are you doing here",
-    "so are you talos or what?", "and who made you"]
+    "so are you talos or what?", "and who made you",
+    "sorry to ask, but who exactly are you?", "before we go on, who am I talking to?", "so who are you, if you don't mind me asking?"]
 
   [[intent.slot]]
   name = "topic"

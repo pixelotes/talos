@@ -144,6 +144,12 @@ given only when the reflector would otherwise fall back to `catch-all` or
 `unknown-fact` ("venga, me piro" says goodbye; "me voy a cenar" stays a
 plan). Its answers are harmless, so a wrong one costs little.
 
+When nothing is accepted and the message is wrapped in a lead-in («me
+preguntaba si…», «¿me podrías decir…?», "I was wondering…", "would you mind
+telling me…") or filler and polite tails, the request inside is classified
+instead (v0.9), with the wrapper list the rules use
+(`rules::strip_wrapper`); its verdict is kept only if it accepts an intent.
+
 An accepted intent is dispatched like a rule's, with no captures. It carries
 the slots its rules fix most often on its own examples, which the trainer
 records per class (today `topic=intro` for `identity.who`, `topic=kind` for

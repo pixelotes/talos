@@ -17,6 +17,9 @@
 #   (definitions, word translation, taught phrases and forgetting them are
 #   skills since v0.3; kinds, parts, is-a, synonyms and antonyms since
 #   v0.8);
+#   Not the questions a built skill answers: since v0.9, not the facts
+#   the entities pack holds (a capital, an author, a population, a birth
+#   year, where a city is) nor who made Talos;
 # - statements about the user or the world;
 # - near misses: phrases that share words with an intent and mean something
 #   else ("el tiempo vuela", "time to go to bed"), and what lies just past
@@ -40,10 +43,8 @@ es = [
     "haz un esquema del tema 3", "explícame este código", "dibújame un gato", "dame una excusa para no ir al trabajo",
 
     # Preguntas abiertas, opiniones y consejos.
-    "por qué el cielo es azul", "cuál es la capital de australia", "quién ganó el mundial de 2010",
-    "cuánto mide la torre eiffel", "cómo funciona un motor de coche",
-    "quién escribió el quijote", "cuál es el sentido de la vida", "existe dios", "qué pasa después de morir",
-    "cuántos habitantes tiene españa", "cuál es el río más largo del mundo", "por qué se extinguieron los dinosaurios",
+    "por qué el cielo es azul", "quién ganó el mundial de 2010",
+    "cuánto mide la torre eiffel", "cómo funciona un motor de coche", "cuál es el sentido de la vida", "existe dios", "qué pasa después de morir", "por qué se extinguieron los dinosaurios",
     "cómo se hace una tortilla de patatas", "qué es mejor, android o iphone", "cuál es tu color favorito",
     "qué opinas de la política", "a quién vas a votar", "qué me recomiendas ver esta noche",
     "cuál es la mejor película de la historia", "cómo se cura un resfriado", "cuánto cuesta un piso en madrid",
@@ -120,7 +121,7 @@ es = [
     "elige tú la música", "dime algo bonito", "dime que me quieres", "dime algo en inglés",
     "dime una palabra que rime con amor", "dime un color", "dime un animal", "dime un país", "dime una capital de europa",
     "convierte esta foto en blanco y negro", "pasa esto a mayúsculas", "calcula la ruta a casa",
-    "calcula mis impuestos", "cuál es mi signo del zodiaco", "en qué año nació picasso", "en qué año llegó el hombre a la luna",
+    "calcula mis impuestos", "cuál es mi signo del zodiaco", "en qué año llegó el hombre a la luna",
     "qué año fue el mejor de tu vida", "qué tal el tiempo en bilbao", "qué temperatura hace", "estoy fatal",
     "no puedo dormir", "me aburro mucho", "tengo frío", "me he perdido", "no entiendo nada", "esto no funciona",
     "eres tonto", "eres muy lento", "qué pesado eres", "me caes bien", "te quiero", "eres genial", "eres el mejor",
@@ -160,8 +161,7 @@ es = [
     "dime algo de amor", "dime algo gracioso", "dime algo interesante", "dime un secreto", "dime la verdad",
     "dime que todo va a salir bien", "estás enamorado de alguien", "tienes novia", "tienes hijos", "te sientes solo",
     "te gusta la música", "duermes alguna vez", "comes algo", "tienes hambre", "te cansas", "te duele algo",
-    "te gustaría ser humano", "qué harías si fueras humano", "tienes miedo a la muerte", "crees en dios",
-    "quién escribió la odisea", "quién inventó el teléfono",     "quién ha ganado las elecciones", "quién es ese actor", "quién es más rápido, un guepardo o un león",
+    "te gustaría ser humano", "qué harías si fueras humano", "tienes miedo a la muerte", "crees en dios", "quién inventó el teléfono",     "quién ha ganado las elecciones", "quién es ese actor", "quién es más rápido, un guepardo o un león",
     "quién soy yo", "quién es mi padre", "monedas de colección", "una moneda de cinco céntimos",
     "cuánto vale una moneda de un euro antigua", "el euro es una moneda fuerte", "cambio de moneda en el aeropuerto",
     "los dados están cargados", "juego de dados", "el dado tiene seis caras", "dados de pollo",
@@ -243,7 +243,7 @@ es = [
     "cómo se llama tu creador", "cómo se llama el presidente", "llámame mañana", "llámame cuando puedas",
     "llámame un taxi", "olvida el tema", "olvídate del asunto", "borra ese mensaje", "borra la pizarra",
     "no te olvides de comprar pan", "me olvidé las llaves", "dónde está mi móvil", "dónde está Sevilla",
-    "dónde queda Lisboa", "en qué país está Lima", "de dónde eres", "uso gafas", "prefiero el café solo",
+    "dónde queda Lisboa", "de dónde eres", "uso gafas", "prefiero el café solo",
     "prefiero el verano", "uso demasiado el móvil", "cuántos kilómetros hay hasta Madrid", "una milla es mucho",
     "recuerdas cuando fuimos a París", "para qué sirve la vida", "para qué sirve un abogado", "qué hace un notario",
     "cómo funciona internet", "quién inventó la calculadora", "dónde puedo comprar una calculadora",
@@ -285,7 +285,7 @@ es = [
     "mi madre se llama Carmen", "mi gato se llama Bigotes", "vivo con mi novia",
     "mis abuelos viven en el pueblo", "recuérdame comprar pan", "avísame mañana a las ocho",
     "llama a mi hermana", "pon una alarma a las siete", "¿quién te crees que eres?",
-    "¿quién inventó la imprenta?", "¿quién te ha programado?", "¿quién ganó el mundial?",
+    "¿quién inventó la imprenta?", "¿quién ganó el mundial?",
     "¿quién soy yo para juzgar?", "ya era hora", "¿a qué hora abre el súper?",
     "¿a qué hora empieza el partido?", "¿tienes un momento?", "a la hora de la verdad",
     "pasé un buen rato", "es hora de cambiar", "la hora punta es horrible", "anímame un poco",
@@ -312,9 +312,9 @@ en = [
     "explain this code", "draw me a cat", "give me an excuse to skip work",
 
     # Open questions, opinions, advice.
-    "why is the sky blue", "what's the capital of australia", "who won the 2010 world cup", "how tall is the eiffel tower",
-    "how does a car engine work", "who wrote hamlet", "what is the meaning of life",
-    "does god exist", "what happens after we die", "how many people live in spain", "what's the longest river in the world",
+    "why is the sky blue", "who won the 2010 world cup", "how tall is the eiffel tower",
+    "how does a car engine work", "what is the meaning of life",
+    "does god exist", "what happens after we die",
     "why did the dinosaurs die out", "how do you make pancakes", "which is better, android or iphone",
     "what's your favorite color", "what do you think about politics", "who are you voting for",
     "what should i watch tonight", "what's the best movie ever made", "how do i cure a cold",
@@ -324,8 +324,8 @@ en = [
     "give me some advice", "do you think i'll pass", "do you like football", "what's your favourite food",
     "do you dream", "do you get bored", "do you have friends", "do you have a family", "what's your mother's name",
     "where do you live", "what's your favorite movie", "how much does an elephant weigh", "how big is a football pitch",
-    "how much is a coffee", "how old is the universe", "what's the capital of italy called",
-    "who is the best footballer in the world", "when did shakespeare die", "when was the french revolution",
+    "how much is a coffee", "how old is the universe",
+    "who is the best footballer in the world", "when was the french revolution",
     "why does it rain", "how do i learn to code", "what should i study at university",
 
     # Near `relations` without being it: opinions, statements about classes
@@ -378,7 +378,7 @@ en = [
     "tell me your life story", "you choose the music", "say something nice", "say you love me", "say something in spanish",
     "give me a word that rhymes with love", "name a color", "name an animal",
     "name a country", "name a european capital", "convert this photo to black and white", "make this uppercase",
-    "calculate the route home", "calculate my taxes", "what's my star sign", "what year was picasso born",
+    "calculate the route home", "calculate my taxes", "what's my star sign",
     "what year did man land on the moon", "what was the best year of your life", "what's the weather in boston",
     "what's the temperature", "i feel awful", "i can't sleep", "i'm so bored", "i'm cold", "i'm lost",
     "i don't understand anything", "this doesn't work", "you're stupid", "you're so slow", "you're annoying",
@@ -419,12 +419,11 @@ en = [
     "tell me a secret", "tell me the truth", "tell me everything will be ok", "tell me about love",
     "are you in love with someone", "do you have kids", "do you feel lonely", "do you like music", "do you ever sleep",
     "do you eat", "are you hungry", "do you get tired", "does anything hurt", "would you like to be human",
-    "what would you do if you were human", "are you afraid of dying", "do you believe in god",
-    "who wrote the odyssey", "who invented the telephone",     "who won the election", "who is that actor", "who's faster, a cheetah or a lion",
+    "what would you do if you were human", "are you afraid of dying", "do you believe in god", "who invented the telephone",     "who won the election", "who is that actor", "who's faster, a cheetah or a lion",
     "who is my father", "collectible coins", "a five cent coin", "how much is an old one euro coin worth",
     "the dollar is a strong currency", "currency exchange at the airport", "the dice are loaded", "dice games",
     "a die has six faces", "dice the onions", "serial number", "id number", "the number of the beast", "prime number",
-    "my lucky number is 3", "what size shoe do you wear", "population of france", "give me a plumber's number",
+    "my lucky number is 3", "what size shoe do you wear", "give me a plumber's number",
     "pick your battles", "i have no choice", "the presidential election", "the raffle is tomorrow",
     "when is the lottery draw", "thanks to you i didn't sleep", "no thank you", "thanks but no thanks",
     "say goodbye to your problems", "goodbye to my salary", "how are your parents", "how is the water",
@@ -506,8 +505,7 @@ en = [
     "i'm on my way", "i live with my parents", "i live alone", "i live on the fifth floor", "my mum lives in Leeds",
     "my sister is called Anna", "my dog's name is Rex", "call me tomorrow", "call me when you can", "call me a taxi",
     "call me crazy, but i like rain", "forget the whole thing", "forget about it", "delete that message",
-    "erase the board", "don't forget to buy bread", "i forgot my keys", "where's my phone", "where is Seville",
-    "which country is Lima in", "where are you from", "i wear glasses", "i prefer my coffee black", "i prefer summer",
+    "erase the board", "don't forget to buy bread", "i forgot my keys", "where's my phone", "where is Seville", "where are you from", "i wear glasses", "i prefer my coffee black", "i prefer summer",
     "i use my phone too much", "how many miles to London", "a mile is a long way", "remember the alamo",
     "remember when we went to Paris", "what's the point of life", "what does a lawyer do",
     "how does the internet work", "who invented the calculator", "where can i buy a calculator",
@@ -545,7 +543,7 @@ en = [
     "my cat is called Whiskers", "I live with my girlfriend",
     "my grandparents live in the country", "remind me to buy bread", "wake me up at eight",
     "call my sister", "set an alarm for seven", "who do you think you are?",
-    "who invented the printing press?", "who programmed you?", "who won the world cup?",
+    "who invented the printing press?", "who won the world cup?",
     "who am I to judge?", "about time too", "what time does the supermarket open?",
     "what time does the game start?", "have you got a minute?", "I had a great time",
     "it's time for a change", "rush hour is awful", "say something nice to me",
