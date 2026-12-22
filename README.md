@@ -197,6 +197,7 @@ pack costs disk, not memory: Talos reads it page by page with a 256 KB cache.
 | `vocabulary` | `define`, `relations`, `translate` | 78 MB | CC BY 4.0, CC BY 3.0, WordNet, CC0 |
 | `dictionary-es` (optional) | better Spanish definitions | 80 MB | the dictionary's own |
 | `entities` | `entities` | 146 MB | CC0 (Wikidata) |
+| `lexicon` | `translate` fallback | 15 MB | CC BY-SA 3.0 (WikDict/Wiktionary) |
 
 Measured peak memory of a process answering a mixed conversation: 12 MB with
 no pack, 16.5 MB with all three (20 MB when it ranks places).
@@ -239,6 +240,24 @@ With one installed, "qué significa fui" answers with the entry for "ir":
 its part of speech, its first definitions and the dictionary's name. The
 dictionary is yours to choose, and its licence is its own. Details in
 [docs/KNOWLEDGE.md](docs/KNOWLEDGE.md#dictionary-packs).
+
+### The lexicon pack
+
+A plain bilingual word-pair lexicon, Spanish–English and English–Spanish,
+built from [WikDict](https://www.wikdict.com/page/download)'s SQLite
+databases (Wiktionary through DBnary, CC BY-SA). It holds no concepts:
+`translate` reads it only after the concept store, as a fallback, and says
+so. Download `es-en.sqlite3` and `en-es.sqlite3` into one directory, then:
+
+```sh
+cargo run --release -p talos-pack -- lexicon DIR
+cp target/packs/lexicon.talospack ~/.local/share/talos/packs/
+```
+
+The 2026-11 snapshot gives about 88,000 Spanish and 76,000 English words,
+222,000 pairs in 15 MB, built in about 2 s. Markup and over-long entries
+are dropped, duplicates folded, and each word keeps at most five
+candidates in the source's order.
 
 ### The entities pack
 

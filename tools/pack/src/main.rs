@@ -16,6 +16,9 @@
 //! talos-pack entities DIR [OUT]       the entities pack from the Wikidata snapshot in DIR
 //!                                     (entities.rs; knowledge/sources/export-entities.py), by
 //!                                     default into target/packs/entities.talospack
+//! talos-pack lexicon DIR [OUT]        the word-pair lexicon pack from WikDict's es-en.sqlite3
+//!                                     and en-es.sqlite3 in DIR (lexicon.rs), by default into
+//!                                     target/packs/lexicon.talospack
 //! ```
 //!
 //! The same source always gives the same bytes (`build_file`, `wordnet::build`).
@@ -35,13 +38,14 @@ use talos_core::knowledge::schema::{self, DbKind};
 
 mod entities;
 mod kobo;
+mod lexicon;
 mod wikidata;
 mod wordnet;
 
 const USAGE: &str = "usage: talos-pack [build SOURCE OUT | synthetic N OUT | \
                      wordnet DIR [OUT] [--unverified] [--wikidata FILE | --no-wikidata] | \
                      kobo FILE --lang es|en --name NAME --license LICENSE [--url URL] [OUT] | \
-                     entities DIR [OUT]]";
+                     entities DIR [OUT] | lexicon DIR [OUT]]";
 
 /// `talos-pack wordnet`: builds the vocabulary pack, prints what it counted
 /// and dropped, and writes that report beside the pack (`*.report.txt`),
@@ -354,6 +358,20 @@ fn entities_pack(dir: &Path, out: &Path) -> Result<(), String> {
     Ok(())
 }
 
+fn lexicon_pack(dir: &Path, out: &Path) -> Result<(), String> {
+    let started = std::time::Instant::now();
+    let report = lexicon::build(dir, out)?;
+    print!("{}", report.text());
+    let size = std::fs::metadata(out).map_or(0, |m| m.len());
+    println!(
+        "{} ({size} bytes) in {:.1} s; notice in {}",
+        out.display(),
+        started.elapsed().as_secs_f64(),
+        out.with_extension("NOTICE").display()
+    );
+    Ok(())
+}
+
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let args: Vec<&str> = args.iter().map(String::as_str).collect();
@@ -371,6 +389,8 @@ fn main() -> ExitCode {
         ["kobo", file, rest @ ..] => kobo_command(file, rest),
         ["entities", dir] => entities_pack(Path::new(dir), &packs_dir().join("entities.talospack")),
         ["entities", dir, out] => entities_pack(Path::new(dir), Path::new(out)),
+        ["lexicon", dir] => lexicon_pack(Path::new(dir), &packs_dir().join("lexicon.talospack")),
+        ["lexicon", dir, out] => lexicon_pack(Path::new(dir), Path::new(out)),
         _ => Err(USAGE.to_owned()),
     };
     match result {
