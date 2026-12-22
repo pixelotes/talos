@@ -100,6 +100,21 @@ pub struct Engine {
     miss_log: Option<Mutex<PathBuf>>,
     /// Dynamic external tools (e.g. Dédalo MCP tools), off by default.
     external: Option<ExternalRegistry>,
+    /// Which side answers first when both could; the other is the fallback.
+    priority: SkillPriority,
+}
+
+/// Global order between built-in skills and external MCP tools when both
+/// could answer. The losing side is tried automatically when the first
+/// declines, does not match, or fails. Global on purpose: per-category
+/// routing would need Talos to know an MCP server's catalogue in advance.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum SkillPriority {
+    /// Built-in skills first, external tools as fallback (default).
+    #[default]
+    InternalFirst,
+    /// External tools first, built-in skills as fallback.
+    ExternalFirst,
 }
 
 /// How many turns after the one that asked an open question stays open,
@@ -378,6 +393,7 @@ impl Engine {
             network: None,
             miss_log: None,
             external: None,
+            priority: SkillPriority::default(),
         })
     }
 
@@ -394,6 +410,11 @@ impl Engine {
         }
         let model = self.classifiers.intent_model().ok();
         self.external = Some(ExternalRegistry::new(specs, model, caller));
+    }
+
+    /// Sets the global internal/external priority (see [`SkillPriority`]).
+    pub fn set_skill_priority(&mut self, priority: SkillPriority) {
+        self.priority = priority;
     }
 
     /// Enables local JSONL logging of unhandled and doubtful turns to `path`
@@ -972,6 +993,11 @@ impl Engine {
                 previous,
                 released,
             } => {
+                if self.priority == SkillPriority::ExternalFirst
+                    && let Some(ext) = self.try_external(at, confidence, trace)
+                {
+                    return Some(ext);
+                }
                 // 3. Rules.
                 let from_rules = found.is_none();
                 let candidates =
@@ -1069,6 +1095,12 @@ impl Engine {
                         }
                     }
                 }
+                if handled.is_none()
+                    && self.priority == SkillPriority::InternalFirst
+                    && let Some(ext) = self.try_external(at, confidence, trace)
+                {
+                    return Some(ext);
+                }
                 handled
             }
         }
@@ -1133,8 +1165,8 @@ impl Engine {
                 fallback: None,
             }),
             Err(err) => {
-                trace.note("external", || format!("call failed: {err}"));
-                Some(Handled::fallback(at.lang, Reason::FAILED, Some(intent)))
+                trace.note("external", || format!("call failed: {err}; falling back"));
+                None
             }
         }
     }
