@@ -299,7 +299,7 @@ pub(crate) mod imp {
                 cx.mark_fallback(Fallback::new("encyclopedia"));
                 let text = [
                     p(cx, lang, "p_encyclopedia", &[("word", &word)]),
-                    crate::wikipedia::article_text(cx, lang, &page),
+                    crate::wikipedia::opening_text(cx, lang, &page),
                 ]
                 .join("\n");
                 return Ok(SkillResult::Answer(Message::new("defined").var("text", text)));

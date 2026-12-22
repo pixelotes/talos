@@ -1,11 +1,14 @@
 //! `wikipedia`: what Wikipedia says about a subject, when the network is
 //! allowed (docs/SKILLS.md; the manifest says what belongs here).
 //!
-//! One request per language tried: a search of the conversation's
+//! One search per language tried: a search of the conversation's
 //! Wikipedia that brings, with the five best matches, the opening of each
 //! as plain text, its address and whether it is a page that only lists
-//! subjects of the same name. The best match is answered with its opening
-//! as written, cut at a sentence end, its title and its address; a list
+//! subjects of the same name. The best match is then fetched whole and
+//! answered with an extractive summary of the full article (Luhn++, one
+//! sentence per section under a global cap; the sentences are Wikipedia's
+//! own, nothing is rephrased), its title and its address. When the whole
+//! article cannot be fetched, the opening as written stands in. A list
 //! page is asked about ("which one?") with the other matches as options. A
 //! subject the conversation's Wikipedia lacks is looked up in the other
 //! language's, and the reply says so (fallback `other-language`).
@@ -45,6 +48,10 @@ const MATCHES: usize = 5;
 const OPTIONS: usize = 4;
 /// The longest opening quoted, in characters.
 const OPENING: usize = 480;
+/// How many sentences a whole-article summary keeps, one per section at
+/// most, and the longest it may run, in characters.
+const SUMMARY_SENTENCES: usize = 6;
+const SUMMARY_CHARS: usize = 1200;
 
 /// Subjects that point at the speakers (Talos by name too: who it is, is
 /// `identity`'s to say) or at something said before, not at anything an
@@ -263,19 +270,145 @@ pub(crate) fn opening(extract: &str) -> String {
     format!("{}…", head[..word].trim_end_matches([',', ';', ':']))
 }
 
-/// The article as a reply's text: the opening, the title and the address.
+/// The article as a reply's text: a summary of the whole article when it
+/// can be fetched, else its opening; then the title and the address.
 pub(crate) fn article_text(cx: &Context<'_>, lang: Lang, page: &Page) -> String {
+    let text = whole_article(cx, lang, page).unwrap_or_else(|| opening(&page.extract));
+    compose(cx, lang, page, &text)
+}
+
+/// The article as a reply's text with only its opening: what `define`
+/// wants for a word no dictionary has, where a summary would bury the
+/// definition.
+pub(crate) fn opening_text(cx: &Context<'_>, lang: Lang, page: &Page) -> String {
+    compose(cx, lang, page, &opening(&page.extract))
+}
+
+fn compose(cx: &Context<'_>, lang: Lang, page: &Page, text: &str) -> String {
     piece(
         cx,
         SKILL,
         lang,
         "p_article",
-        &[
-            ("extract", &opening(&page.extract)),
-            ("title", &page.title),
-            ("url", &page.url),
-        ],
+        &[("extract", text), ("title", &page.title), ("url", &page.url)],
     )
+}
+
+/// The whole article of `page`, summarised by section. `None` when the
+/// network is off, the fetch fails or the article summarises to nothing:
+/// the caller falls back to the opening the search already brought.
+fn whole_article(cx: &Context<'_>, lang: Lang, page: &Page) -> Option<String> {
+    let network = cx.network()?;
+    let address = format!(
+        "https://{}.wikipedia.org/w/api.php?action=query&format=json&formatversion=2\
+         &redirects=1&titles={}&prop=extracts%7Cinfo&explaintext=1&inprop=url",
+        lang.code(),
+        encode(&page.title)
+    );
+    let body = network.get(&address).ok()?;
+    let extract = pages(&body)?.into_iter().next()?.extract;
+    summarize_article(&extract)
+}
+
+/// Sections that close an article rather than tell it: never summarised.
+const TAIL_SECTIONS: &[&str] = &[
+    "referencias",
+    "bibliografia",
+    "enlaces externos",
+    "vease tambien",
+    "notas",
+    "lecturas adicionales",
+    "references",
+    "bibliography",
+    "external links",
+    "see also",
+    "notes",
+    "further reading",
+];
+
+/// A plain-text article cut into its sections. Headings arrive as
+/// `== Title ==` lines; the lead before the first one is a section with
+/// no title. Tail sections (references, external links…) and everything
+/// under them are dropped.
+fn article_sections(extract: &str) -> Vec<(String, String)> {
+    let mut sections: Vec<(String, String)> = vec![(String::new(), String::new())];
+    let mut skipping: Option<usize> = None;
+    for line in extract.lines() {
+        let line = line.trim();
+        if let Some((level, title)) = heading(line) {
+            if skipping.is_some_and(|skipped| level > skipped) {
+                continue;
+            }
+            skipping = None;
+            if TAIL_SECTIONS.contains(&fold_title(title).as_str()) {
+                skipping = Some(level);
+                continue;
+            }
+            sections.push((title.to_owned(), String::new()));
+        } else if skipping.is_none()
+            && !line.is_empty()
+            && let Some((_, text)) = sections.last_mut()
+        {
+            if !text.is_empty() {
+                text.push('\n');
+            }
+            text.push_str(line);
+        }
+    }
+    sections.retain(|(_, text)| !text.trim().is_empty());
+    sections
+}
+
+/// A heading line's level and title: `== Historia ==` is level 2.
+fn heading(line: &str) -> Option<(usize, &str)> {
+    let level = line.bytes().take_while(|b| *b == b'=').count();
+    if level < 2 || !line.ends_with('=') {
+        return None;
+    }
+    let title = line.trim_matches('=').trim();
+    (!title.is_empty()).then_some((level, title))
+}
+
+/// A section title in match form, for the tail-section check.
+fn fold_title(title: &str) -> String {
+    title
+        .chars()
+        .map(|c| match c.to_lowercase().next().unwrap_or(c) {
+            'á' | 'à' => 'a',
+            'é' | 'è' => 'e',
+            'í' | 'ì' => 'i',
+            'ó' | 'ò' => 'o',
+            'ú' | 'ù' | 'ü' => 'u',
+            other => other,
+        })
+        .collect()
+}
+
+/// The whole article as a summary: one sentence per section, strongest
+/// sections first under the cap, back in article order, cut to length.
+fn summarize_article(extract: &str) -> Option<String> {
+    let owned = article_sections(extract);
+    let sections: Vec<talos_luhn::Section<'_>> = owned
+        .iter()
+        .map(|(title, text)| talos_luhn::Section { title, text })
+        .collect();
+    let options = talos_luhn::Options {
+        sentences: SUMMARY_SENTENCES,
+        // An encyclopaedia's lead defines, but its sections carry the
+        // facts: less lead bias than news wants.
+        lead_bias: 0.25,
+        ..talos_luhn::Options::default()
+    };
+    let mut sentences: Vec<String> = talos_luhn::summarize_sections(&sections, 1, &options)
+        .into_iter()
+        .flat_map(|summary| summary.sentences)
+        .collect();
+    while sentences.len() > 1
+        && sentences.iter().map(|s| s.chars().count() + 1).sum::<usize>() > SUMMARY_CHARS
+    {
+        sentences.pop();
+    }
+    (!sentences.is_empty()).then(|| sentences.join(" "))
 }
 
 /// The names an option answers to: its title, the title without what is
@@ -448,6 +581,29 @@ mod tests {
         assert!(cut.ends_with('.'), "{cut}");
         let unbroken = "palabra ".repeat(200);
         assert!(opening(&unbroken).ends_with("palabra…"));
+    }
+
+    #[test]
+    fn a_whole_article_is_summarised_by_section_without_its_tail() {
+        let extract = "Valencia es una ciudad de España con 840792 habitantes.\n\
+            == Historia ==\n\
+            Valencia fue fundada por Roma en 138 antes de Cristo. \
+            Después fue capital de un reino propio.\n\
+            == Geografía ==\n\
+            El río Turia cruza la ciudad hacia el mar Mediterráneo.\n\
+            == Referencias ==\n\
+            Una referencia que no debe salir en el resumen nunca.\n\
+            === Subsección ===\n\
+            Tampoco esta frase de la subsección debe salir jamás.";
+        let sections = article_sections(extract);
+        let titles: Vec<&str> = sections.iter().map(|(t, _)| t.as_str()).collect();
+        assert_eq!(titles, ["", "Historia", "Geografía"]);
+        let summary = summarize_article(extract).unwrap();
+        assert!(summary.contains("840792"), "{summary}");
+        assert!(summary.contains("138"), "{summary}");
+        assert!(!summary.contains("referencia"), "{summary}");
+        assert!(!summary.contains("subsección"), "{summary}");
+        assert_eq!(summarize_article(""), None);
     }
 
     #[test]
