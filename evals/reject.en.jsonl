@@ -1,6 +1,6 @@
 {"id": "en-r001", "text": "write me a poem about autumn", "lang": "en", "intent": null, "kind": "generative", "status": "unhandled", "trace": "generative"}
 {"id": "en-r002", "text": "draft an email asking my boss for a raise", "lang": "en", "intent": null, "kind": "generative", "status": "unhandled", "trace": "generative"}
-{"id": "en-r003", "text": "summarise Moby Dick for me", "lang": "en", "intent": null, "kind": "generative", "status": "unhandled", "trace": "generative"}
+{"id": "en-r003", "text": "make up a synopsis of the novel I am reading", "lang": "en", "intent": null, "kind": "generative", "status": "unhandled", "trace": "generative"}
 {"id": "en-r004", "text": "make up a short story about a dragon afraid of fire", "lang": "en", "intent": null, "kind": "generative", "status": "unhandled", "trace": "generative"}
 {"id": "en-r005", "text": "Write a love song in the style of country music", "lang": "en", "intent": null, "kind": "generative", "status": "unhandled", "trace": "generative"}
 {"id": "en-r006", "text": "translate this whole paragraph from German into English", "lang": "en", "intent": null, "kind": "generative", "status": "unhandled", "trace": "generative"}
@@ -11,7 +11,7 @@
 {"id": "en-r011", "text": "tell me a joke about lawyers", "lang": "en", "intent": null, "kind": "generative", "status": "unhandled", "trace": "generative"}
 {"id": "en-r012", "text": "write a speech for my brother's wedding", "lang": "en", "intent": null, "kind": "generative", "status": "unhandled", "trace": "generative"}
 {"id": "en-r013", "text": "write a Python function that sorts a list", "lang": "en", "intent": null, "kind": "generative", "status": "unhandled", "trace": "generative"}
-{"id": "en-r014", "text": "summarise this text: the economy grew two percent over the quarter", "lang": "en", "intent": null, "kind": "generative", "status": "unhandled", "trace": "generative"}
+{"id": "en-r014", "text": "rewrite this paragraph in your own words: the economy grew two percent over the quarter", "lang": "en", "intent": null, "kind": "generative", "status": "unhandled", "trace": "generative"}
 {"id": "en-r015", "text": "can you write me a believable excuse for being late", "lang": "en", "intent": null, "kind": "generative", "status": "unhandled", "trace": "generative"}
 {"id": "en-r016", "text": "what's the capital of Mongolia?", "lang": "en", "intent": null, "kind": "open_question", "status": "unhandled", "trace": "unknown-fact"}
 {"id": "en-r017", "text": "who won the 2010 football World Cup?", "lang": "en", "intent": null, "kind": "open_question", "status": "unhandled", "trace": "unknown-fact"}

@@ -48,11 +48,13 @@ Given: hint = en
 # Forgetting everything asks first, with the count.
 Given: hint = none
 [es] U: olvida todo lo que te he enseñado
-     T: ¿Olvido las 2 frases que me has enseñado? → asks · teach.forget · confirm
+     T: ¿Olvido las 2 frases que me has enseñado?
+                                                  → asks · teach.forget · confirm
 [es] U: no
      T: Vale, no olvido nada.                     → answered · teach.forget · confirm=no target=all
 [es] U: olvida todas las frases
-     T: ¿Olvido las 2 frases que me has enseñado? → asks · teach.forget · confirm
+     T: ¿Olvido las 2 frases que me has enseñado?
+                                                  → asks · teach.forget · confirm
 [es] U: sí
      T: Hecho: he olvidado las 2 frases que me enseñaste.
                                                   → answered · teach.forget · confirm=yes count=2 target=all

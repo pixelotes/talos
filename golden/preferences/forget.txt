@@ -104,8 +104,6 @@ Given: stored name = Raúl
      T: ¿Seguro? Borraré tu nombre.               → asks · preferences.forget · confirm
 [es] U: cuánto es 2 más 2
      T: 2 + 2 = 4.                                → answered · calc.arithmetic · expression=2+2
-[es] U: sí
-     T: No tengo ninguna pregunta pendiente.      → unhandled · nothing-pending
 [es] U: ¿cómo me llamo?
      T: Te llamas Raúl.                           → answered · preferences.get · key=name
 
@@ -138,7 +136,7 @@ Given: stored name = Raúl, place = Sevilla
 [es] U: ¿qué sabes de mí?
      T: Solo sé que te llamas Raúl.               → answered · preferences.get · key=all
 
-# A guessed forget that names nothing asks which, then confirms.
+# A forget that names nothing asks which, then deletes the chosen one.
 Given: hint = none
 [es] U: me llamo Ana
      T: Mucho gusto, Ana. Lo recordaré.           → answered · preferences.set · key=name value=Ana
@@ -146,6 +144,4 @@ Given: hint = none
      T: ¿Qué olvido: tu nombre, tu lugar o tus unidades?
                                                   → asks · preferences.forget · key
 [es] U: el nombre
-     T: ¿Quieres que olvide tu nombre?            → asks · preferences.forget · confirm
-[es] U: sí
-     T: Hecho, ya no recuerdo tu nombre.          → answered · preferences.forget · confirm=yes key=name
+     T: Hecho, ya no recuerdo tu nombre.          → answered · preferences.forget · key=name

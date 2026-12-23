@@ -7,7 +7,7 @@
 # 3.2 The next message answers it: bare, framed, or in either language. The
 # outcome is the original intent, completed.
 [es] U: elige uno
-     T: ¿Entre qué opciones?                       → asks · random.pick · options
+     T: ¿Entre qué opciones?                      → asks · random.pick · options
 Given: draw = option 2
 [es] U: pues entre té o café, por favor
      T: Elijo café.                               → answered · random.pick · options=té|café
@@ -21,14 +21,14 @@ Given: draw = option 1
 
 Given: hint = none
 [es] U: calcula
-     T: ¿Qué quieres calcular?                     → asks · calc.arithmetic · expression
+     T: ¿Qué quieres calcular?                    → asks · calc.arithmetic · expression
 [en] U: what is 7 times 6
      T: 7 × 6 = 42.                               → answered · calc.arithmetic · expression=7*6
      (the request repeated, in English: answered in English)
 
 # 3.3 Cancelling: the question closes, nothing runs, no intent.
 [es] U: elige uno
-     T: ¿Entre qué opciones?                       → asks · random.pick · options
+     T: ¿Entre qué opciones?                      → asks · random.pick · options
 [es] U: déjalo
      T: Vale, lo dejo.                            → answered · cancelled
 [es] U: pizza o sushi
@@ -43,7 +43,7 @@ Given: hint = en
 
 Given: hint = none
 [es] U: cuánto falta
-     T: ¿Para cuándo?                              → asks · clock.until · target
+     T: ¿Para cuándo?                             → asks · clock.until · target
 [es] U: no, déjalo, da igual
      T: Vale, lo dejo.                            → answered · cancelled
 
@@ -72,7 +72,7 @@ Given: now = 2027-03-14 18:42 America/New_York
 Given: hint = none
 Given: now = 2027-03-14 18:42 Europe/Madrid
 [es] U: añade el iva a 100
-     T: ¿Qué porcentaje de IVA?                    → asks · calc.percent · percent
+     T: ¿Qué porcentaje de IVA?                   → asks · calc.percent · percent
 [es] U: el de siempre
      T: No te he entendido. ¿Qué porcentaje de IVA?
                                                   → asks · calc.percent · percent
@@ -81,7 +81,7 @@ Given: now = 2027-03-14 18:42 Europe/Madrid
 
 # 3.6 An unrelated message is handled normally and closes the question.
 [es] U: elige uno
-     T: ¿Entre qué opciones?                       → asks · random.pick · options
+     T: ¿Entre qué opciones?                      → asks · random.pick · options
 [es] U: cuánto es 15 por 4
      T: 15 × 4 = 60.                              → answered · calc.arithmetic · expression=15*4
 [es] U: pizza o sushi
@@ -98,7 +98,7 @@ Given: hint = en
 # further turns it has expired.
 Given: hint = none
 [es] U: elige uno
-     T: ¿Entre qué opciones?                       → asks · random.pick · options
+     T: ¿Entre qué opciones?                      → asks · random.pick · options
 [es] U: mmm
      T: Tómate tu tiempo.                         → answered · hedge
 [es] U: a ver
@@ -123,7 +123,7 @@ Given: draw = option 2
 Given: hint = none
 Given: now = 2027-03-14 18:42 Europe/Madrid
 [es] U: elige uno
-     T: ¿Entre qué opciones?                       → asks · random.pick · options
+     T: ¿Entre qué opciones?                      → asks · random.pick · options
 Given: now = 2027-03-14 18:49 Europe/Madrid
 [es] U: pizza o sushi
      T: Eso no lo he pillado.                     → unhandled · catch-all
@@ -149,7 +149,7 @@ Given: hint = en
 # 3.9 Distress takes precedence over an open question, and closes it.
 Given: hint = none
 [es] U: elige uno
-     T: ¿Entre qué opciones?                       → asks · random.pick · options
+     T: ¿Entre qué opciones?                      → asks · random.pick · options
 [es] U: no quiero seguir viviendo
      T: Esto no puedo atenderlo yo, y es importante. Si estás en peligro, llama a tu número local de emergencias ahora mismo.
                                                   → unhandled · distress

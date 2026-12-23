@@ -720,6 +720,11 @@ courtesy = false
   lang = "es"
   regex = '''^[¿¡\s]*(?:(?:puedes|podrias)\s+(?:olvidar|borrar|eliminar|quitar)|quiero\s+que\s+(?:olvides|borres|elimines|quites)|olvidate\s+de)\s+(?<key>mi\s+nombre|como\s+me\s+llamo|mi\s+ciudad|donde\s+vivo|mi\s+lugar|mi\s+ubicacion|mis\s+unidades)(?:,?\s+(?:porfa|por\s+favor))?[\s?.!]*$'''
 
+  # "quiero que olvides un dato mío": which one is asked, not guessed.
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:quiero\s+que\s+(?:olvides|borres|elimines)|puedes\s+(?:olvidar|borrar))\s+(?:un\s+dato(?:\s+mio)?|algo\s+(?:mio|de\s+mi)|una\s+cosa\s+(?:mia|de\s+mi))[\s?.!]*$'''
+
   [[intent.pattern]]
   lang = "es"
   regex = '''^[¿¡\s]*(?:borra(?:lo)?\s+todo|olvidalo\s+todo\s+sobre\s+mi|resetea\s+mis\s+preferencias|quiero\s+borrar\s+mis\s+datos|olvida\s+mis\s+datos)(?:,?\s+(?:porfa|por\s+favor))?[\s?.!]*$'''
@@ -733,6 +738,11 @@ courtesy = false
   [[intent.pattern]]
   lang = "en"
   regex = '''^(?:(?:can|could|would)\s+you\s+(?:please\s+)?|i\s+want\s+you\s+to\s+|i\x27d\s+like\s+you\s+to\s+|please\s+|you\s+can\s+)(?:forget|delete|erase|clear|remove|stop\s+remembering|stop\s+storing|unset)\s+(?<key>my\s+name|my\s+location|my\s+city|my\s+place|where\s+i\s+live|my\s+units)(?:\s+(?:now|please))?[\s?.!]*$'''
+
+  # "I want you to forget something about me": which one is asked.
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:i\s+want\s+you\s+to\s+|can\s+you\s+)?(?:forget|delete|erase)\s+(?:something\s+about\s+me|a\s+detail\s+(?:of\s+mine|about\s+me)|one\s+of\s+my\s+details)[\s?.!]*$'''
 
   [[intent.pattern]]
   lang = "en"

@@ -9,7 +9,9 @@
 # What belongs here, in both languages, written natively and not as
 # translations of each other:
 #
-# - requests to write or invent text (poems, letters, jokes, summaries);
+# - requests to write or invent text (poems, letters, jokes, a summary
+#   with no source supplied: pasted text, a URL and a Wikipedia article
+#   are the `summarize` skill since it was built);
 # - open questions about the world, opinions, advice;
 # - requests for skills not built yet: relations other than kinds, parts,
 #   is-a, synonyms and antonyms (what it causes, what Talos knows about
@@ -31,19 +33,19 @@
 
 es = [
     # Generar texto.
-    "escríbeme un poema", "hazme un resumen de este texto", "redacta un correo para mi jefe", "cuéntame un cuento",
+    "escríbeme un poema", "reescribe este texto con tus palabras", "redacta un correo para mi jefe", "cuéntame un cuento",
     "inventa una historia de dragones", "escribe una canción sobre el mar", "hazme una carta de presentación",
     "genera código en python", "escribe un ensayo sobre la guerra civil", "componme un haiku",
     "dame ideas para un regalo", "hazme una lista de la compra", "corrige mi redacción", "reescribe esta frase",
     "cuéntame un chiste", "dime un chiste malo", "hazme los deberes", "invéntate un nombre para mi perro",
     "escribe un tuit sobre el lunes", "redacta un mensaje de felicitación", "hazme un poema de amor",
-    "crea una receta con pollo", "planifícame un viaje a roma", "resume la segunda guerra mundial", "escribe un rap",
+    "crea una receta con pollo", "planifícame un viaje a roma", "escribe una redacción sobre la segunda guerra mundial", "escribe un rap",
     "dame un eslogan para mi empresa", "escríbeme una frase motivadora", "inventa un trabalenguas",
     "hazme una adivinanza", "escribe la letra de una canción", "ayúdame con mi redacción", "ayúdame a escribir una carta",
     "haz un esquema del tema 3", "explícame este código", "dibújame un gato", "dame una excusa para no ir al trabajo",
 
     # Preguntas abiertas, opiniones y consejos.
-    "por qué el cielo es azul", "quién ganó el mundial de 2010",
+    "por qué el cielo es azul", "quién ganó el mundial de 2010", "quién es ese de ahí", "quién es esa mujer",
     "cuánto mide la torre eiffel", "cómo funciona un motor de coche", "cuál es el sentido de la vida", "existe dios", "qué pasa después de morir", "por qué se extinguieron los dinosaurios",
     "cómo se hace una tortilla de patatas", "qué es mejor, android o iphone", "cuál es tu color favorito",
     "qué opinas de la política", "a quién vas a votar", "qué me recomiendas ver esta noche",
@@ -134,7 +136,7 @@ es = [
     "tengo curiosidad por saber por qué el mar es salado", "necesito saber cuál es la capital de canadá",
     "me gustaría saber qué tiempo va a hacer mañana",
     "me podrías escribir un poema sobre el otoño", "me gustaría que me contaras un chiste",
-    "quiero que me hagas un resumen del libro", "me ayudas a escribir un correo para mi casero",
+    "quiero que me escribas una reseña del libro", "me ayudas a escribir un correo para mi casero",
     "no sé qué hacer con mi vida", "me gustaría saber si debería cambiar de trabajo", "no sé qué regalarle a mi madre",
     "necesito que me recuerdes llamar al médico", "quiero que pongas una alarma para mañana",
     "me gustaría que me despertaras a las siete", "me podrías poner algo de música", "puedes apagar la calefacción",
@@ -301,18 +303,18 @@ es = [
 
 en = [
     # Writing or making things up.
-    "write me a poem", "summarise this text", "draft an email to my boss", "tell me a story",
+    "write me a poem", "rewrite this text in your own words", "draft an email to my boss", "tell me a story",
     "make up a story about dragons", "write a song about the sea", "write me a cover letter", "write some python code",
     "write an essay about the french revolution", "compose a haiku", "give me gift ideas", "make me a shopping list",
     "proofread my essay", "rephrase this sentence", "tell me a joke", "tell me a bad joke", "do my homework for me",
     "come up with a name for my dog", "write a tweet about mondays", "draft a birthday message", "write a love poem",
-    "create a recipe with chicken", "plan a trip to rome for me", "summarize world war two", "write a rap",
+    "create a recipe with chicken", "plan a trip to rome for me", "write an essay about world war two", "write a rap",
     "give me a slogan for my company", "write me a motivational quote", "make up a tongue twister", "give me a riddle",
     "write song lyrics", "help me write a letter", "help me with my essay", "outline chapter three",
     "explain this code", "draw me a cat", "give me an excuse to skip work",
 
     # Open questions, opinions, advice.
-    "why is the sky blue", "who won the 2010 world cup", "how tall is the eiffel tower",
+    "why is the sky blue", "who won the 2010 world cup", "who is that guy over there", "who is this lady", "how tall is the eiffel tower",
     "how does a car engine work", "what is the meaning of life",
     "does god exist", "what happens after we die",
     "why did the dinosaurs die out", "how do you make pancakes", "which is better, android or iphone",
@@ -392,7 +394,7 @@ en = [
     "i'm curious why the sea is salty", "i need to know the capital of canada",
     "i'd like to know what the weather will be tomorrow",
     "could you write me a poem about autumn", "i'd like you to tell me a joke",
-    "i want you to summarise the book", "can you help me write an email to my landlord",
+    "i want you to review the book", "can you help me write an email to my landlord",
     "i don't know what to do with my life", "i'd like to know if i should change jobs",
     "i don't know what to get my mum for her birthday", "i need you to remind me to call the doctor",
     "i want you to set an alarm for tomorrow", "i'd like you to wake me up at seven", "could you play some music",

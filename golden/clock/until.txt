@@ -133,13 +133,13 @@ Given: now = 2027-03-14 18:42 Europe/Madrid
      T: El 31 de abril no existe.                 → answered · clock.until · target=el 31 de abril
 
 [es] U: cuánto falta para mi cumpleaños
-     T: ¿Qué fecha es tu cumpleaños?               → asks · clock.until · target
+     T: ¿Qué fecha es tu cumpleaños?              → asks · clock.until · target
 [es] U: el 9 de agosto
      T: Faltan 148 días (lunes, 9 de agosto de 2027).
                                                   → answered · clock.until · target=2027-08-09
 
 [es] U: cuánto falta
-     T: ¿Para cuándo?                              → asks · clock.until · target
+     T: ¿Para cuándo?                             → asks · clock.until · target
 [es] U: para navidad
      T: Faltan 286 días para Navidad (sábado, 25 de diciembre de 2027).
                                                   → answered · clock.until · target=2027-12-25

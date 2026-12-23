@@ -1,0 +1,187 @@
+# summarize: an extractive summary of text the user supplies, a page at a
+# URL, or a Wikipedia article (the manifest says what belongs here).
+#
+# The sentences are the source's own, chosen by talos-luhn (Luhn++):
+# figures, dates and proper names score, nothing is rephrased. A page is
+# read down to its main content by text density before it is summarised,
+# so menus, headers and footers stay out. A subject alone («resume la
+# novela que estoy leyendo») is not summarised from memory: the handler
+# asks for the text or a URL instead. That is the line between
+# this skill and a generative request (docs/spec/conversation.md 4.3).
+#
+# Slots:
+# - `source`: the pasted text, the URL, or the Wikipedia subject, as
+#   typed; asked for when missing, as free text taken whole.
+# - `kind` (internal): `wikipedia` when the phrasing named Wikipedia or
+#   its article; absent otherwise, and the handler tells a URL from
+#   pasted text itself.
+
+[skill]
+id = "summarize"
+summary.es = "resumir un texto que me pegues, una página web o un artículo de Wikipedia"
+summary.en = "summarise text you paste, a web page or a Wikipedia article"
+names.es = ["resumen", "resumir", "resúmenes"]
+names.en = ["summary", "summarize", "summarise"]
+help.es = ["resume https://example.org/articulo", "resúmeme este texto: …", "resume el artículo de Marie Curie en Wikipedia"]
+help.en = ["summarize https://example.org/article", "summarize this text: …", "summarize the Wikipedia article on Marie Curie"]
+capabilities = ["network"]
+
+[[intent]]
+id = "summarize.text"
+priority = 55
+courtesy = false
+command = { es = "/resume", en = "/summarize", slot = "source" }
+
+  [intent.examples]
+  es = ["resume https://example.org/noticia", "resúmeme esta página: https://example.org/noticia",
+    "resume la web https://example.org/articulo", "puedes resumir https://example.org/informe",
+    "hazme un resumen de https://example.org/articulo", "quiero un resumen de esta página https://example.org/noticia",
+    "resúmeme este texto: el comité se reunió el martes y aprobó el presupuesto de 40 millones para 2027",
+    "resume este artículo: la ciudad aprobó en 2026 un plan de vivienda con 1200 pisos nuevos",
+    "hazme un resumen de este texto: el río creció dos metros durante la noche y cortó tres carreteras",
+    "resume esto: la empresa anunció beneficios de 8 millones y contratará a 50 personas en Valencia",
+    "resumir el artículo de Marie Curie en Wikipedia", "resume el artículo sobre Marie Curie en Wikipedia",
+    "resume en Wikipedia a Marie Curie", "hazme un resumen del artículo de Valencia en Wikipedia",
+    "resume el texto que te pego ahora", "quiero que resumas esta página web",
+    "resúmeme el artículo", "resume"]
+  en = ["summarize https://example.org/news", "summarise this page: https://example.org/news",
+    "summarize the web page https://example.org/article", "can you summarize https://example.org/report",
+    "give me a summary of https://example.org/article", "i want a summary of this page https://example.org/news",
+    "summarize this text: the committee met on Tuesday and approved a budget of 40 million for 2027",
+    "summarise this article: the city approved a housing plan in 2026 with 1200 new homes",
+    "give me a summary of this text: the river rose two metres overnight and cut three roads",
+    "summarize this: the company announced profits of 8 million and will hire 50 people in Valencia",
+    "summarize the Wikipedia article on Marie Curie", "summarise the article about Marie Curie on Wikipedia",
+    "summarize Marie Curie on Wikipedia", "give me a summary of the Valencia article on Wikipedia",
+    "summarize the text i am pasting now", "i want you to summarize this web page",
+    "summarize the article", "summarize"]
+
+  [[intent.slot]]
+  name = "source"
+  type = "term"
+  required = true
+  guess = { after = ["resume", "resumeme", "resumir", "resumen de", "summarize", "summarise", "summary of"] }
+
+  [[intent.slot]]
+  name = "kind"
+  type = "term"
+  internal = true
+
+  # A Wikipedia article named as such: the subject is what to look up.
+  [[intent.pattern]]
+  lang = "es"
+  regex = '^[¿¡\s]*(?:por\s+favor,?\s+)?(?:puedes\s+|podrias\s+|quiero\s+que\s+)?(?:resume|resumeme|resumir|hazme\s+un\s+resumen\s+de|haz\s+un\s+resumen\s+de|dame\s+un\s+resumen\s+de|quiero\s+un\s+resumen\s+de)\s+el\s+articulo\s+(?:de|sobre)\s+(?<source>.+?)(?:\s+en\s+wikipedia)?[\s?.!]*$'
+  slots = { kind = "wikipedia" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '^[¿¡\s]*(?:por\s+favor,?\s+)?(?:puedes\s+|podrias\s+|quiero\s+que\s+)?(?:resume|resumeme|resumir|hazme\s+un\s+resumen\s+de|haz\s+un\s+resumen\s+de|dame\s+un\s+resumen\s+de|quiero\s+un\s+resumen\s+de)\s+en\s+wikipedia\s+(?:a\s+|el\s+articulo\s+(?:de|sobre)\s+)?(?<source>.+?)[\s?.!]*$'
+  slots = { kind = "wikipedia" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '^[¿¡\s]*(?:por\s+favor,?\s+)?(?:puedes\s+|podrias\s+|quiero\s+que\s+)?(?:resume|resumeme|resumir|hazme\s+un\s+resumen\s+de|haz\s+un\s+resumen\s+de|dame\s+un\s+resumen\s+de|quiero\s+un\s+resumen\s+de)\s+(?<source>.+?)\s+en\s+wikipedia[\s?.!]*$'
+  slots = { kind = "wikipedia" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '^(?:please\s+)?(?:can\s+you\s+|could\s+you\s+|i\s+want\s+you\s+to\s+)?(?:summarize|summarise|give\s+me\s+a\s+summary\s+of|make\s+a\s+summary\s+of|i\s+want\s+a\s+summary\s+of)\s+the\s+(?:wikipedia\s+)?article\s+(?:on|about)\s+(?<source>.+?)(?:\s+on\s+wikipedia)?[\s?.!]*$'
+  slots = { kind = "wikipedia" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '^(?:please\s+)?(?:can\s+you\s+|could\s+you\s+|i\s+want\s+you\s+to\s+)?(?:summarize|summarise|give\s+me\s+a\s+summary\s+of|make\s+a\s+summary\s+of|i\s+want\s+a\s+summary\s+of)\s+(?<source>.+?)\s+on\s+wikipedia[\s?.!]*$'
+  slots = { kind = "wikipedia" }
+
+  # A URL, with or without naming it a page.
+  [[intent.pattern]]
+  lang = "es"
+  regex = '^[¿¡\s]*(?:por\s+favor,?\s+)?(?:puedes\s+|podrias\s+|quiero\s+que\s+)?(?:resume|resumeme|resumir|hazme\s+un\s+resumen\s+de|haz\s+un\s+resumen\s+de|dame\s+un\s+resumen\s+de|quiero\s+un\s+resumen\s+de)\s+(?:(?:esto|este\s+texto|este\s+articulo|esta\s+pagina|esta\s+web|la\s+pagina|la\s+web|el\s+articulo)\s*)?[:,-]?\s*(?<source>(?:https?://|www\.)\S+)[\s?.!]*$'
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '^(?:please\s+)?(?:can\s+you\s+|could\s+you\s+|i\s+want\s+you\s+to\s+)?(?:summarize|summarise|give\s+me\s+a\s+summary\s+of|make\s+a\s+summary\s+of|i\s+want\s+a\s+summary\s+of)\s+(?:(?:this|this\s+text|this\s+article|this\s+page|this\s+web\s+page|the\s+page|the\s+article)\s*)?[:,-]?\s*(?<source>(?:https?://|www\.)\S+)[\s?.!]*$'
+
+  # Pasted text after naming it, or after a colon.
+  [[intent.pattern]]
+  lang = "es"
+  regex = '^[¿¡\s]*(?:por\s+favor,?\s+)?(?:puedes\s+|podrias\s+|quiero\s+que\s+)?(?:resume|resumeme|resumir|hazme\s+un\s+resumen\s+de|haz\s+un\s+resumen\s+de|dame\s+un\s+resumen\s+de|quiero\s+un\s+resumen\s+de)\s+(?:esto|este\s+texto|este\s+articulo|esta\s+pagina|esta\s+web|el\s+texto\s+que\s+te\s+pego\s+ahora|esta\s+pagina\s+web)\s*[:,]\s*(?<source>.+)$'
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '^(?:please\s+)?(?:can\s+you\s+|could\s+you\s+|i\s+want\s+you\s+to\s+)?(?:summarize|summarise|give\s+me\s+a\s+summary\s+of|make\s+a\s+summary\s+of|i\s+want\s+a\s+summary\s+of)\s+(?:this|this\s+text|this\s+article|this\s+page|this\s+web\s+page|the\s+text\s+i\s+am\s+pasting\s+now)\s*[:,]\s*(?<source>.+)$'
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '^[¿¡\s]*(?:resume|resumeme|resumir)\s*[:,]\s*(?<source>.+)$'
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '^(?:summarize|summarise)\s*[:,]\s*(?<source>.+)$'
+
+  # Anything else after the verb: pasted text, or a subject alone, which
+  # the handler declines to summarise from memory.
+  [[intent.pattern]]
+  lang = "es"
+  regex = '^[¿¡\s]*(?:por\s+favor,?\s+)?(?:puedes\s+|podrias\s+|quiero\s+que\s+)?(?:resume|resumeme|resumir|hazme\s+un\s+resumen\s+de|haz\s+un\s+resumen\s+de|dame\s+un\s+resumen\s+de|quiero\s+un\s+resumen\s+de)\s+(?<source>.+)$'
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '^(?:please\s+)?(?:can\s+you\s+|could\s+you\s+|i\s+want\s+you\s+to\s+)?(?:summarize|summarise|give\s+me\s+a\s+summary\s+of|make\s+a\s+summary\s+of|i\s+want\s+a\s+summary\s+of)\s+(?<source>.+)$'
+
+  # Nothing to summarise yet: asked, and the answer is taken whole.
+  [[intent.pattern]]
+  lang = "es"
+  regex = '^[¿¡\s]*(?:resume|resumeme|resumir|hazme\s+un\s+resumen|quiero\s+un\s+resumen|resume\s+esto|resumeme\s+el\s+articulo|quiero\s+que\s+resumas\s+esta\s+pagina\s+web|resume\s+el\s+texto\s+que\s+te\s+pego\s+ahora)[\s?.!]*$'
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '^(?:summarize|summarise|give\s+me\s+a\s+summary|i\s+want\s+a\s+summary|summarize\s+this|summarize\s+the\s+article|i\s+want\s+you\s+to\s+summarize\s+this\s+web\s+page|summarize\s+the\s+text\s+i\s+am\s+pasting\s+now)[\s?.!]*$'
+
+[reply.summary]
+es = ["{text}"]
+en = ["{text}"]
+
+[reply.summary_url]
+es = ["{text}\nFuente: {url}"]
+en = ["{text}\nSource: {url}"]
+
+[reply.ask_source]
+es = ["Pégame el texto o dame la dirección de la página y te lo resumo."]
+en = ["Paste the text or give me the page's address and I'll summarise it."]
+
+[reply.too_short]
+es = ["Eso es demasiado corto para resumirlo. Pégame el texto entero o dame una dirección web."]
+en = ["That is too short to summarise. Paste the whole text or give me a web address."]
+
+[reply.too_long]
+es = ["Eso es demasiado texto para resumirlo de una vez. Pégamelo por partes."]
+en = ["That is too much text to summarise at once. Paste it in parts."]
+
+[reply.no_network]
+es = ["No tengo acceso a la red, así que no puedo leer esa página. Pégame el texto y te lo resumo sin red."]
+en = ["I have no network access, so I can't read that page. Paste the text and I'll summarise it offline."]
+
+[reply.failed]
+es = ["No he podido leer esa página ahora mismo. Prueba dentro de un rato."]
+en = ["I couldn't read that page just now. Try again in a while."]
+
+[reply.not_found]
+es = ["Esa página no existe o ya no está en esa dirección."]
+en = ["That page does not exist or is no longer at that address."]
+
+[reply.no_content]
+es = ["En esa página no encuentro texto que resumir: puede que se monte con JavaScript o que sea solo un menú."]
+en = ["I can't find any text to summarise on that page: it may be built with JavaScript, or be only a menu."]
+
+[reply.blocked_url]
+es = ["Esa dirección apunta a una red local o privada, y no la leo. Dame una página pública."]
+en = ["That address points at a local or private network, and I won't read it. Give me a public page."]
+
+[reply.wiki_not_found]
+es = ["No encuentro «{subject}» en Wikipedia."]
+en = ["I can't find \"{subject}\" on Wikipedia."]
+
+[reply.wiki_ambiguous]
+es = ["«{subject}» puede ser varias cosas en Wikipedia. Dímelo con más detalle."]
+en = ["\"{subject}\" can be several things on Wikipedia. Tell me more precisely."]

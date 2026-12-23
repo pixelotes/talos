@@ -157,7 +157,8 @@ Given: hint = none
 [es] U: ¿qué es una guitara?
      T: ¿Te refieres a «guitarra»?                → asks · define.word · word
 [es] U: no
-     T: Entonces no conozco la palabra «guitara». → unhandled · define.word · word=guitara
+     T: Entonces no conozco la palabra «guitara».
+                                                  → unhandled · define.word · word=guitara
 
 # No word and no topic.
 [es] U: ¿qué significa?
