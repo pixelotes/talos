@@ -507,6 +507,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "talos-luhn"
+version = "0.9.1"
+
+[[package]]
 name = "talos-pack"
 version = "0.9.1"
 dependencies = [
@@ -523,6 +527,7 @@ version = "0.9.1"
 dependencies = [
  "serde_json",
  "talos-core",
+ "talos-luhn",
 ]
 
 [[package]]
