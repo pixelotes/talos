@@ -41,7 +41,7 @@ pub mod user;
 mod value;
 
 pub use civil::{Date, Weekday};
-pub use engine::{Config, Engine};
+pub use engine::{Config, Engine, SkillPriority};
 pub use error::Error;
 #[cfg(feature = "knowledge")]
 pub use knowledge::{Knowledge, UserDb};

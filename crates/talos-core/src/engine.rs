@@ -100,6 +100,21 @@ pub struct Engine {
     miss_log: Option<Mutex<PathBuf>>,
     /// Dynamic external tools (e.g. Dédalo MCP tools), off by default.
     external: Option<ExternalRegistry>,
+    /// Which side answers first when both could; the other is the fallback.
+    priority: SkillPriority,
+}
+
+/// Global order between built-in skills and external MCP tools when both
+/// could answer. The losing side is tried automatically when the first
+/// declines, does not match, or fails. Global on purpose: per-category
+/// routing would need Talos to know an MCP server's catalogue in advance.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum SkillPriority {
+    /// Built-in skills first, external tools as fallback (default).
+    #[default]
+    InternalFirst,
+    /// External tools first, built-in skills as fallback.
+    ExternalFirst,
 }
 
 /// How many turns after the one that asked an open question stays open,
@@ -378,6 +393,7 @@ impl Engine {
             network: None,
             miss_log: None,
             external: None,
+            priority: SkillPriority::default(),
         })
     }
 
@@ -394,6 +410,11 @@ impl Engine {
         }
         let model = self.classifiers.intent_model().ok();
         self.external = Some(ExternalRegistry::new(specs, model, caller));
+    }
+
+    /// Sets the global internal/external priority (see [`SkillPriority`]).
+    pub fn set_skill_priority(&mut self, priority: SkillPriority) {
+        self.priority = priority;
     }
 
     /// Enables local JSONL logging of unhandled and doubtful turns to `path`
@@ -952,7 +973,8 @@ impl Engine {
     /// Stages 2–6: pending dialog, rules, classifier, dispatch and render.
     #[expect(
         clippy::too_many_arguments,
-        reason = "the pipeline passes each stage what it reads, explicitly (ADR 0004)"
+        clippy::too_many_lines,
+        reason = "the pipeline passes each stage what it reads, explicitly, and its stages read in order (ADR 0004)"
     )]
     fn route_turn(
         &self,
@@ -972,6 +994,11 @@ impl Engine {
                 previous,
                 released,
             } => {
+                if self.priority == SkillPriority::ExternalFirst
+                    && let Some(ext) = self.try_external(at, confidence, trace)
+                {
+                    return Some(ext);
+                }
                 // 3. Rules.
                 let from_rules = found.is_none();
                 let candidates =
@@ -1012,13 +1039,8 @@ impl Engine {
 
                 // 5. Dispatch and 6. render, candidate by candidate until
                 // one does not decline.
-                let mut handled = None;
-                for candidate in &candidates {
-                    handled = self.dispatch(cx, at, candidate, trace, previous.as_ref());
-                    if handled.is_some() {
-                        break;
-                    }
-                }
+                let mut handled =
+                    self.dispatch_first(cx, at, &candidates, trace, previous.as_ref());
                 if handled.is_none()
                     && !guessed
                     && let Some(open) = released
@@ -1041,15 +1063,12 @@ impl Engine {
                     let declined: Vec<&IntentId> = candidates.iter().map(|c| &c.intent).collect();
                     match self.classify(at.lang, at.message, confidence, trace) {
                         Classified::Candidates(classified) => {
-                            for candidate in
-                                classified.iter().filter(|c| !declined.contains(&&c.intent))
-                            {
-                                handled =
-                                    self.dispatch(cx, at, candidate, trace, previous.as_ref());
-                                if handled.is_some() {
-                                    break;
-                                }
-                            }
+                            let classified: Vec<Candidate> = classified
+                                .into_iter()
+                                .filter(|c| !declined.contains(&&c.intent))
+                                .collect();
+                            handled =
+                                self.dispatch_first(cx, at, &classified, trace, previous.as_ref());
                             handled = Self::unless_failed(handled, trace);
                             handled = Self::unless_tentative(handled, tentative, trace);
                         }
@@ -1068,6 +1087,12 @@ impl Engine {
                             return None;
                         }
                     }
+                }
+                if handled.is_none()
+                    && self.priority == SkillPriority::InternalFirst
+                    && let Some(ext) = self.try_external(at, confidence, trace)
+                {
+                    return Some(ext);
                 }
                 handled
             }
@@ -1133,8 +1158,8 @@ impl Engine {
                 fallback: None,
             }),
             Err(err) => {
-                trace.note("external", || format!("call failed: {err}"));
-                Some(Handled::fallback(at.lang, Reason::FAILED, Some(intent)))
+                trace.note("external", || format!("call failed: {err}; falling back"));
+                None
             }
         }
     }
@@ -1854,6 +1879,20 @@ impl Engine {
             source: Source::Command,
             ..best
         })
+    }
+
+    /// Stages 5 and 6, candidate by candidate until one does not decline.
+    fn dispatch_first(
+        &self,
+        cx: &mut Context<'_>,
+        at: At<'_>,
+        candidates: &[Candidate],
+        trace: &mut Tracer,
+        previous: Option<&Open>,
+    ) -> Option<Handled> {
+        candidates
+            .iter()
+            .find_map(|candidate| self.dispatch(cx, at, candidate, trace, previous))
     }
 
     /// Stages 5 and 6 for one candidate; `None` when its skill declines.

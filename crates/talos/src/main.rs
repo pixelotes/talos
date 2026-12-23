@@ -12,7 +12,7 @@ use talos::VERSION;
 use talos::clock::now;
 use talos::wire::outcome_json;
 use talos_core::check::Severity;
-use talos_core::{Config, ConvId, Engine, Lang, Outcome, Status, Timestamp, Turn};
+use talos_core::{Config, ConvId, Engine, Lang, Outcome, SkillPriority, Status, Timestamp, Turn};
 
 mod eval;
 
@@ -38,6 +38,9 @@ options: --lang es|en   the caller's language hint
          --mcp URL      connect to a stateless MCP HTTP server (e.g. Dédalo `/mcp`,
                         or TALOS_MCP_URL) and match its tools by TF-IDF prototypes
          --mcp-token T  bearer token for `--mcp` (or TALOS_MCP_TOKEN)
+         --priority internal|external
+                        which side answers first when both could, with automatic
+                        fallback to the other (or TALOS_PRIORITY; default internal)
          --json         print the full outcome object (ask, explain) or the report (eval)
          --dir PATH     the batteries' directory (eval; default `evals`)
          --bind ADDR    the address to listen on (serve; default 127.0.0.1)
@@ -70,6 +73,8 @@ struct Options {
     mcp_url: Option<String>,
     /// Optional bearer token for `--mcp` (`--mcp-token`).
     mcp_token: Option<String>,
+    /// Global internal/external priority (`--priority`).
+    priority: SkillPriority,
 }
 
 /// What the command line asked for.
@@ -178,6 +183,17 @@ fn parse_args(args: &[String]) -> Result<Command, String> {
             }
             "--mcp-token" => {
                 options.mcp_token = Some(value("an MCP bearer token")?.to_owned());
+            }
+            "--priority" => {
+                options.priority = match value("internal or external")? {
+                    "internal" => SkillPriority::InternalFirst,
+                    "external" => SkillPriority::ExternalFirst,
+                    other => {
+                        return Err(format!(
+                            "`--priority {other}`: expected internal or external"
+                        ));
+                    }
+                };
             }
             _ => return Err(format!("unknown option `{arg}`")),
         }
@@ -524,6 +540,13 @@ fn attach_runtime(engine: &mut Engine, options: &Options, interactive: bool) {
         }
         engine.use_miss_log(path);
     }
+    let priority = match std::env::var("TALOS_PRIORITY").ok().as_deref() {
+        Some("external") if options.priority == SkillPriority::InternalFirst => {
+            SkillPriority::ExternalFirst
+        }
+        _ => options.priority,
+    };
+    engine.set_skill_priority(priority);
     let mcp_url = options.mcp_url.clone().or_else(|| {
         std::env::var("TALOS_MCP_URL")
             .ok()
@@ -683,6 +706,7 @@ mod tests {
                     miss_log: None,
                     mcp_url: None,
                     mcp_token: None,
+                    priority: SkillPriority::InternalFirst,
                 },
                 "hola".to_owned()
             ))
