@@ -973,7 +973,8 @@ impl Engine {
     /// Stages 2–6: pending dialog, rules, classifier, dispatch and render.
     #[expect(
         clippy::too_many_arguments,
-        reason = "the pipeline passes each stage what it reads, explicitly (ADR 0004)"
+        clippy::too_many_lines,
+        reason = "the pipeline passes each stage what it reads, explicitly, and its stages read in order (ADR 0004)"
     )]
     fn route_turn(
         &self,
@@ -1038,13 +1039,8 @@ impl Engine {
 
                 // 5. Dispatch and 6. render, candidate by candidate until
                 // one does not decline.
-                let mut handled = None;
-                for candidate in &candidates {
-                    handled = self.dispatch(cx, at, candidate, trace, previous.as_ref());
-                    if handled.is_some() {
-                        break;
-                    }
-                }
+                let mut handled =
+                    self.dispatch_first(cx, at, &candidates, trace, previous.as_ref());
                 if handled.is_none()
                     && !guessed
                     && let Some(open) = released
@@ -1067,15 +1063,12 @@ impl Engine {
                     let declined: Vec<&IntentId> = candidates.iter().map(|c| &c.intent).collect();
                     match self.classify(at.lang, at.message, confidence, trace) {
                         Classified::Candidates(classified) => {
-                            for candidate in
-                                classified.iter().filter(|c| !declined.contains(&&c.intent))
-                            {
-                                handled =
-                                    self.dispatch(cx, at, candidate, trace, previous.as_ref());
-                                if handled.is_some() {
-                                    break;
-                                }
-                            }
+                            let classified: Vec<Candidate> = classified
+                                .into_iter()
+                                .filter(|c| !declined.contains(&&c.intent))
+                                .collect();
+                            handled =
+                                self.dispatch_first(cx, at, &classified, trace, previous.as_ref());
                             handled = Self::unless_failed(handled, trace);
                             handled = Self::unless_tentative(handled, tentative, trace);
                         }
@@ -1886,6 +1879,20 @@ impl Engine {
             source: Source::Command,
             ..best
         })
+    }
+
+    /// Stages 5 and 6, candidate by candidate until one does not decline.
+    fn dispatch_first(
+        &self,
+        cx: &mut Context<'_>,
+        at: At<'_>,
+        candidates: &[Candidate],
+        trace: &mut Tracer,
+        previous: Option<&Open>,
+    ) -> Option<Handled> {
+        candidates
+            .iter()
+            .find_map(|candidate| self.dispatch(cx, at, candidate, trace, previous))
     }
 
     /// Stages 5 and 6 for one candidate; `None` when its skill declines.
