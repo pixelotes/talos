@@ -209,6 +209,12 @@ Talos stands on its own ([ADR 0013](adr/0013-external-skills.md), amended).
   summarisers — Luhn, Luhn+ (stop-word filter, length normalisation, lead
   bias, redundancy penalty) and TextRank. Which summariser Talos ships is
   decided by comparing them on Spanish and English articles.
+  **Built (2026-12-23):** the `summarize` skill — pasted text, a page at a
+  URL read down to its main content by text density (a small
+  Readability-style extractor, no new dependency; Dédalo's reader strips
+  markup and extracts by selector, and has no density scorer to port), or
+  a Wikipedia article; sentences chosen by `talos-luhn` (Luhn++). A subject
+  alone is declined: no summary from memory.
 - `games`: chess with conversation-scoped state; hangman or guess-the-number.
 - Reflector coverage pass, driven by the stand-alone battery.
 - **"Did you mean…?" for a doubtful guess** (noted 2026-11-26, to be

@@ -36,7 +36,10 @@ choice links to the decision record that justifies it.
 
 ### Non-goals
 
-- Generating novel prose, summarising arbitrary text, planning.
+- Generating novel prose, planning, and summarising anything whose source
+  was not supplied. An extractive summary of supplied text, a page at a
+  URL or a Wikipedia article is a skill (`summarize`): the source's own
+  sentences, chosen, never rephrased.
 - Personality, emotion or mood modelling; proactive messages.
 - Multi-user accounts and authorisation beyond a single shared token.
   Preferences and taught knowledge are one set per installation.

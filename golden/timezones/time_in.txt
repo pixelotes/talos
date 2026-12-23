@@ -57,7 +57,8 @@
      T: In Mexico City it's 11:42.                → answered · timezones.time_in · place=Mexico City
 
 [en] U: current time in Delhi and Dubai
-     T: In Delhi it's 23:12; in Dubai it's 21:42. → answered · timezones.time_in · place=Delhi|Dubai
+     T: In Delhi it's 23:12; in Dubai it's 21:42.
+                                                  → answered · timezones.time_in · place=Delhi|Dubai
 
 # A follow-up with only a place continues the previous question.
 [es] U: ¿qué hora es en Tokio?

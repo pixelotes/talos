@@ -137,17 +137,20 @@ It does not answer:
 - **Bilingual.** Spanish and English, each written natively.
 - **Standalone.** Every skill is built in. Nothing else has to be running,
   and nothing leaves the machine unless the network is allowed (`--net`),
-  which only `wikipedia` uses. Other tools (weather, search…) can be plugged
-  in at run time as external MCP skills, outside the binary
+  which only `wikipedia` and `summarize` use. Other tools (weather, search…)
+  can be plugged in at run time as external MCP skills, outside the binary
   ([docs/EXTERNAL_SKILLS.md](docs/EXTERNAL_SKILLS.md)).
 - **Honest.** Every answer carries a status — `answered`, `deflected` or
   `unhandled` — so a host can pass the turn on to something else.
 
 ## What it is not
 
-- Not a language model, and not a wrapper around one. It does not write,
-  summarise or translate free text, and it does not hold an open
-  conversation: its small talk keeps a chat going without understanding it.
+- Not a language model, and not a wrapper around one. It does not write or
+  translate free text, and it does not hold an open conversation: its small
+  talk keeps a chat going without understanding it. It does summarise —
+  extractively: the source's own sentences, chosen from text you paste, a
+  page you point it at, or a Wikipedia article, never rephrased and never
+  from memory.
 - Not an alarm clock: no timers or reminders (Talos never speaks first).
 - Not a companion: no mood tracking, no personality engine, no unsolicited
   messages.
@@ -163,7 +166,7 @@ cargo build --release -p talos
 ./target/release/talos ask "qué hora es"   # one question
 ./target/release/talos explain "hola"      # how a message is answered, stage by stage
 ./target/release/talos serve --port 8765   # the server
-./target/release/talos --net chat          # with the network: Wikipedia lookups
+./target/release/talos --net chat          # with the network: Wikipedia and page summaries
 ```
 
 The server speaks the OpenAI chat-completions interface, so an existing chat

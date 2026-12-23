@@ -171,6 +171,9 @@ const ES_WORDS: &[&str] = &[
     "escribe",
     "escríbeme",
     "escribeme",
+    "resúmeme",
+    "resumeme",
+    "resumir",
 ];
 
 /// Function words and greetings that occur in English and not in Spanish.
@@ -221,6 +224,8 @@ const EN_WORDS: &[&str] = &[
     "write",
     "tell",
     "give",
+    "summarize",
+    "summarise",
 ];
 
 /// Characters that only Spanish uses among the two.

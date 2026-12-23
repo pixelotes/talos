@@ -1,0 +1,39 @@
+# summarize.text. Golden files have no network, so a URL and a Wikipedia
+# article say so here; their answers from recorded pages are tested in
+# crates/talos-skills/tests/engine.rs. Pasted text summarises offline.
+# A subject alone is never summarised from memory.
+
+[es] U: resume https://example.org/noticia
+     T: No tengo acceso a la red, así que no puedo leer esa página. Pégame el texto y te lo resumo sin red.
+                                                  → unhandled · summarize.text · source=https://example.org/noticia
+
+[es] U: resume el artículo de Marie Curie en Wikipedia
+     T: No tengo acceso a la red, así que no puedo leer esa página. Pégame el texto y te lo resumo sin red.
+                                                  → unhandled · summarize.text · source=Marie Curie
+
+[es] U: hazme un resumen de la novela que estoy leyendo
+     T: Eso es demasiado corto para resumirlo. Pégame el texto entero o dame una dirección web.
+                                                  → unhandled · summarize.text · source=la novela que estoy leyendo
+
+[es] U: resume https://192.168.1.1/admin
+     T: Esa dirección apunta a una red local o privada, y no la leo. Dame una página pública.
+                                                  → unhandled · summarize.text · source=https://192.168.1.1/admin
+
+[es] U: resume
+     T: Pégame el texto o dame la dirección de la página y te lo resumo.
+                                                  → asks · summarize.text · source
+[es] U: La cosecha de naranjas de Valencia alcanzó 1,2 millones de toneladas en 2026, un 14 por ciento más que el año anterior. Los agricultores de la Ribera atribuyen el aumento a las lluvias de marzo, que llenaron los embalses hasta el 78 por ciento. El precio en origen subió a 0,42 euros por kilo durante diciembre. Las cooperativas de Alzira contrataron a 300 personas más para la recogida. El sector exportó el 60 por ciento de la producción a Alemania y Francia.
+     T: La cosecha de naranjas de Valencia alcanzó 1,2 millones de toneladas en 2026, un 14 por ciento más que el año anterior. Los agricultores de la Ribera atribuyen el aumento a las lluvias de marzo, que llenaron los embalses hasta el 78 por ciento. El sector exportó el 60 por ciento de la producción a Alemania y Francia.
+                                                  → answered · summarize.text · source=La cosecha de naranjas de Valencia alcanzó 1,2 millones de toneladas en 2026, un 14 por ciento más que el año anterior. Los agricultores de la Ribera atribuyen el aumento a las lluvias de marzo, que llenaron los embalses hasta el 78 por ciento. El precio en origen subió a 0,42 euros por kilo durante diciembre. Las cooperativas de Alzira contrataron a 300 personas más para la recogida. El sector exportó el 60 por ciento de la producción a Alemania y Francia.
+
+[en] U: summarize https://example.org/news
+     T: I have no network access, so I can't read that page. Paste the text and I'll summarise it offline.
+                                                  → unhandled · summarize.text · source=https://example.org/news
+
+[en] U: summarise the novel I am reading
+     T: That is too short to summarise. Paste the whole text or give me a web address.
+                                                  → unhandled · summarize.text · source=the novel I am reading
+
+[en] U: summarize this text: The orange harvest in Valencia reached 1.2 million tonnes in 2026, up 14 percent on the previous year. Farmers in la Ribera credit the March rains, which filled reservoirs to 78 percent. Farm-gate prices rose to 0.42 euros per kilo during December. Cooperatives in Alzira hired 300 more people for the picking season. The sector exported 60 percent of production to Germany and France.
+     T: The orange harvest in Valencia reached 1.2 million tonnes in 2026, up 14 percent on the previous year. Farmers in la Ribera credit the March rains, which filled reservoirs to 78 percent. Farm-gate prices rose to 0.42 euros per kilo during December.
+                                                  → answered · summarize.text · source=The orange harvest in Valencia reached 1.2 million tonnes in 2026, up 14 percent on the previous year. Farmers in la Ribera credit the March rains, which filled reservoirs to 78 percent. Farm-gate prices rose to 0.42 euros per kilo during December. Cooperatives in Alzira hired 300 more people for the picking season. The sector exported 60 percent of production to Germany and France

@@ -334,6 +334,25 @@ const BRUTALISMO: &str = r#"{"query":{"pages":[
   {"title":"Arquitectura brutalista","index":1,"extract":"El brutalismo es un estilo arquitectónico.",
    "fullurl":"https://es.wikipedia.org/wiki/Arquitectura_brutalista"}]}}"#;
 
+/// A recorded page for `summarize`: menu, sidebar and footer around an
+/// article, so the density extractor has chrome to leave out.
+const COSECHA: &str = "<html><head><title>La cosecha de 2026</title></head><body>\
+    <header><nav><ul><li><a href='/'>Inicio</a></li>\
+    <li><a href='/noticias'>Noticias</a></li></ul></nav></header>\
+    <div class='sidebar'><h2>Lo más leído</h2><ul>\
+    <li><a href='/a'>El tren llega tarde otra vez a la estación</a></li></ul></div>\
+    <article class='article-content'><h1>La cosecha de 2026</h1>\
+    <p>La cosecha de naranjas de Valencia alcanzó 1,2 millones de toneladas en 2026, \
+    un 14 por ciento más que el año anterior, según la conselleria de Agricultura.</p>\
+    <p>Los agricultores de la Ribera atribuyen el aumento a las lluvias de marzo, \
+    que llenaron los embalses hasta el 78 por ciento de su capacidad total.</p>\
+    <h2>Precios</h2>\
+    <p>El precio en origen subió a 0,42 euros por kilo, y las cooperativas de Alzira \
+    contrataron a 300 personas más para la campaña de recogida de diciembre.</p>\
+    </article>\
+    <footer><p>© 2026 Diario Ejemplo. <a href='/legal'>Aviso legal</a></p></footer>\
+    </body></html>";
+
 fn online() -> Engine {
     let mut e = engine();
     e.use_network(Box::new(Recorded(vec![
@@ -345,6 +364,7 @@ fn online() -> Engine {
         ("en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&generator=search&gsrnamespace=0&gsrlimit=5&gsrsearch=Ada%20Lovelace&", LOVELACE),
         ("gsrsearch=xyzzy&", NOTHING),
         ("gsrsearch=brutalismo&", BRUTALISMO),
+        ("example.org/cosecha", COSECHA),
     ])));
     e
 }
@@ -433,6 +453,99 @@ fn wikipedia_asks_which_when_a_name_is_several_things() {
         e.respond(turn("el planeta")).reply,
         "Mercurio es el planeta más próximo al Sol.\n\
          Fuente: Wikipedia, «Mercurio (planeta)»: https://es.wikipedia.org/wiki/Mercurio_(planeta)"
+    );
+}
+
+#[test]
+fn summarize_reads_a_page_down_to_its_content() {
+    use talos_core::Status;
+
+    let e = online();
+    let outcome = e.respond(turn("resume https://example.org/cosecha"));
+    assert_eq!(outcome.status, Status::Answered);
+    assert_eq!(
+        outcome.intent.as_ref().map(talos_core::IntentId::as_str),
+        Some("summarize.text")
+    );
+    assert!(
+        outcome.reply.contains("1,2 millones de toneladas"),
+        "{}",
+        outcome.reply
+    );
+    assert!(
+        outcome
+            .reply
+            .contains("Fuente: https://example.org/cosecha"),
+        "{}",
+        outcome.reply
+    );
+    for chrome in ["Inicio", "Lo más leído", "Aviso legal"] {
+        assert!(
+            !outcome.reply.contains(chrome),
+            "{chrome} in {}",
+            outcome.reply
+        );
+    }
+    // A Wikipedia address goes through the article lookup, not the HTML.
+    e.end(&ConvId::new("test"));
+    let article = e.respond(turn("resume el artículo de Valencia en Wikipedia"));
+    assert_eq!(article.status, Status::Answered);
+    assert!(
+        article.reply.contains("Valencia es un municipio"),
+        "{}",
+        article.reply
+    );
+    assert!(
+        article.reply.contains("Fuente: Wikipedia"),
+        "{}",
+        article.reply
+    );
+}
+
+#[test]
+fn summarize_pasted_text_offline_and_declines_a_subject_alone() {
+    use talos_core::Status;
+
+    let e = engine();
+    // Asked for the source, the next message is taken whole as the text.
+    let question = e.respond(turn("resume"));
+    assert!(question.pending);
+    let pasted = e.respond(turn(
+        "La cosecha de naranjas de Valencia alcanzó 1,2 millones de toneladas en 2026, \
+         un 14 por ciento más que el año anterior. Los agricultores de la Ribera \
+         atribuyen el aumento a las lluvias de marzo, que llenaron los embalses hasta \
+         el 78 por ciento. El precio en origen subió a 0,42 euros por kilo durante \
+         diciembre. Las cooperativas de Alzira contrataron a 300 personas más para la \
+         recogida. El sector exportó el 60 por ciento de la producción a Alemania.",
+    ));
+    assert_eq!(pasted.status, Status::Answered);
+    assert!(pasted.reply.contains("1,2 millones"), "{}", pasted.reply);
+    // A subject alone is not summarised from memory.
+    e.end(&ConvId::new("test"));
+    let subject = e.respond(turn("hazme un resumen de la novela que estoy leyendo"));
+    assert_eq!(subject.status, Status::Unhandled);
+    assert!(
+        subject.reply.contains("demasiado corto"),
+        "{}",
+        subject.reply
+    );
+    // Without the network a URL fails plainly; nothing is invented.
+    e.end(&ConvId::new("test"));
+    let offline = e.respond(turn("resume https://example.org/cosecha"));
+    assert_eq!(offline.status, Status::Unhandled);
+    assert!(
+        offline.reply.contains("No tengo acceso a la red"),
+        "{}",
+        offline.reply
+    );
+    // A private address is refused before any fetch.
+    e.end(&ConvId::new("test"));
+    let private = e.respond(turn("resume https://192.168.1.1/admin"));
+    assert_eq!(private.status, Status::Unhandled);
+    assert!(
+        private.reply.contains("red local o privada"),
+        "{}",
+        private.reply
     );
 }
 

@@ -34,7 +34,7 @@ recall = ["Antes hablabas de {topic}.", "Volviendo a {topic}: ¿qué más?", "¿
 [guards]
 noise = ["No te he entendido."]
 other-language = ["Solo hablo español e inglés."]
-long-text = ["Eso es demasiado texto para mí: no analizo ni resumo textos."]
+long-text = ["Eso es mucho texto para leerlo así. Si quieres un resumen, dime «resume» y pégamelo, o dame la dirección de la página."]
 
 # ---------------------------------------------------------------------------
 # S29. Malestar grave: la comprobación de seguridad (etapa 1b). Respuesta

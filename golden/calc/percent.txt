@@ -152,7 +152,7 @@ Given: hint = en
 Given: hint = none
 
 [es] U: añade el iva a 100
-     T: ¿Qué porcentaje de IVA?                    → asks · calc.percent · percent
+     T: ¿Qué porcentaje de IVA?                   → asks · calc.percent · percent
 [es] U: 21
      T: 100 más un 21 % de IVA es 121.            → answered · calc.percent · amount=100 percent=+21
      (no rate is assumed: it is asked)

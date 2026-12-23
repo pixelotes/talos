@@ -24,5 +24,6 @@ talos-core.workspace = true
 # Reads what Wikipedia's API answers (`wikipedia`); the binary links it
 # already for the outcome's wire form.
 serde_json.workspace = true
-# Summarises the whole Wikipedia article by section (`wikipedia`).
+# Extractive summaries (Luhn++): the whole Wikipedia article by section
+# (`wikipedia`), and pasted text or a page (`summarize`).
 talos-luhn.workspace = true

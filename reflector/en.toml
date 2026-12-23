@@ -31,7 +31,7 @@ recall = ["Earlier you mentioned {topic}.", "Back to {topic}: anything else?", "
 [guards]
 noise = ["I didn't understand that."]
 other-language = ["I only speak Spanish and English."]
-long-text = ["That's more text than I can deal with; I don't analyse or summarise text."]
+long-text = ["That is a lot of text to read as it stands. If you want a summary, say \"summarize\" and paste it, or give me the page's address."]
 
 # ---------------------------------------------------------------------------
 # S29. Distress: the safety check (stage 1b). One fixed reply; the numbers
