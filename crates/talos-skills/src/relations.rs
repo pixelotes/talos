@@ -85,6 +85,10 @@ impl Skill for Relations {
             let Some(k) = cx.knowledge() else {
                 return no_dictionary(call);
             };
+            // An entities pack alone holds names, not words.
+            if !k.has_vocabulary() {
+                return no_dictionary(call);
+            }
             let result = match call.intent.as_str() {
                 "relations.is_a" => imp::is_a(cx, k, call),
                 "relations.kinds" => imp::list(cx, k, call, imp::Ask::Kinds),

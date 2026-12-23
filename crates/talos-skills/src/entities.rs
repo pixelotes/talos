@@ -337,6 +337,22 @@ const POINTERS: &[&str] = &[
 ];
 
 #[cfg(feature = "knowledge")]
+/// The tail of an age question with no name in it, captured as the
+/// subject by the pattern that expects one («¿cuántos años tenía al
+/// morir?», "how old was she when she died?" without the pronoun).
+fn is_age_tail(subject: &str) -> bool {
+    matches!(
+        talos_core::knowledge::key(subject).as_str(),
+        "al morir"
+            | "cuando murio"
+            | "cuando fallecio"
+            | "when he died"
+            | "when she died"
+            | "when they died"
+    )
+}
+
+#[cfg(feature = "knowledge")]
 /// The named slot, unless it only points back («he», «ella»).
 fn named<'a>(slots: &'a talos_core::Slots, slot: &str) -> Option<&'a str> {
     crate::dict::text(slots, slot)
@@ -561,12 +577,26 @@ fn fact(cx: &mut Context<'_>, call: &Call<'_>) -> SkillResult {
             .filter(|p| p.intent == call.intent.as_str())
             .collect(),
     };
-    let Some(subject) = named(call.slots, "subject").map(crate::dict::unquote) else {
+    // «¿cuántos años tenía al morir?»: the age pattern with a subject
+    // captures the tail itself («al morir») when no name is given. That
+    // is a follow-up, not a name.
+    let subject = named(call.slots, "subject")
+        .map(crate::dict::unquote)
+        .filter(|s| !is_age_tail(s));
+    let Some(subject) = subject else {
         // «¿y cuántos habitantes tiene?»: a thing of the last answer, if
         // recent; else asked, as before.
         if !cx.guessed() {
             let property = call.slots.get("property");
-            let has = |k: &imp::Knowledge, thing: &imp::ConceptId| imp::has_any(k, thing, &wanted);
+            // «¿de qué año es?»: a work's year, not a person's age.
+            let year = text(call.slots, "year").is_some();
+            let has = |k: &imp::Knowledge, thing: &imp::ConceptId| {
+                if year {
+                    imp::has_published(k, thing)
+                } else {
+                    imp::has_any(k, thing, &wanted)
+                }
+            };
             match imp::follow(cx, call.lang, "subject", property, has) {
                 Ok(imp::Followed::Thing(thing)) => {
                     return imp::answer_fact_of(cx, call.lang, &thing, &wanted).unwrap_or_else(
@@ -1040,6 +1070,12 @@ mod imp {
     }
 
     /// Whether a thing has any of the properties asked.
+    /// Whether a thing is a work with a year («¿de qué año es?» after a
+    /// director: the film, not the person, though both have an age).
+    pub(super) fn has_published(k: &Knowledge, thing: &ConceptId) -> Result<bool, Error> {
+        Ok(!k.entity_literals(thing, "published")?.is_empty())
+    }
+
     pub(super) fn has_any(
         k: &Knowledge,
         thing: &ConceptId,

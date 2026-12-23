@@ -387,7 +387,12 @@ más grande que B?», «¿cuál está más alto, A o B?», «¿cuál es más lar
 A o el B?», «¿quién nació antes, A o B?», «¿quién es mayor / más joven, A o
 B?»; "which has more people, A or B?", "is A bigger than B?", "which is
 higher, A or B?", "which is longer, the A or the B?", "who was born first,
-A or B?", "who is older / younger, A or B?".
+A or B?", "who is older / younger, A or B?". The kind may be named
+(«¿qué país es más grande, A o B?», "which country is bigger, A or B?"),
+the names may come first («A o B, ¿cuál tiene más habitantes?", "A or B,
+which has more people?"), and the superlative between two is read as the
+comparison («¿cuál es el río más largo, el A o el B?", "which is the
+longest river, the A or the B?").
 
 **Slots** — `a`, `b` (`term`, required); `property` (internal:
 `population`, `area`, `elevation`, `length`, `born_on`); `order` (internal:
@@ -638,6 +643,11 @@ greeting) keeps what the last one named.
 
 **Recognises** — without a subject, in the forms each intent's rules give:
 
+- The year of a work: «¿de qué año es?», «¿en qué año salió?", "what year
+  is it from?", "when did it come out?" — about the work named, not its
+  director, though both have an age. By name too («¿de qué año es
+  Casablanca?"). «¿Cuántos años tenía al morir?» is the age at death of
+  the person named: «al morir» is the question's tail, never its subject.
 - «¿y …?» and possessives: «¿y cuántos habitantes tiene?», «¿cuál es su
   capital?», «¿y su superficie?», «¿sus habitantes?», «¿y su moneda?»;
   "and its population?", "what about its capital?", "how many people live

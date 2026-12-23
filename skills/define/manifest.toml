@@ -329,6 +329,10 @@ en = ["Source: {name}."]
 es = ["No tengo «{word}» en el diccionario; esto dice Wikipedia."]
 en = ["I don't have \"{word}\" in the dictionary; this is what Wikipedia says."]
 
+[reply.p_record]
+es = ["«{word}» no es una palabra de mi diccionario; esto es lo que sé de ese nombre."]
+en = ["\"{word}\" is not a word in my dictionary; this is what I know of that name."]
+
 [reply.p_quoted]
 es = ["«{word}»"]
 en = ["\"{word}\""]
