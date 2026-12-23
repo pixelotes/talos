@@ -333,7 +333,7 @@ Given: hint = en
 Given: hint = none
 
 [es] U: calcula
-     T: ¿Qué quieres calcular?                     → asks · calc.arithmetic · expression
+     T: ¿Qué quieres calcular?                    → asks · calc.arithmetic · expression
 [es] U: 12 por 12
      T: 12 × 12 = 144.                            → answered · calc.arithmetic · expression=12*12
      (nothing to calculate: asked, and the next message answers)

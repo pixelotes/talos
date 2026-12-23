@@ -7,7 +7,8 @@
 # punctuation), which is how lists show it.
 
 [es] U: cuando diga «tira», quiero decir «tira un dado»
-     T: Vale: cuando digas «tira», tiraré un dado. → answered · teach.phrase · meaning=random.dice phrase=tira
+     T: Vale: cuando digas «tira», tiraré un dado.
+                                                  → answered · teach.phrase · meaning=random.dice phrase=tira
 Given: draw = 4
 [es] U: tira
      T: Ha salido un 4.                           → answered · random.dice · count=1 sides=6

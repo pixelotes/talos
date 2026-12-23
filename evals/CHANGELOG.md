@@ -1,5 +1,15 @@
 # Evals changelog
 
+## `summarize` built (2026-12-23)
+
+An extractive summary of a supplied source (pasted text, a URL, a
+Wikipedia article) is now the `summarize` skill, so the four reject rows
+that asked for a summary (`es-r003`, `es-r014`, `en-r003`, `en-r014`) no
+longer test a rejection: their phrases were replaced, ids and kind kept,
+with generative requests that stay generative (an invented synopsis, a
+rewrite in Talos's own words). The intent is not in the catalogue yet, as
+`wikipedia.about` is not; when it is added, its battery rows come with it.
+
 ## Alignment with the final specification
 
 The batteries predate the specification; labels and metadata were aligned

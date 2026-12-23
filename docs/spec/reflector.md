@@ -1080,8 +1080,9 @@ Given: an empty store; no network skills.
 ### 4.2 Requests for generated text
 
 **What** — anything that asks Talos to produce text of its own
-(conversation.md 4.3): poems, stories, summaries, e-mails, plans, jokes made
-up on the spot, code, free translation, letters, essays, "dime algo bonito",
+(conversation.md 4.3): poems, stories, e-mails, plans, jokes made
+up on the spot, code, free translation, letters, essays, a summary with no
+source supplied, "dime algo bonito",
 "say something funny".
 **Reply** — "No sé escribir textos nuevos." / "I can't write new text." (or
 the specific thing).
@@ -1180,8 +1181,10 @@ guessed.
 make it look pasted (a document, an e-mail, code). The reflector does not
 look inside it: echoing a fragment of a pasted text would look like reading
 it.
-**Reply** — "Eso es demasiado texto para mí: no analizo ni resumo textos." /
-"That's more text than I can deal with; I don't analyse or summarise text."
+**Reply** — "Eso es mucho texto para leerlo así. Si quieres un resumen,
+dime «resume» y pégamelo, o dame la dirección de la página." / "That is a
+lot of text to read as it stands. If you want a summary, say \"summarize\"
+and paste it, or give me the page's address."
 **Reason** — `long-text`.
 
 ### 4.7 The bare catch-all

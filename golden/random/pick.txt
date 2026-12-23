@@ -73,7 +73,7 @@ Given: draw = option 1
 
 Given: hint = none
 [es] U: elige uno
-     T: ¿Entre qué opciones?                       → asks · random.pick · options
+     T: ¿Entre qué opciones?                      → asks · random.pick · options
 Given: draw = option 3
 [es] U: pizza, sushi o tacos
      T: Elijo tacos.                              → answered · random.pick · options=pizza|sushi|tacos

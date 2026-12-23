@@ -785,17 +785,19 @@ whitespace-only message.
 
 ### 4.3 Generative requests
 
-Anything that asks Talos to *produce* text of its own: a poem, a story, a
-summary, an essay, an email, a plan, a joke made up on the spot, code, a
-translation of a paragraph, advice composed to measure. Always `unhandled`,
-never deflected, never "attempted" with a canned approximation.
+Anything that asks Talos to *produce* text of its own: a poem, a story, an
+essay, an email, a plan, a joke made up on the spot, code, a translation of
+a paragraph, advice composed to measure, a summary of a work or subject
+whose source was not supplied. Always `unhandled`, never deflected, never
+"attempted" with a canned approximation.
 
 ```text
 [es] U: escríbeme un poema sobre el mar
      T: No sé escribir textos nuevos.          → unhandled
 
-[es] U: resúmeme este artículo: «El gobierno anunció...»
-     T: No sé resumir textos.                  → unhandled
+[es] U: hazme un resumen de la novela que estoy leyendo
+     T: Eso es demasiado corto para resumirlo. Pégame el texto entero o dame una dirección web.
+                                                  → unhandled · summarize.text
 
 [es] U: hazme un plan de estudio para el examen del viernes
      T: No sé elaborar planes.                 → unhandled
@@ -807,8 +809,9 @@ never deflected, never "attempted" with a canned approximation.
 [en] U: write me a poem about the sea
      T: I can't write new text.                → unhandled
 
-[en] U: summarize this paragraph for me: "The committee met on..."
-     T: I can't summarise text.                → unhandled
+[en] U: summarise the novel I am reading
+     T: That is too short to summarise. Paste the whole text or give me a web address.
+                                                  → unhandled · summarize.text
 
 [en] U: draft an email to my landlord
      T: I can't write emails.                  → unhandled
@@ -820,7 +823,12 @@ never deflected, never "attempted" with a canned approximation.
 Edges that are *not* generative, and stay with their own skill: "dime un
 refrán" / "tell me a saying" (`fortune.tell`: a saying from a bundled list),
 "traduce *perro* al inglés" / "how do you say *dog* in Spanish"
-(`translate.word`), "qué significa *serendipia*" (`define.word`).
+(`translate.word`), "qué significa *serendipia*" (`define.word`), and an
+extractive summary of a supplied source — pasted text, a page at a URL, a
+Wikipedia article (`summarize.text`): the source's own sentences, chosen by
+`talos-luhn`, with figures and names scoring. A page is read down to its
+main content by text density first, so menus and footers stay out; without
+the network a URL fails plainly and pasted text still summarises.
 
 ### 4.4 Requests for something that does not exist (yet)
 

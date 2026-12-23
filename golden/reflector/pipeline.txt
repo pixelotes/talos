@@ -44,5 +44,5 @@ Given: hint = none
 
 # Long or pasted text is not looked into.
 [es] U: el ayuntamiento informa de que a partir del próximo lunes quedarán cortadas al tráfico las calles del centro histórico entre las ocho de la mañana y las diez de la noche con motivo de las obras de renovación del alcantarillado y la pavimentación de las aceras que se prolongarán durante aproximadamente tres meses según el calendario previsto por los técnicos municipales
-     T: Eso es demasiado texto para mí: no analizo ni resumo textos.
+     T: Eso es mucho texto para leerlo así. Si quieres un resumen, dime «resume» y pégamelo, o dame la dirección de la página.
                                                   → unhandled · long-text

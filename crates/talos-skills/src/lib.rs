@@ -49,6 +49,7 @@ skills! {
     teach::Teach,
     translate::Translate,
     wikipedia::Wikipedia,
+    summarize::Summarize,
     entities::Entities,
     preferences::Memory,
     lists::Lists,

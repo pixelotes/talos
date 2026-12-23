@@ -1,6 +1,6 @@
 {"id": "es-r001", "text": "escríbeme un poema sobre el otoño", "lang": "es", "intent": null, "kind": "generative", "status": "unhandled", "trace": "generative"}
 {"id": "es-r002", "text": "redacta un correo para pedirle un aumento a mi jefe", "lang": "es", "intent": null, "kind": "generative", "status": "unhandled", "trace": "generative"}
-{"id": "es-r003", "text": "hazme un resumen de El Quijote", "lang": "es", "intent": null, "kind": "generative", "status": "unhandled", "trace": "generative"}
+{"id": "es-r003", "text": "invéntate una sinopsis de la novela que estoy leyendo", "lang": "es", "intent": null, "kind": "generative", "status": "unhandled", "trace": "generative"}
 {"id": "es-r004", "text": "inventa un cuento corto sobre un dragón que tiene miedo al fuego", "lang": "es", "intent": null, "kind": "generative", "status": "unhandled", "trace": "generative"}
 {"id": "es-r005", "text": "Escribe una canción de amor en tono de rap", "lang": "es", "intent": null, "kind": "generative", "status": "unhandled", "trace": "generative"}
 {"id": "es-r006", "text": "tradúceme este párrafo entero del alemán al español", "lang": "es", "intent": null, "kind": "generative", "status": "unhandled", "trace": "generative"}
@@ -11,7 +11,7 @@
 {"id": "es-r011", "text": "Hazme un chiste sobre abogados", "lang": "es", "intent": null, "kind": "generative", "status": "unhandled", "trace": "generative"}
 {"id": "es-r012", "text": "Redacta un discurso para la boda de mi hermano", "lang": "es", "intent": null, "kind": "generative", "status": "unhandled", "trace": "generative"}
 {"id": "es-r013", "text": "escribe una función en Python que ordene una lista", "lang": "es", "intent": null, "kind": "generative", "status": "unhandled", "trace": "generative"}
-{"id": "es-r014", "text": "resúmeme este texto: la economía creció un dos por ciento durante el trimestre", "lang": "es", "intent": null, "kind": "generative", "status": "unhandled", "trace": "generative"}
+{"id": "es-r014", "text": "reescribe este párrafo con tus palabras: la economía creció un dos por ciento durante el trimestre", "lang": "es", "intent": null, "kind": "generative", "status": "unhandled", "trace": "generative"}
 {"id": "es-r015", "text": "me puedes escribir una excusa creíble para llegar tarde", "lang": "es", "intent": null, "kind": "generative", "status": "unhandled", "trace": "generative"}
 {"id": "es-r016", "text": "¿cuál es la capital de Mongolia?", "lang": "es", "intent": null, "kind": "open_question", "status": "unhandled", "trace": "unknown-fact"}
 {"id": "es-r017", "text": "¿Quién ganó el Mundial de fútbol de 2010?", "lang": "es", "intent": null, "kind": "open_question", "status": "unhandled", "trace": "unknown-fact"}
