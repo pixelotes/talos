@@ -1,0 +1,23 @@
+# define/translate/relations with no vocabulary pack installed (only
+# the entities pack of the fixture): "no dictionary", not "I don't know
+# the word" for a common word; and a name the entities pack holds
+# answers with its record.
+
+Given: pack = knowledge/test-entities.toml
+
+[es] U: ¿qué significa casa?
+     T: No tengo ningún diccionario instalado, así que no puedo decirte qué significa.
+                                                  → unhandled · define.word · word=casa
+[es] U: sinónimos de rápido
+     T: No tengo diccionario instalado, así que no puedo responder a eso.
+                                                  → unhandled · relations.synonyms · word=rápido
+[es] U: ¿cómo se dice casa en inglés?
+     T: No tengo ningún diccionario instalado, así que no puedo traducirlo.
+                                                  → unhandled · translate.word · target=en term=casa
+[es] U: ¿qué es el oro?
+     T: «oro» no es una palabra de mi diccionario; esto es lo que sé de ese nombre.
+        Oro. Elemento químico: símbolo Au, número atómico 79.
+                                                  → answered · define.word · word=oro · fallback entities
+[en] U: what does house mean?
+     T: I don't have a dictionary installed, so I can't tell you what it means.
+                                                  → unhandled · define.word · word=house

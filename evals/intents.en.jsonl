@@ -591,3 +591,7 @@
 {"id": "en-0595", "text": "tell me the shortest river in France", "lang": "en", "intent": "entities.rank", "slots": {"kind": "river", "place": "France", "property": "length", "order": "least"}}
 {"id": "en-0596", "text": "what is the second largest country in the world?", "lang": "en", "intent": "entities.rank", "slots": {"kind": "country", "property": "area", "order": "most", "nth": "second"}}
 {"id": "en-0597", "text": "which is the third longest river in Europe?", "lang": "en", "intent": "entities.rank", "slots": {"kind": "river", "place": "Europe", "property": "length", "order": "most", "nth": "third"}}
+{"id": "en-0598", "text": "which country is larger, Italy or Germany?", "lang": "en", "intent": "entities.compare", "slots": {"a": "Italy", "b": "Germany", "property": "area"}}
+{"id": "en-0599", "text": "Italy or Germany, which has more people?", "lang": "en", "intent": "entities.compare", "slots": {"a": "Italy", "b": "Germany", "property": "population"}}
+{"id": "en-0600", "text": "which is the longest river, the Danube or the Rhine?", "lang": "en", "intent": "entities.compare", "slots": {"a": "the Danube", "b": "the Rhine", "property": "length"}}
+{"id": "en-0601", "text": "what year is Casablanca from?", "lang": "en", "intent": "entities.life", "slots": {"subject": "Casablanca", "property": "age"}}

@@ -51,3 +51,20 @@ Given: pack = knowledge/test-entities.toml
 [en] U: who is older, Frida Kahlo or Lyon?
      T: I don't have that for Lyon, so I can't compare them (Frida Kahlo: born on 6 July 1907).
                                                   → unhandled · entities.compare · a=Frida Kahlo b=Lyon
+
+# The kind named, the names first, and the superlative between two.
+[es] U: ¿qué país es más grande, Francia o Australia?
+     T: Australia es más grande que Francia: 7.688.287 km² frente a 643.801 km².
+                                                  → answered · entities.compare · a=Francia b=Australia
+[es] U: Francia o Australia, ¿cuál es más grande?
+     T: Australia es más grande que Francia: 7.688.287 km² frente a 643.801 km².
+                                                  → answered · entities.compare · a=Francia b=Australia
+[es] U: ¿cuál es el río más largo, el Nilo o el Amazonas?
+     T: El Nilo es más largo que el Amazonas: 6650 km frente a 6400 km.
+                                                  → answered · entities.compare · a=el Nilo b=el Amazonas
+[en] U: which country is bigger, France or Australia?
+     T: Australia is bigger than France: 7,688,287 km² against 643,801 km².
+                                                  → answered · entities.compare · a=France b=Australia
+[en] U: France or Australia, which has more people?
+     T: France has more inhabitants than Australia: 68,373,433 against 27,614,411, according to Wikidata (2026).
+                                                  → answered · entities.compare · a=France b=Australia

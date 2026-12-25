@@ -1,5 +1,14 @@
 # Evals changelog
 
+## Failing use cases found in use (2026-12-23)
+
+Rows added for forms that failed in conversation and now work: a
+comparison naming the kind, the names first, or the superlative between
+two; the year of a work by name; and, in conversations, the age at death
+with no name and the year of a work following up. 4 intent rows and 2
+conversations per language. Phrases written for the batteries, not taken
+from the manifests (independence rule).
+
 ## `summarize` built (2026-12-23)
 
 An extractive summary of a supplied source (pasted text, a URL, a

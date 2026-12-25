@@ -65,6 +65,7 @@ const REPLIES: &[&str] = &[
     "p_entry_source",
     "word_and",
     "p_encyclopedia",
+    "p_record",
     "p_quoted",
     "pos_n",
     "pos_v",
@@ -303,6 +304,24 @@ pub(crate) mod imp {
                 ]
                 .join("\n");
                 return Ok(SkillResult::Answer(Message::new("defined").var("text", text)));
+            }
+            // A name the entities pack holds («¿qué es Mercurio?»,
+            // «¿qué es España?»): its record, as `wikipedia` gives when
+            // Wikipedia cannot answer, instead of "I don't know the word".
+            if let Some(record) = crate::entities::record_named(cx, lang, &word) {
+                cx.mark_fallback(Fallback::ENTITIES);
+                let text = [
+                    p(cx, lang, "p_record", &[("word", &word)]),
+                    record,
+                ]
+                .join("\n");
+                return Ok(SkillResult::Answer(Message::new("defined").var("text", text)));
+            }
+            // No vocabulary at all (an entities pack alone, say): every
+            // word is unknown, and that is the installation's fault, not
+            // the word's.
+            if !k.has_vocabulary() {
+                return Ok(SkillResult::Unable(Message::new("no_dictionary")));
             }
             return Ok(SkillResult::Unable(Message::new("unknown").var("word", word)));
         };

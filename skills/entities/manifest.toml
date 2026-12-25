@@ -831,6 +831,11 @@ courtesy = false
   internal = true
 
   [[intent.slot]]
+  name = "year"
+  type = "term"
+  internal = true
+
+  [[intent.slot]]
   name = "confirm"
   type = "confirm"
 
@@ -1081,6 +1086,34 @@ courtesy = false
   lang = "en"
   regex = '''^(?:and\s+)?(?:what\s+about\s+|how\s+about\s+)?(?:(?:what\s+is\s+|what\x27s\s+|whats\s+)?(?:his|her|its|their)\s+age|how\s+long\s+ago\s+did\s+it\s+come\s+out)[\s?.!]*$'''
   slots = { property = "age" }
+
+  # The year of a work, by name and following up: «¿de qué año es
+  # Interstellar?», «¿en qué año salió?». Answered as its age, whose
+  # reply names the year it came out.
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:de\s+que\s+ano\s+(?:es|era)|(?:en\s+que\s+ano|cuando)\s+(?:salio|se\s+estreno|se\s+publico|se\s+escribio))\s+(?<subject>.+?)[\s?.!]*$'''
+  slots = { property = "age", year = "yes" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:de\s+que\s+ano\s+(?:es|era)|(?:en\s+que\s+ano|cuando)\s+(?:salio|se\s+estreno|se\s+publico|se\s+escribio))[\s?.!]*$'''
+  slots = { property = "age", year = "yes" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?what\s+year\s+(?:is|was)\s+(?<subject>.+?)\s+from[\s?.!]*$'''
+  slots = { property = "age", year = "yes" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?when\s+did\s+(?<subject>.+?)\s+come\s+out[\s?.!]*$'''
+  slots = { property = "age", year = "yes" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?(?:what\s+year\s+(?:is|was)\s+it\s+from|when\s+did\s+it\s+come\s+out)[\s?.!]*$'''
+  slots = { property = "age", year = "yes" }
 
   # Years since a death: «¿cuántos años hace que murió Frida Kahlo?».
   [[intent.pattern]]
@@ -1541,12 +1574,12 @@ courtesy = false
 
   [[intent.pattern]]
   lang = "es"
-  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:que|cual|quien|donde)\s+(?:tiene|hay)\s+mas\s+(?:habitantes|poblacion|gente)[,\s]+(?:en\s+)?(?<a>.+?)\s+o\s+(?:en\s+)?(?<b>.+?)[\s?.!]*$'''
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:que|cual|quien|donde)\s+(?:(?:pais|ciudad|isla|provincia|region|municipio)\s+)?(?:tiene|hay)\s+mas\s+(?:habitantes|poblacion|gente)[,\s]+(?:en\s+)?(?<a>.+?)\s+o\s+(?:en\s+)?(?<b>.+?)[\s?.!]*$'''
   slots = { property = "population" }
 
   [[intent.pattern]]
   lang = "es"
-  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:que|cual)\s+(?:es|esta)\s+mas\s+poblad[oa][,\s]+(?<a>.+?)\s+o\s+(?<b>.+?)[\s?.!]*$'''
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:que|cual)\s+(?:(?:pais|ciudad|isla|provincia|region|municipio)\s+)?(?:es|esta)\s+mas\s+poblad[oa][,\s]+(?<a>.+?)\s+o\s+(?<b>.+?)[\s?.!]*$'''
   slots = { property = "population" }
 
   [[intent.pattern]]
@@ -1571,12 +1604,12 @@ courtesy = false
 
   [[intent.pattern]]
   lang = "en"
-  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:which|what|where)\s+has\s+(?:more|a\s+bigger\s+population|a\s+larger\s+population)(?:\s+(?:people|inhabitants|residents))?[,\s]+(?<a>.+?)\s+or\s+(?<b>.+?)[\s?.!]*$'''
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:which|what|where)\s+(?:(?:country|city|island|province|region)\s+)?has\s+(?:more|a\s+bigger\s+population|a\s+larger\s+population)(?:\s+(?:people|inhabitants|residents))?[,\s]+(?<a>.+?)\s+or\s+(?<b>.+?)[\s?.!]*$'''
   slots = { property = "population" }
 
   [[intent.pattern]]
   lang = "en"
-  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:which|what)\s+is\s+more\s+populous[,\s]+(?<a>.+?)\s+or\s+(?<b>.+?)[\s?.!]*$'''
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:which|what)\s+(?:(?:country|city|island|province|region)\s+)?is\s+more\s+populous[,\s]+(?<a>.+?)\s+or\s+(?<b>.+?)[\s?.!]*$'''
   slots = { property = "population" }
 
   [[intent.pattern]]
@@ -1601,12 +1634,12 @@ courtesy = false
 
   [[intent.pattern]]
   lang = "es"
-  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:que|cual)\s+es\s+mas\s+(?:grande|extens[oa])[,\s]+(?<a>.+?)\s+o\s+(?<b>.+?)[\s?.!]*$'''
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:que|cual)\s+(?:(?:pais|ciudad|isla|provincia|region|municipio)\s+)?es\s+mas\s+(?:grande|extens[oa])[,\s]+(?<a>.+?)\s+o\s+(?<b>.+?)[\s?.!]*$'''
   slots = { property = "area" }
 
   [[intent.pattern]]
   lang = "es"
-  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:que|cual)\s+tiene\s+mas\s+superficie[,\s]+(?<a>.+?)\s+o\s+(?<b>.+?)[\s?.!]*$'''
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:(?:sabes|sabrias(?:\s+decirme)?|me\s+(?:puedes|podrias)\s+decir|me\s+dices|dime|recuerdas|me\s+recuerdas)\s+)?(?:que|cual)\s+(?:(?:pais|ciudad|isla|provincia|region|municipio)\s+)?tiene\s+mas\s+superficie[,\s]+(?<a>.+?)\s+o\s+(?<b>.+?)[\s?.!]*$'''
   slots = { property = "area" }
 
   [[intent.pattern]]
@@ -1626,7 +1659,7 @@ courtesy = false
 
   [[intent.pattern]]
   lang = "en"
-  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:which|what)\s+is\s+(?:bigger|larger)(?:\s+in\s+area)?[,\s]+(?<a>.+?)\s+or\s+(?<b>.+?)[\s?.!]*$'''
+  regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?(?:which|what)\s+(?:(?:country|city|island|province|region)\s+)?is\s+(?:bigger|larger)(?:\s+in\s+area)?[,\s]+(?<a>.+?)\s+or\s+(?<b>.+?)[\s?.!]*$'''
   slots = { property = "area" }
 
   [[intent.pattern]]
@@ -1692,6 +1725,60 @@ courtesy = false
   [[intent.pattern]]
   lang = "en"
   regex = '''^(?:and\s+)?(?:(?:do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|tell\s+me|remind\s+me|any\s+idea)\s+)?is\s+(?<a>.+?)\s+longer\s+than\s+(?<b>.+?)[\s?.!]*$'''
+  slots = { property = "length" }
+
+  # The two names first, then the question: «España o Francia, ¿cuál
+  # tiene más habitantes?». And the superlative between two: «¿cuál es
+  # el país más grande, España o Francia?», «¿cuál es el río más largo,
+  # el Ebro o el Tajo?».
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?<a>[^,]+?)\s+o\s+(?<b>[^,]+?),\s*[¿¡\s]*(?:cual|que|quien)\s+(?:tiene|hay)\s+mas\s+(?:habitantes|poblacion|gente)[\s?.!]*$'''
+  slots = { property = "population" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?<a>[^,]+?)\s+o\s+(?<b>[^,]+?),\s*[¿¡\s]*(?:cual|que)\s+(?:es|esta)\s+mas\s+(?:grande|extens[oa])[\s?.!]*$'''
+  slots = { property = "area" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:cual|que)\s+es\s+(?:el|la)\s+(?:pais|ciudad|isla|provincia|region|municipio)\s+mas\s+(?:grande|extens[oa])[,\s]+(?<a>.+?)\s+o\s+(?<b>.+?)[\s?.!]*$'''
+  slots = { property = "area" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:cual|que)\s+es\s+(?:el|la)\s+(?:pais|ciudad|isla|provincia|region|municipio)\s+mas\s+poblad[oa][,\s]+(?<a>.+?)\s+o\s+(?<b>.+?)[\s?.!]*$'''
+  slots = { property = "population" }
+
+  [[intent.pattern]]
+  lang = "es"
+  regex = '''^[¿¡\s]*(?:y\s+)?(?:cual|que)\s+es\s+(?:el|la)\s+rio\s+mas\s+larg[oa][,\s]+(?<a>.+?)\s+o\s+(?<b>.+?)[\s?.!]*$'''
+  slots = { property = "length" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?<a>[^,]+?)\s+or\s+(?<b>[^,]+?),\s*which\s+(?:has\s+more\s+(?:people|inhabitants|residents)|is\s+more\s+populous)[\s?.!]*$'''
+  slots = { property = "population" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?<a>[^,]+?)\s+or\s+(?<b>[^,]+?),\s*which\s+is\s+(?:bigger|larger)[\s?.!]*$'''
+  slots = { property = "area" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?which\s+is\s+the\s+(?:biggest|largest)\s+(?:country|city|island|province|region)[,\s]+(?<a>.+?)\s+or\s+(?<b>.+?)[\s?.!]*$'''
+  slots = { property = "area" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?which\s+is\s+the\s+most\s+populous\s+(?:country|city|island|province|region)[,\s]+(?<a>.+?)\s+or\s+(?<b>.+?)[\s?.!]*$'''
+  slots = { property = "population" }
+
+  [[intent.pattern]]
+  lang = "en"
+  regex = '''^(?:and\s+)?which\s+is\s+the\s+longest\s+river[,\s]+(?<a>.+?)\s+or\s+(?<b>.+?)[\s?.!]*$'''
   slots = { property = "length" }
 
   [[intent.pattern]]

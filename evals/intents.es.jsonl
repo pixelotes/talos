@@ -591,3 +591,7 @@
 {"id": "es-0595", "text": "dime el país más extenso de Asia", "lang": "es", "intent": "entities.rank", "slots": {"kind": "country", "place": "Asia", "property": "area", "order": "most"}}
 {"id": "es-0596", "text": "¿cuál es el segundo país más poblado del mundo?", "lang": "es", "intent": "entities.rank", "slots": {"kind": "country", "property": "population", "order": "most", "nth": "segundo"}}
 {"id": "es-0597", "text": "dime la tercera ciudad más poblada de Francia", "lang": "es", "intent": "entities.rank", "slots": {"kind": "city", "place": "Francia", "property": "population", "order": "most", "nth": "tercera"}}
+{"id": "es-0598", "text": "qué país es más extenso, Italia o Alemania", "lang": "es", "intent": "entities.compare", "slots": {"a": "Italia", "b": "Alemania", "property": "area"}}
+{"id": "es-0599", "text": "Italia o Alemania, cuál tiene más habitantes", "lang": "es", "intent": "entities.compare", "slots": {"a": "Italia", "b": "Alemania", "property": "population"}}
+{"id": "es-0600", "text": "cuál es el río más largo, el Danubio o el Rin", "lang": "es", "intent": "entities.compare", "slots": {"a": "el Danubio", "b": "el Rin", "property": "length"}}
+{"id": "es-0601", "text": "de qué año es Casablanca", "lang": "es", "intent": "entities.life", "slots": {"subject": "Casablanca", "property": "age"}}

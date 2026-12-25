@@ -289,6 +289,37 @@ impl Knowledge {
         self.dbs.iter().any(|d| d.name == USER)
     }
 
+    /// Whether any word can be looked up at all: a dictionary pack, or a
+    /// sense in a concept store (the vocabulary pack, or what the user
+    /// taught). An entities pack alone holds names, not words, so
+    /// `define` and `relations` say "no dictionary" rather than "I don't
+    /// know the word" for every common word.
+    #[must_use]
+    pub fn has_vocabulary(&self) -> bool {
+        !self.dictionaries.is_empty() || self.any_row("sense")
+    }
+
+    /// Whether the word-pair lexicon holds anything: what `translate`
+    /// falls back to when there is no vocabulary.
+    #[must_use]
+    pub fn has_word_pairs(&self) -> bool {
+        self.any_row("word_pair")
+    }
+
+    /// Whether `table` holds a row in any concept store.
+    fn any_row(&self, table: &str) -> bool {
+        self.with(|conn| {
+            self.dbs.iter().any(|db| {
+                conn.query_row(
+                    &format!("SELECT EXISTS(SELECT 1 FROM {}.{table})", db.schema),
+                    [],
+                    |row| row.get::<_, bool>(0),
+                )
+                .unwrap_or(false)
+            })
+        })
+    }
+
     /// The stores asked, in order: `user`, then each pack's id.
     #[must_use]
     pub fn stores(&self) -> Vec<&str> {

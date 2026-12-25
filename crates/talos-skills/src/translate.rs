@@ -74,6 +74,11 @@ fn word(cx: &mut Context<'_>, call: &Call<'_>) -> SkillResult {
     let Some(k) = cx.knowledge() else {
         return SkillResult::Unable(Message::new("no_dictionary"));
     };
+    // An entities pack alone holds names, not words: "no dictionary",
+    // not "I don't know the word" for every common word.
+    if !k.has_vocabulary() && !k.has_word_pairs() {
+        return SkillResult::Unable(Message::new("no_dictionary"));
+    }
     imp::translate(cx, k, call)
         .unwrap_or_else(|e| SkillResult::Fail(talos_core::SkillError(e.to_string())))
 }

@@ -256,3 +256,28 @@ Given: hint = en
                                                   → answered · entities.list · place=Europe
 [en] U: what about in Oceania?
      T: Oceania has 1 country: Australia.         → answered · entities.place · subject=Oceania
+
+# The age at death, with no name («al morir» is not the subject), and
+# the year of a work after its director (the film, not the person).
+Given: hint = es
+
+[es] U: ¿cuándo nació Frida Kahlo?
+     T: Frida Kahlo nació el 6 de julio de 1907.  → answered · entities.life · subject=Frida Kahlo
+[es] U: ¿cuántos años tenía al morir?
+     T: Frida Kahlo murió el 13 de julio de 1954, con 47 años.
+                                                  → answered · entities.life · subject=Frida Kahlo
+[es] U: ¿quién dirigió Interstellar?
+     T: Interstellar (2014) es una película de Christopher Nolan.
+                                                  → answered · entities.work · work=Interstellar
+[es] U: ¿de qué año es?
+     T: Interstellar salió en 2014, hace unos 13 años.
+                                                  → answered · entities.life · subject=Interstellar
+
+Given: hint = en
+
+[en] U: who directed Interstellar?
+     T: Interstellar (2014) was directed by Christopher Nolan.
+                                                  → answered · entities.work · work=Interstellar
+[en] U: what year is it from?
+     T: Interstellar came out in 2014, about 13 years ago.
+                                                  → answered · entities.life · subject=Interstellar
