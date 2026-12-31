@@ -32,6 +32,14 @@ clients asks for one and limits clients without it). `--config PATH` and `--data
 `localhost`), `--port N` (`0` picks a free port) and `--token TOKEN`; with
 `serve`, `--lang` is the hint for requests that give none.
 
+`TALOS_NAME`, one word, gives the assistant another name: it introduces
+itself with it and answers to it, in any case and with or without accents
+("hola, Nico"; "¿quién es Nico?"), and still answers to "Talos". It is a
+matter of conversation only: the program, the model id (`talos`), the `talos`
+object and the headers keep their names. A name that is not one word of at most
+32 letters, digits, hyphens or apostrophes is reported on standard error and
+ignored.
+
 `talos chat` reads one message per line from standard input (a `> ` prompt
 only on a terminal) and prints one reply per line until end of input; all its
 lines are one conversation.

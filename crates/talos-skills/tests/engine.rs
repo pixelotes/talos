@@ -749,3 +749,75 @@ fn wikipedia_answers_leave_their_things_for_follow_ups() {
     );
     assert_eq!(say("¿dónde nació?").reply, "Frida Kahlo nació en Coyoacán.");
 }
+
+/// `Engine::use_name`: the replies say the name, messages may use it, and
+/// "Talos" keeps working.
+#[test]
+fn a_configured_name_is_said_and_answered_to() {
+    let mut e = engine();
+    e.use_name("Nicó").unwrap();
+    let ask = |text: &str| {
+        e.end(&ConvId::new("test"));
+        e.respond(turn(text))
+    };
+    assert_eq!(ask("¿cómo te llamas?").reply, "Nicó.");
+    assert_eq!(ask("what's your name?").reply, "Nicó.");
+    // Every way of using the name is what saying "Talos" is to an engine
+    // without one, whatever the reply says.
+    let plain = engine();
+    for text in [
+        "hola, Talos",
+        "hey Talos",
+        "¿quién es Talos?",
+        "who is Talos?",
+        "¿eres Talos?",
+        "por qué te llamas Talos",
+        "cállate, Talos",
+        "Talos",
+        "Talos, ¿qué hora es?",
+        "gracias Talos",
+    ] {
+        plain.end(&ConvId::new("test"));
+        let expected = plain.respond(turn(text));
+        for name in ["Nicó", "nico", "Talos"] {
+            let got = ask(&text.replace("Talos", name));
+            assert_eq!(got.intent, expected.intent, "{text} as {name}");
+            assert_eq!(got.status, expected.status, "{text} as {name}");
+            assert_eq!(
+                got.reply,
+                expected.reply.replace("Talos", "Nicó"),
+                "{text} as {name}"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_configured_name_is_kept_as_written_in_what_is_captured() {
+    let mut e = engine();
+    e.use_name("Nico").unwrap();
+    let ask = |text: &str| e.respond(turn(text)).reply;
+    ask("añade regalo de Nico a la lista de la compra");
+    let list = ask("qué hay en la lista de la compra");
+    assert!(list.contains("regalo de Nico"), "{list}");
+    assert!(!list.to_lowercase().contains("talos"), "{list}");
+}
+
+#[test]
+fn a_name_that_is_not_one_word_is_rejected() {
+    let mut e = engine();
+    for bad in [
+        "",
+        "  ",
+        "dos palabras",
+        "{who}",
+        "123",
+        "a\nb",
+        &"x".repeat(33),
+    ] {
+        assert!(e.use_name(bad).is_err(), "{bad:?}");
+    }
+    assert_eq!(e.respond(turn("¿cómo te llamas?")).reply, "Talos.");
+    e.use_name(" Nico ").unwrap();
+    assert!(e.use_name("Otro").is_err());
+}

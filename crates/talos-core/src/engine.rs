@@ -14,7 +14,7 @@ use crate::extract;
 use crate::fallback::Move;
 use crate::language::{self, Decided, Evidence};
 use crate::manifest::{Intent, Manifest, SlotDecl};
-use crate::normalise::{Normalised, normalise};
+use crate::normalise::{Normalised, normalise, normalise_named};
 use crate::random::{Draw, Random, ScriptReport, turn_seed};
 use crate::reflector::Reflector;
 use crate::render;
@@ -102,6 +102,8 @@ pub struct Engine {
     external: Option<ExternalRegistry>,
     /// Which side answers first when both could; the other is the fallback.
     priority: SkillPriority,
+    /// The assistant's name in the match form, when it is not Talos.
+    name: Option<String>,
 }
 
 /// Global order between built-in skills and external MCP tools when both
@@ -394,7 +396,54 @@ impl Engine {
             miss_log: None,
             external: None,
             priority: SkillPriority::default(),
+            name: None,
         })
+    }
+
+    /// Gives the assistant another name than Talos: replies say it, and a
+    /// message that uses it is understood as one that says "Talos" (which
+    /// still works). Case and accents do not matter in messages; replies
+    /// use `name` as given here. The program, its model id and its API keep
+    /// theirs.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::Registry`] when `name` is not one word of at most 32
+    /// letters, digits, hyphens or apostrophes with a letter in it, or the
+    /// engine already has a name; the engine is then unchanged.
+    pub fn use_name(&mut self, name: &str) -> Result<(), Error> {
+        let name = name.trim();
+        let valid = name.chars().count() <= 32
+            && name.chars().any(char::is_alphabetic)
+            && name
+                .chars()
+                .all(|c| c.is_alphanumeric() || c == '-' || c == '\'');
+        if !valid {
+            return Err(Error::Registry(format!(
+                "`{name}` cannot be the assistant's name: use one word of at most 32 letters"
+            )));
+        }
+        if self.name.is_some() {
+            return Err(Error::Registry("the assistant already has a name".into()));
+        }
+        // Only the templates change, so a "Talos" that comes in a value (a
+        // Wikipedia extract about the giant, a note) stays as it is.
+        for manifest in &mut self.manifests {
+            for variants in manifest.replies.values_mut() {
+                for template in variants.es.iter_mut().chain(&mut variants.en) {
+                    if template.contains("Talos") {
+                        *template = template.replace("Talos", name);
+                    }
+                }
+            }
+        }
+        self.name = Some(normalise(name).folded);
+        Ok(())
+    }
+
+    /// A user's message, normalised with the assistant's name in mind.
+    fn normalised(&self, text: &str) -> Normalised {
+        normalise_named(text, self.name.as_deref())
     }
 
     /// Attaches dynamic external tools (e.g. Dédalo MCP tools) matched by
@@ -558,7 +607,7 @@ impl Engine {
         let number = state.begin_turn();
 
         // 0. Normalise.
-        let message = normalise(&turn.text);
+        let message = self.normalised(&turn.text);
         trace.note("normalise", || {
             if message.folded == message.text {
                 format!("{:?}", message.text)
@@ -1212,7 +1261,7 @@ impl Engine {
                         doubtful.candidate.intent
                     )
                 });
-                let orig = normalise(&doubtful.original);
+                let orig = self.normalised(&doubtful.original);
                 let orig_at = At {
                     message: &orig,
                     ..at
@@ -2111,7 +2160,7 @@ impl Engine {
     /// values and captures in the user's spelling, a guess's values in
     /// their canonical form.
     pub(crate) fn understand(&self, text: &str, lang: Lang, now: Timestamp) -> Option<Understood> {
-        let message = normalise(text);
+        let message = self.normalised(text);
         if message.is_empty() || dialog::command_line(&message).is_some() {
             return None;
         }
