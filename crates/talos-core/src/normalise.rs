@@ -21,6 +21,9 @@ use std::ops::Range;
 use unicode_normalization::UnicodeNormalization;
 use unicode_normalization::char::{decompose_canonical, is_combining_mark};
 
+/// The assistant's name in the match form, as manifests and scripts write it.
+const OWN_NAME: &str = "talos";
+
 /// Where one character of the normalised forms came from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct Origin {
@@ -121,6 +124,16 @@ pub fn fold(text: &str) -> String {
 /// match form then folds diacritics.
 #[must_use]
 pub fn normalise(original: &str) -> Normalised {
+    normalise_named(original, None)
+}
+
+/// [`normalise`], reading the assistant's configured name as `talos` (the
+/// name the manifests and scripts are written with) wherever it is a whole
+/// word. `name` is in match form. Only `text` and `folded` change: the
+/// characters of `talos` remember the span of the name they stand for, so
+/// what is captured from the message still reads as the user wrote it.
+#[must_use]
+pub(crate) fn normalise_named(original: &str, name: Option<&str>) -> Normalised {
     // Each base character with its combining marks is normalised as a unit,
     // so every output character knows which original span it came from.
     let mut mapped: Vec<(char, (usize, usize))> = Vec::with_capacity(original.len());
@@ -145,6 +158,10 @@ pub fn normalise(original: &str) -> Normalised {
                 mapped.push((out, (start, end)));
             }
         }
+    }
+
+    if let Some(name) = name {
+        mapped = with_own_name(&mapped, name);
     }
 
     let mut text = String::with_capacity(mapped.len());
@@ -182,6 +199,38 @@ pub fn normalise(original: &str) -> Normalised {
     }
 }
 
+/// `mapped` with each whole word that is `name` (match form) replaced by
+/// [`OWN_NAME`], every character of it carrying the replaced word's span.
+fn with_own_name(mapped: &[(char, (usize, usize))], name: &str) -> Vec<(char, (usize, usize))> {
+    let name: Vec<char> = name.chars().collect();
+    let in_word = |c: Option<&(char, (usize, usize))>| c.is_some_and(|(c, _)| c.is_alphanumeric());
+    let mut out = Vec::with_capacity(mapped.len());
+    let mut i = 0;
+    while i < mapped.len() {
+        let rest = &mapped[i..];
+        let found = rest.len() >= name.len()
+            && rest
+                .iter()
+                .zip(&name)
+                .all(|((c, _), n)| fold_char(*c) == *n);
+        let starts = !in_word(mapped[..i].last());
+        if let (true, true, false, Some((_, first)), Some((_, last))) = (
+            found,
+            starts,
+            in_word(rest.get(name.len())),
+            rest.first(),
+            rest[..name.len().min(rest.len())].last(),
+        ) {
+            out.extend(OWN_NAME.chars().map(|c| (c, (first.0, last.1))));
+            i += name.len();
+        } else {
+            out.push(mapped[i]);
+            i += 1;
+        }
+    }
+    out
+}
+
 /// The plain equivalent of a typographic variant, if `c` is one.
 fn typographic(c: char) -> Option<char> {
     Some(match c {
@@ -210,6 +259,23 @@ mod tests {
 
     fn n(s: &str) -> String {
         normalise(s).text
+    }
+
+    #[test]
+    fn a_configured_name_reads_as_talos_and_keeps_the_users_spelling() {
+        let named = |s| normalise_named(s, Some("nico"));
+        assert_eq!(named("Hola, NICO!").folded, "hola, talos!");
+        assert_eq!(named("nicó").folded, "talos");
+        assert_eq!(named("¿eres Nico o Talos?").folded, "¿eres talos o talos?");
+        // Whole words only.
+        assert_eq!(named("Nicolás, unico").folded, "nicolas, unico");
+        let out = named("apunta: llamar a  Nico mañana");
+        let at = out.folded.find("talos").unwrap();
+        assert_eq!(out.original_of(at..at + 5), "Nico");
+        assert_eq!(out.original_of(at..out.folded.len()), "Nico mañana");
+        assert_eq!(out.original, "apunta: llamar a  Nico mañana");
+        // Nothing changes without a name.
+        assert_eq!(normalise("hola, nico").folded, "hola, nico");
     }
 
     #[test]

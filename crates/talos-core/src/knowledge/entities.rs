@@ -619,6 +619,37 @@ impl Distance {
     }
 }
 
+/// What [`Knowledge::entities_within`] reads: the things that `link` ties
+/// to one of `containers` (or every thing that has `link`, with none),
+/// that have every predicate of `need` and none of `lack`.
+#[derive(Debug, Clone, Copy)]
+pub struct Within<'a> {
+    /// The places looked inside; none for the world.
+    pub containers: &'a [ConceptId],
+    /// The predicate from a member to the container.
+    pub link: &'a str,
+    /// Predicates every member has.
+    pub need: &'a [&'a str],
+    /// Predicates no member has.
+    pub lack: &'a [&'a str],
+    /// The predicate whose first literal is each member's figure.
+    pub figure: Option<&'a str>,
+    /// Whether each member's popularity rank is read (a list's order); a
+    /// ranking by figure does without, which saves a lookup per member.
+    pub popular: bool,
+}
+
+/// One thing of [`Knowledge::entities_within`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Member {
+    /// The thing.
+    pub concept: ConceptId,
+    /// Its place in the pack's popularity order (lower is more popular).
+    pub rank: i64,
+    /// The figure asked for, as stored.
+    pub figure: Option<String>,
+}
+
 #[cfg(test)]
 mod tests {
     #![allow(clippy::unwrap_used, reason = "tests")]
@@ -726,35 +757,4 @@ claims = [
         assert_eq!(d.within(&a, "abcdef", 2), None, "too long to be near");
         assert_eq!(d.within(&a, "abc", 0), Some(0));
     }
-}
-
-/// What [`Knowledge::entities_within`] reads: the things that `link` ties
-/// to one of `containers` (or every thing that has `link`, with none),
-/// that have every predicate of `need` and none of `lack`.
-#[derive(Debug, Clone, Copy)]
-pub struct Within<'a> {
-    /// The places looked inside; none for the world.
-    pub containers: &'a [ConceptId],
-    /// The predicate from a member to the container.
-    pub link: &'a str,
-    /// Predicates every member has.
-    pub need: &'a [&'a str],
-    /// Predicates no member has.
-    pub lack: &'a [&'a str],
-    /// The predicate whose first literal is each member's figure.
-    pub figure: Option<&'a str>,
-    /// Whether each member's popularity rank is read (a list's order); a
-    /// ranking by figure does without, which saves a lookup per member.
-    pub popular: bool,
-}
-
-/// One thing of [`Knowledge::entities_within`].
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Member {
-    /// The thing.
-    pub concept: ConceptId,
-    /// Its place in the pack's popularity order (lower is more popular).
-    pub rank: i64,
-    /// The figure asked for, as stored.
-    pub figure: Option<String>,
 }

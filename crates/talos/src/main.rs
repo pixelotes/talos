@@ -41,6 +41,8 @@ options: --lang es|en   the caller's language hint
          --priority internal|external
                         which side answers first when both could, with automatic
                         fallback to the other (or TALOS_PRIORITY; default internal)
+                        TALOS_NAME, one word, is the name the assistant gives
+                        itself and answers to (default Talos)
          --json         print the full outcome object (ask, explain) or the report (eval)
          --dir PATH     the batteries' directory (eval; default `evals`)
          --bind ADDR    the address to listen on (serve; default 127.0.0.1)
@@ -510,6 +512,11 @@ fn serve(_engine: Engine, _options: &Options, _flags: Serve) -> ExitCode {
 }
 
 fn attach_runtime(engine: &mut Engine, options: &Options, interactive: bool) {
+    if let Some(name) = std::env::var("TALOS_NAME").ok().filter(|v| !v.is_empty())
+        && let Err(error) = engine.use_name(&name)
+    {
+        eprintln!("talos: {error}");
+    }
     if let Some(warning) = talos::data::attach_user_store(engine) {
         eprintln!("talos: {warning}");
     }
