@@ -38,6 +38,8 @@ options: --lang es|en   the caller's language hint
          --mcp URL      connect to a stateless MCP HTTP server (e.g. Dédalo `/mcp`,
                         or TALOS_MCP_URL) and match its tools by TF-IDF prototypes
          --mcp-token T  bearer token for `--mcp` (or TALOS_MCP_TOKEN)
+         --mcp-tools L  use only these tools of the server, by name: `news,get_weather`;
+                        `-name` leaves one out (or TALOS_MCP_TOOLS; default: all)
          --priority internal|external
                         which side answers first when both could, with automatic
                         fallback to the other (or TALOS_PRIORITY; default internal)
@@ -75,6 +77,8 @@ struct Options {
     mcp_url: Option<String>,
     /// Optional bearer token for `--mcp` (`--mcp-token`).
     mcp_token: Option<String>,
+    /// Which of the server's tools to use (`--mcp-tools`).
+    mcp_tools: Option<String>,
     /// Global internal/external priority (`--priority`).
     priority: SkillPriority,
 }
@@ -185,6 +189,9 @@ fn parse_args(args: &[String]) -> Result<Command, String> {
             }
             "--mcp-token" => {
                 options.mcp_token = Some(value("an MCP bearer token")?.to_owned());
+            }
+            "--mcp-tools" => {
+                options.mcp_tools = Some(value("a list of tool names")?.to_owned());
             }
             "--priority" => {
                 options.priority = match value("internal or external")? {
@@ -565,9 +572,17 @@ fn attach_runtime(engine: &mut Engine, options: &Options, interactive: bool) {
                 .ok()
                 .filter(|v| !v.is_empty())
         });
+        let mcp_tools = options
+            .mcp_tools
+            .clone()
+            .or_else(|| std::env::var("TALOS_MCP_TOOLS").ok())
+            .unwrap_or_default();
         #[cfg(feature = "net")]
         match talos::mcp::McpClient::connect(url, mcp_token) {
-            Ok((specs, client)) => {
+            Ok((mut specs, client)) => {
+                for name in talos::mcp::select_tools(&mut specs, &mcp_tools) {
+                    eprintln!("talos: the MCP server has no tool named `{name}`");
+                }
                 if interactive {
                     eprintln!("talos: attached {} external MCP tool(s)", specs.len());
                 }
@@ -577,7 +592,7 @@ fn attach_runtime(engine: &mut Engine, options: &Options, interactive: bool) {
         }
         #[cfg(not(feature = "net"))]
         {
-            let _ = (url, mcp_token);
+            let _ = (url, mcp_token, mcp_tools);
             eprintln!("talos: this build has no network client; rebuild with `--features net`");
         }
     }
@@ -713,6 +728,7 @@ mod tests {
                     miss_log: None,
                     mcp_url: None,
                     mcp_token: None,
+                    mcp_tools: None,
                     priority: SkillPriority::InternalFirst,
                 },
                 "hola".to_owned()

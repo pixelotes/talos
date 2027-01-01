@@ -86,6 +86,19 @@ export TALOS_MCP_TOKEN=talos-dev-token
 ./target/debug/talos chat
 ```
 
+### Choosing which tools to use
+
+By default Talos takes every tool the server lists. `--mcp-tools` (or `TALOS_MCP_TOOLS`) picks them by name:
+
+```sh
+# Only these two
+export TALOS_MCP_TOOLS=news,get_weather
+# Every tool but this one (as a flag: --mcp-tools=-web_search)
+export TALOS_MCP_TOOLS=-web_search
+```
+
+A tool left out gets no prototype vectors, so it cannot be picked nor compete with the others. Names the server does not have are reported on start-up.
+
 ## Tips for writing good external skills
 
 - **Keep examples varied and bilingual**: include both short phrases (*"titulares de hoy"*) and topic-bearing phrases (*"noticias sobre ciencia"*).
