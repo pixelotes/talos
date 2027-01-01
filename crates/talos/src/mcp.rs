@@ -147,6 +147,30 @@ fn tool_spec(t: &Json) -> Option<ExternalToolSpec> {
     })
 }
 
+/// Keeps the tools that `list` selects and returns the names in it that the
+/// server does not have. Names are separated by commas: a plain name keeps only
+/// the tools named, `-name` leaves one out, and a blank list keeps every tool.
+/// A tool left out gets no prototypes, so it cannot win or blur a match.
+pub fn select_tools(specs: &mut Vec<ExternalToolSpec>, list: &str) -> Vec<String> {
+    let (out, only): (Vec<&str>, Vec<&str>) = list
+        .split(',')
+        .map(str::trim)
+        .filter(|name| !name.is_empty())
+        .partition(|name| name.starts_with('-'));
+    let out: Vec<&str> = out.iter().map(|name| name[1..].trim()).collect();
+    let unknown = only
+        .iter()
+        .chain(&out)
+        .filter(|name| !specs.iter().any(|spec| spec.name == **name))
+        .map(|name| (*name).to_owned())
+        .collect();
+    specs.retain(|spec| {
+        let name = spec.name.as_str();
+        (only.is_empty() || only.contains(&name)) && !out.contains(&name)
+    });
+    unknown
+}
+
 /// Appends the non-blank strings of a JSON list to `out`, trimmed.
 fn push_phrases(out: &mut Vec<String>, list: &Json) {
     for phrase in list
@@ -208,6 +232,43 @@ impl ExternalCaller for McpClient {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The tools left from `a`, `b` and `c`, and the unknown names.
+    fn selected(list: &str) -> (Vec<String>, Vec<String>) {
+        let mut specs: Vec<_> = ["a", "b", "c"]
+            .iter()
+            .filter_map(|name| tool_spec(&json!({ "name": name })))
+            .collect();
+        let unknown = select_tools(&mut specs, list);
+        (specs.into_iter().map(|spec| spec.name).collect(), unknown)
+    }
+
+    #[test]
+    fn a_blank_list_keeps_every_tool() {
+        for list in ["", " ", ",, "] {
+            assert_eq!(selected(list).0, ["a", "b", "c"]);
+        }
+    }
+
+    #[test]
+    fn plain_names_keep_only_those_tools() {
+        assert_eq!(selected("c, a").0, ["a", "c"]);
+    }
+
+    #[test]
+    fn a_dash_leaves_a_tool_out() {
+        assert_eq!(selected("-b").0, ["a", "c"]);
+        assert_eq!(selected("a,b,-b").0, ["a"]);
+    }
+
+    #[test]
+    fn names_the_server_lacks_are_reported() {
+        let (kept, unknown) = selected("a,nope,-nada");
+        assert_eq!(kept, ["a"]);
+        assert_eq!(unknown, ["nope", "nada"]);
+        // A typo must not open the door to every tool.
+        assert_eq!(selected("nope").0, Vec::<String>::new());
+    }
 
     #[test]
     fn reads_routing_data_from_meta() {
